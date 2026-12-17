@@ -2,25 +2,19 @@ import { Headset } from "lucide-react";
 
 function Footer() {
   return (
-    <footer className="w-full bg-[#F8F8FC] px-4 pb-4 sm:px-5">
-
+    <footer className="w-full border-t border-[#D6D9E8] bg-[#F0F2FF]">
       {/* Footer Container */}
       <div
         className="
           mx-auto
           w-full
-          max-w-[1654px]
-          min-h-[132px]
-          border-t
-          border-[#D6D9E8]
-          bg-[#F0F2FF]
-          px-5
-          py-9
-          sm:px-9
-          lg:px-9
+          max-w-[1450px]
+          px-4
+          py-6
+          sm:px-8
+          lg:px-12
         "
       >
-
         {/* Main Footer Layout */}
         <div
           className="
@@ -30,16 +24,13 @@ function Footer() {
             lg:flex-row
             lg:items-start
             lg:justify-between
-            lg:gap-8
+            lg:gap-6
           "
         >
-
           {/* LEFT SECTION */}
-          <div className="w-full lg:max-w-[510px]">
-
+          <div className="w-full lg:max-w-[440px] xl:max-w-[510px]">
             {/* Company Name and Badge */}
             <div className="flex flex-wrap items-center gap-2">
-
               <h2
                 className="
                   text-[19px]
@@ -65,13 +56,12 @@ function Footer() {
               >
                 PPI COMPLIANT
               </span>
-
             </div>
 
             {/* Copyright */}
             <p
               className="
-                mt-1
+                mt-1.5
                 max-w-[500px]
                 text-[12px]
                 font-medium
@@ -83,7 +73,6 @@ function Footer() {
               © 2025 Bharat Commerce & Pay. All rights reserved.
               NPCI PPI Certified & RBI Compliant Grievance Redressal.
             </p>
-
           </div>
 
           {/* RIGHT SECTION */}
@@ -93,12 +82,11 @@ function Footer() {
               w-full
               flex-col
               items-start
-              gap-2
+              gap-3
               lg:w-auto
               lg:items-center
             "
           >
-
             {/* Navigation Links */}
             <nav
               aria-label="Footer navigation"
@@ -106,46 +94,46 @@ function Footer() {
                 flex
                 flex-wrap
                 items-center
-                gap-x-7
-                gap-y-3
+                gap-x-5
+                gap-y-2.5
+                lg:flex-nowrap
+                xl:gap-x-7
               "
             >
-
               <a
                 href="#privacy-policy"
-                className="text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
+                className="whitespace-nowrap text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
               >
                 Privacy Policy
               </a>
 
               <a
                 href="#terms-of-service"
-                className="text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
+                className="whitespace-nowrap text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
               >
                 Terms of Service
               </a>
 
               <a
                 href="#npci-compliance"
-                className="text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
+                className="whitespace-nowrap text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
               >
                 NPCI PPI Compliance
               </a>
 
               <a
                 href="#rbi-guidelines"
-                className="text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
+                className="whitespace-nowrap text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
               >
                 RBI Framework Guidelines
               </a>
 
               <a
                 href="#security"
-                className="text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
+                className="whitespace-nowrap text-[12px] font-medium tracking-wide text-[#454857] transition hover:text-[#082B73]"
               >
                 Security & Trust
               </a>
-
             </nav>
 
             {/* Grievance Officer */}
@@ -170,17 +158,11 @@ function Footer() {
             >
               <Headset size={13} strokeWidth={2} />
 
-              <span>
-                Grievance Officer: 1800-120-BHARAT
-              </span>
+              <span>Grievance Officer: 1800-120-BHARAT</span>
             </a>
-
           </div>
-
         </div>
-
       </div>
-
     </footer>
   );
 }

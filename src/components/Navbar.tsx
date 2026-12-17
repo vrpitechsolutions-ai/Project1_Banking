@@ -31,14 +31,28 @@ function Navbar() {
   // Mobile menu state
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
 
+  // Selected / clicked link state
+  const [activeLink, setActiveLink] = useState<string>("");
+
+  // Hovered / held link state
+  const [hoveredLink, setHoveredLink] = useState<string>("");
+
   // Close mobile menu
   const closeMenu = (): void => {
     setMenuOpen(false);
+    setHoveredLink("");
+  };
+
+  // Handle selecting a nav link
+  const handleSelectLink = (href: string, closeMobileMenu = false): void => {
+    setActiveLink(href);
+    if (closeMobileMenu) {
+      closeMenu();
+    }
   };
 
   return (
     <header className="relative z-50 w-full border-b border-gray-200 bg-white shadow-sm">
-
       {/* MAIN NAVBAR */}
       <nav
         className="
@@ -54,14 +68,12 @@ function Navbar() {
           lg:px-12
         "
       >
-
         {/* LOGO SECTION */}
         <a
           href="/"
           className="flex min-w-0 items-center gap-2"
           aria-label="Bharat Commerce & Pay Home"
         >
-
           {/* LOGO ICON */}
           <div
             className="
@@ -91,60 +103,64 @@ function Navbar() {
           >
             Bharat Commerce & Pay
           </span>
-
         </a>
 
         {/* DESKTOP NAVIGATION LINKS */}
         <div className="hidden items-center gap-8 lg:flex">
+          {navLinks.map((link: NavLink) => {
+            const isSelected = activeLink === link.href;
+            const isHovered = hoveredLink === link.href;
 
-          {navLinks.map((link: NavLink) => (
-            <a
-              key={link.name}
-              href={link.href}
-              className="
-                group
-                relative
-                py-2
-                text-[15px]
-                font-medium
-                text-[#454857]
-                transition-colors
-                duration-200
-                hover:text-[#082B73]
-                focus-visible:text-[#082B73]
-              "
-            >
-
-              {link.name}
-
-              {/* ANIMATED UNDERLINE */}
-              <span
-                aria-hidden="true"
+            return (
+              <a
+                key={link.name}
+                href={link.href}
+                onClick={() => handleSelectLink(link.href)}
+                onPointerEnter={() => setHoveredLink(link.href)}
+                onPointerLeave={() => setHoveredLink("")}
+                onPointerDown={() => setHoveredLink(link.href)}
+                aria-current={isSelected ? "page" : undefined}
+                style={{
+                  color: isSelected
+                    ? "#082B73"
+                    : isHovered
+                    ? "#2563eb"
+                    : "#454857",
+                }}
                 className="
-                  absolute
-                  bottom-0
-                  left-0
-                  h-[2px]
-                  w-0
-                  rounded-full
-                  bg-[#082B73]
-                  transition-all
-                  duration-300
-                  ease-out
-                  group-hover:w-full
-                  group-focus-visible:w-full
+                  relative
+                  leading-tight
+                  text-[15px]
+                  font-medium
+                  transition-colors
+                  duration-150
                 "
-              />
+              >
+                {link.name}
 
-            </a>
-          ))}
-
+                {/* UNDERLINE — ON HOVER AND AFTER CLICK */}
+                <span
+                  aria-hidden="true"
+                  className={`
+                    absolute
+                    -bottom-0.5
+                    left-0
+                    h-[2px]
+                    rounded-full
+                    bg-[#082B73]
+                    transition-all
+                    duration-300
+                    ease-out
+                    ${isSelected || isHovered ? "w-full" : "w-0"}
+                  `}
+                />
+              </a>
+            );
+          })}
         </div>
 
         {/* DESKTOP AUTHENTICATION BUTTONS */}
         <div className="hidden items-center gap-6 lg:flex">
-
-          {/* SIGN IN - ACTIVE */}
           <a
             href="#signin"
             aria-current="page"
@@ -167,7 +183,6 @@ function Navbar() {
             Sign In
           </a>
 
-          {/* SIGN UP - NORMAL */}
           <a
             href="#signup"
             className="
@@ -182,7 +197,6 @@ function Navbar() {
           >
             Sign Up
           </a>
-
         </div>
 
         {/* MOBILE HAMBURGER BUTTON */}
@@ -211,15 +225,8 @@ function Navbar() {
             lg:hidden
           "
         >
-
-          {menuOpen ? (
-            <X size={22} />
-          ) : (
-            <Menu size={22} />
-          )}
-
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
-
       </nav>
 
       {/* MOBILE NAVIGATION MENU */}
@@ -240,52 +247,68 @@ function Navbar() {
             lg:hidden
           "
         >
-
           <div className="flex flex-col gap-2">
-
             {/* MOBILE NAVIGATION LINKS */}
-            {navLinks.map((link: NavLink) => (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={closeMenu}
-                className="
-                  group
-                  relative
-                  w-fit
-                  py-2
-                  text-[14px]
-                  font-medium
-                  text-gray-700
-                  transition-colors
-                  duration-200
-                  hover:text-[#082B73]
-                  focus-visible:text-[#082B73]
-                "
-              >
+            {navLinks.map((link: NavLink) => {
+              const isSelected = activeLink === link.href;
+              const isHovered = hoveredLink === link.href;
 
-                {link.name}
-
-                {/* MOBILE UNDERLINE */}
-                <span
-                  aria-hidden="true"
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  onClick={() => handleSelectLink(link.href, true)}
+                  onPointerEnter={() => setHoveredLink(link.href)}
+                  onPointerLeave={() => setHoveredLink("")}
+                  onPointerDown={() => setHoveredLink(link.href)}
+                  onPointerMove={() => setHoveredLink(link.href)}
+                  onTouchStart={() => setHoveredLink(link.href)}
+                  aria-current={isSelected ? "page" : undefined}
+                  style={{
+                    color: isSelected
+                      ? "#082B73"
+                      : isHovered
+                      ? "#2563eb"
+                      : "#374151",
+                    backgroundColor: isHovered ? "#eff6ff" : "transparent",
+                  }}
                   className="
-                    absolute
-                    bottom-0
-                    left-0
-                    h-[2px]
-                    w-0
-                    rounded-full
-                    bg-[#082B73]
-                    transition-all
-                    duration-300
-                    group-hover:w-full
-                    group-focus-visible:w-full
+                    relative
+                    w-fit
+                    rounded-md
+                    px-2
+                    py-1.5
+                    -mx-2
+                    leading-tight
+                    text-[14px]
+                    font-medium
+                    transition-colors
+                    duration-150
                   "
-                />
+                >
+                  {link.name}
 
-              </a>
-            ))}
+                  {/* MOBILE UNDERLINE — ON HOVER/TOUCH AND AFTER CLICK */}
+                  <span
+                    aria-hidden="true"
+                    className={`
+                      absolute
+                      bottom-0.5
+                      left-2
+                      right-2
+                      h-[2px]
+                      rounded-full
+                      bg-[#082B73]
+                      transition-all
+                      duration-300
+                      ease-out
+                      ${isSelected || isHovered ? "scale-x-100" : "scale-x-0"}
+                      origin-left
+                    `}
+                  />
+                </a>
+              );
+            })}
 
             {/* MOBILE AUTHENTICATION BUTTONS */}
             <div
@@ -300,8 +323,6 @@ function Navbar() {
                 pt-4
               "
             >
-
-              {/* SIGN IN - ACTIVE */}
               <a
                 href="#signin"
                 aria-current="page"
@@ -322,7 +343,6 @@ function Navbar() {
                 Sign In
               </a>
 
-              {/* SIGN UP - NORMAL */}
               <a
                 href="#signup"
                 onClick={closeMenu}
@@ -342,14 +362,10 @@ function Navbar() {
               >
                 Sign Up
               </a>
-
             </div>
-
           </div>
-
         </div>
       )}
-
     </header>
   );
 }
