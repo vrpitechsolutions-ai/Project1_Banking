@@ -13,7 +13,6 @@ from sqlalchemy import (
 )
 from app.db.session import Base
 
-
 class User(Base):
     __tablename__ = "users"
     user_id = Column(BigInteger, Identity(always=True), primary_key=True)
@@ -26,7 +25,6 @@ class User(Base):
     mobile_verified = Column(Boolean, server_default=text("false"))
     created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
     updated_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
-
 
 class UserProfile(Base):
     __tablename__ = "user_profiles"
@@ -44,18 +42,36 @@ class UserProfile(Base):
     created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
     updated_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
-
 class Role(Base):
     __tablename__ = "roles"
-    role_id = Column(BigInteger, Identity(always=True), primary_key=True)
+
+    role_id = Column(
+        BigInteger,
+        Identity(always=True),
+        primary_key=True
+    )
+
+    user_id = Column(
+        BigInteger,
+        ForeignKey("users.user_id", name="fk_roles_user"),
+        nullable=True,
+    )
+
+    full_name = Column(String(100), nullable=True)
+
     role_name = Column(String(50), nullable=False, unique=True)
+
     description = Column(String(255))
-    created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
-
+    created_at = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
 class UserRole(Base):
     __tablename__ = "user_roles"
+
     user_role_id = Column(BigInteger, Identity(always=True), primary_key=True)
+
     user_id = Column(
         BigInteger,
         ForeignKey("users.user_id", name="fk_user_roles_user"),
@@ -67,8 +83,9 @@ class UserRole(Base):
         nullable=False,
     )
     assigned_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
-    __table_args__ = (UniqueConstraint("user_id", "role_id", name="uq_user_roles"),)
-
+    __table_args__ = (
+        UniqueConstraint("user_id", "role_id", name="uq_user_roles"),
+    )
 
 class OTPChallenge(Base):
     __tablename__ = "otp_challenges"
@@ -86,7 +103,6 @@ class OTPChallenge(Base):
     verified_at = Column(TIMESTAMP)
     created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
 
-
 class OAuthAccount(Base):
     __tablename__ = "oauth_accounts"
     oauth_id = Column(BigInteger, Identity(always=True), primary_key=True)
@@ -101,15 +117,19 @@ class OAuthAccount(Base):
     created_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
     updated_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
     __table_args__ = (
-        UniqueConstraint("provider", "provider_user_id", name="uq_oauth_provider_user"),
+        UniqueConstraint(
+            "provider",
+            "provider_user_id",
+            name="uq_oauth_provider_user"
+        ),
     )
-
 
 class LoginAttempt(Base):
     __tablename__ = "login_attempts"
     attempt_id = Column(BigInteger, Identity(always=True), primary_key=True)
     user_id = Column(
-        BigInteger, ForeignKey("users.user_id", name="fk_login_attempts_user")
+        BigInteger,
+        ForeignKey("users.user_id", name="fk_login_attempts_user")
     )
     login_method = Column(String(30), nullable=False)
     login_identifier = Column(String(150), nullable=False)
