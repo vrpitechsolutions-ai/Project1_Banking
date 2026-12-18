@@ -16,8 +16,8 @@ export function runStaticChecks(): string {
     }
   };
 
-  runCmd("TypeScript (tsc --noEmit)", "npx --no-install tsc --noEmit");
-  runCmd("ESLint", "npx --no-install eslint . --quiet");
+  runCmd("TypeScript (tsc --noEmit)", "npx tsc --noEmit");
+  runCmd("ESLint", "npx eslint . --quiet");
 
   return results.join("\n\n");
 }

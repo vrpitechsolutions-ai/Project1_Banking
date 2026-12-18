@@ -4,8 +4,6 @@ import { filterAndChunkDiff } from "./diff-filter.ts";
 import { redactSecrets } from "./secret-redactor.ts";
 import { runStaticChecks } from "./static-checks.ts";
 import { checkDiffFileLimit } from "./cost-guard.ts";
-import { extractValidDiffLines, postInlineComments } from "./inline-commenter.ts";
-import { dedupeAndVerifyFindings } from "./dedupe-and-verify.ts";
 
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
@@ -13,16 +11,17 @@ const PR_NUMBER = process.env.PR_NUMBER;
 const REPO = process.env.REPO;
 const COMMENT_HEADER = "## 🤖 AI Code Review";
 
-async function getPRDetails() {
-  const url = `https://api.github.com/repos/${REPO}/pulls/${PR_NUMBER}`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: "application/vnd.github+json",
-    },
-  });
-  if (!res.ok) throw new Error(`Failed to fetch PR details: ${res.status}`);
-  return await res.json();
+function validateEnv() {
+  const missing = [];
+  if (!GITHUB_TOKEN) missing.push("GITHUB_TOKEN");
+  if (!GEMINI_API_KEY) missing.push("GEMINI_API_KEY");
+  if (!PR_NUMBER) missing.push("PR_NUMBER");
+  if (!REPO) missing.push("REPO");
+
+  if (missing.length > 0) {
+    console.error(`❌ Missing required environment variables: ${missing.join(", ")}`);
+    process.exit(1);
+  }
 }
 
 async function getPRDiff() {
@@ -104,6 +103,7 @@ async function upsertPRComment(body) {
 }
 
 async function main() {
+  validateEnv();
   try {
     console.log(`Fetching diff for PR #${PR_NUMBER}...`);
     const rawDiff = await getPRDiff();
@@ -132,10 +132,6 @@ async function main() {
       return;
     }
 
-    const validDiffLines = extractValidDiffLines(rawDiff);
-    const prDetails = await getPRDetails();
-    const commitId = prDetails?.head?.sha;
-
     const reviews = [];
     for (let i = 0; i < chunks.length; i++) {
       console.log(`Reviewing chunk ${i + 1} of ${chunks.length}...`);
@@ -145,13 +141,15 @@ async function main() {
 
     // 5. Post summary comment
     console.log("Posting review comment to GitHub...");
-    await upsertPRComment(reviews.join("\n\n---\n\n"));
+    const fullReview = reviews.join("\n\n---\n\n");
+    await upsertPRComment(fullReview);
 
-    // Note: Inline comments & dedupeAndVerifyFindings are ready for structured JSON findings
-    void validDiffLines;
-    void commitId;
-    void dedupeAndVerifyFindings;
-    void postInlineComments;
+    // 6. Block PR if CRITICAL or MAJOR issues are found (allow only MINOR or clean PRs)
+    const hasBlockingIssues = /🔴\s*CRITICAL|🟠\s*MAJOR/i.test(fullReview);
+    if (hasBlockingIssues) {
+      console.error("❌ PR Blocked: CRITICAL or MAJOR issues were found. Fix them before merging.");
+      process.exit(1);
+    }
 
     console.log("Done!");
   } catch (error) {

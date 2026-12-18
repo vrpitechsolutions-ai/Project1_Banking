@@ -16,7 +16,8 @@ export async function withRetry<T>(
         throw error;
       }
 
-      const delay = baseDelayMs * Math.pow(2, attempt); // 2s, 4s, 8s
+      const jitter = Math.random() * 1000;
+      const delay = baseDelayMs * Math.pow(2, attempt) + jitter;
       console.warn(`Rate limit / transient error. Retrying in ${delay}ms...`);
       await new Promise((res) => setTimeout(res, delay));
     }

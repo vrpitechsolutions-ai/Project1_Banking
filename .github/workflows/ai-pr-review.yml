@@ -22,6 +22,12 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Install dependencies (if root package-lock.json exists)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          fi
+
       - name: Run AI Code Review
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

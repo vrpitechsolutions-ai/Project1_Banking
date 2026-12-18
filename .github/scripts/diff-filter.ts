@@ -11,8 +11,9 @@ const IGNORED_PATTERNS = [
 ];
 
 export function filterAndChunkDiff(rawDiff: string, maxChunkChars = 25000): string[] {
-  const sections = rawDiff
-    .split("diff --git ")
+  const normalizedDiff = rawDiff.replace(/\r\n/g, "\n");
+  const sections = normalizedDiff
+    .split(/^diff --git /gm)
     .filter((section) => {
       if (!section.trim()) return false;
       const firstLine = section.split("\n")[0];

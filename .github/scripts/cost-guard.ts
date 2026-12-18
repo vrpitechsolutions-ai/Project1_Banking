@@ -5,8 +5,9 @@ export function checkDiffFileLimit(rawDiff: string): {
   fileCount: number;
   errorMessage?: string;
 } {
-  const files = rawDiff
-    .split("diff --git ")
+  const normalizedDiff = rawDiff.replace(/\r\n/g, "\n");
+  const files = normalizedDiff
+    .split(/^diff --git /gm)
     .filter((section) => section.trim().length > 0);
 
   const fileCount = files.length;
