@@ -9,7 +9,10 @@ const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const PR_NUMBER = process.env.PR_NUMBER;
 const REPO = process.env.REPO;
-const COMMENT_HEADER = "## 🤖 AI Code Review";
+const COMMIT_SHA = process.env.COMMIT_SHA;
+const COMMENT_HEADER = COMMIT_SHA
+  ? `## 🤖 AI Code Review (Commit \`${COMMIT_SHA.slice(0, 7)}\`)`
+  : "## 🤖 AI Code Review";
 const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 function validateEnv() {
@@ -27,16 +30,20 @@ function validateEnv() {
 
 async function getPRDiff() {
   const url = `https://api.github.com/repos/${REPO}/pulls/${PR_NUMBER}`;
-  const res = await fetch(url, {
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      Accept: "application/vnd.github.v3.diff",
-    },
+  return withRetry(async () => {
+    const res = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${GITHUB_TOKEN}`,
+        Accept: "application/vnd.github.v3.diff",
+      },
+    });
+    if (!res.ok) {
+      const err = new Error(`Failed to fetch PR diff: ${res.status} ${res.statusText}`);
+      err.status = res.status;
+      throw err;
+    }
+    return await res.text();
   });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch PR diff: ${res.status} ${res.statusText}`);
-  }
-  return await res.text();
 }
 
 async function generateReviewForChunk(diffChunk, staticErrors) {

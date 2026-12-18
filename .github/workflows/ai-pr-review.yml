@@ -22,11 +22,12 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Install dependencies (if root package-lock.json exists)
+      - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
             npm ci
           fi
+          npm install --no-save tsx
 
       - name: Run AI Code Review
         env:
@@ -34,4 +35,5 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
         run: npx --yes tsx .github/scripts/ai-review.mjs
