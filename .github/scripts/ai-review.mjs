@@ -10,6 +10,7 @@ const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const PR_NUMBER = process.env.PR_NUMBER;
 const REPO = process.env.REPO;
 const COMMENT_HEADER = "## 🤖 AI Code Review";
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 function validateEnv() {
   const missing = [];
@@ -44,7 +45,7 @@ async function generateReviewForChunk(diffChunk, staticErrors) {
     ? `${basePrompt}\n\n### Static Analysis Errors (tsc / eslint):\n${staticErrors}`
     : basePrompt;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${GEMINI_API_KEY}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
 
   return withRetry(async () => {
     const res = await fetch(url, {
@@ -67,38 +68,22 @@ async function generateReviewForChunk(diffChunk, staticErrors) {
   });
 }
 
-async function upsertPRComment(body) {
-  const listUrl = `https://api.github.com/repos/${REPO}/issues/${PR_NUMBER}/comments`;
-  const headers = {
-    Authorization: `Bearer ${GITHUB_TOKEN}`,
-    Accept: "application/vnd.github+json",
-    "Content-Type": "application/json",
-  };
-
-  const listRes = await fetch(listUrl, { headers });
-  let existingCommentId = null;
-
-  if (listRes.ok) {
-    const comments = await listRes.json();
-    const existing = comments.find((c) => c.body?.startsWith(COMMENT_HEADER));
-    if (existing) existingCommentId = existing.id;
-  }
-
-  const targetUrl = existingCommentId
-    ? `https://api.github.com/repos/${REPO}/issues/comments/${existingCommentId}`
-    : listUrl;
-  const method = existingCommentId ? "PATCH" : "POST";
-
-  const res = await fetch(targetUrl, {
-    method,
-    headers,
+async function postPRComment(body) {
+  const url = `https://api.github.com/repos/${REPO}/issues/${PR_NUMBER}/comments`;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${GITHUB_TOKEN}`,
+      Accept: "application/vnd.github+json",
+      "Content-Type": "application/json",
+    },
     body: JSON.stringify({
       body: `${COMMENT_HEADER}\n\n${body}`,
     }),
   });
 
   if (!res.ok) {
-    throw new Error(`Failed to post/update comment: ${res.status} ${res.statusText}`);
+    throw new Error(`Failed to post comment: ${res.status} ${res.statusText}`);
   }
 }
 
@@ -112,7 +97,7 @@ async function main() {
     const guard = checkDiffFileLimit(rawDiff);
     if (!guard.allowed) {
       console.error(guard.errorMessage);
-      await upsertPRComment(guard.errorMessage);
+      await postPRComment(guard.errorMessage);
       process.exit(1);
     }
 
@@ -128,7 +113,7 @@ async function main() {
     // 4. Filter & chunk diff
     const chunks = filterAndChunkDiff(sanitizedDiff);
     if (chunks.length === 0) {
-      await upsertPRComment("No reviewable code changes detected in this PR.");
+      await postPRComment("No reviewable code changes detected in this PR.");
       return;
     }
 
@@ -142,7 +127,7 @@ async function main() {
     // 5. Post summary comment
     console.log("Posting review comment to GitHub...");
     const fullReview = reviews.join("\n\n---\n\n");
-    await upsertPRComment(fullReview);
+    await postPRComment(fullReview);
 
     // 6. Block PR if CRITICAL or MAJOR issues are found (allow only MINOR or clean PRs)
     const hasBlockingIssues = /🔴\s*CRITICAL|🟠\s*MAJOR/i.test(fullReview);
