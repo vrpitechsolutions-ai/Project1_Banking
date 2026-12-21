@@ -20,6 +20,7 @@ class User(Base):
     email = Column(String(150), unique=True)
     mobile_number = Column(String(15), nullable=False, unique=True)
     password_hash = Column(String(255))
+    token_version = Column(Integer, nullable=False, server_default=text("0"))
     account_status = Column(String(20), nullable=False, server_default="ACTIVE")
     email_verified = Column(Boolean, server_default=text("false"))
     mobile_verified = Column(Boolean, server_default=text("false"))
