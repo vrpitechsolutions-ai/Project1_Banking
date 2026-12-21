@@ -2,7 +2,7 @@ import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import LoginScreen from "./screens/LoginScreen";
-import SignUpScreen from "./screens/SignUpScreen";
+import SignupScreen from "./screens/SignupScreen";
  
 function App() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
@@ -18,7 +18,7 @@ function App() {
       {authMode === "signin" ? (
         <LoginScreen onSwitchToSignUp={() => setAuthMode("signup")} />
       ) : (
-        <SignUpScreen onSwitchToSignIn={() => setAuthMode("signin")} />
+        <SignupScreen onSwitchToSignIn={() => setAuthMode("signin")} />
       )}
  
       <Footer />
