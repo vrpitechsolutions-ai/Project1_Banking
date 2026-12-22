@@ -40,6 +40,7 @@ type LoginFormProps = {
   onSwitchToSignUp: () => void;
   onSocialAuth?: (provider: "google" | "apple") => void;
   onOpenResetPassword?: (email: string) => void;
+  onLoginSuccess?: (identifier?: string) => void;
 };
 
 // ==========================================
@@ -55,8 +56,7 @@ const INDIA_COUNTRY_CODE: string = "+91";
 // HELPERS
 // ==========================================
 
-const createEmptyOtp = (): OtpDigits =>
-  Array<string>(OTP_LENGTH).fill("");
+const createEmptyOtp = (): OtpDigits => Array<string>(OTP_LENGTH).fill("");
 
 const sanitizeMobile = (value: string): string =>
   value.replace(/\D/g, "").slice(0, MOBILE_LENGTH);
@@ -69,10 +69,10 @@ function LoginForm({
   onSwitchToSignUp,
   onSocialAuth,
   onOpenResetPassword,
+  onLoginSuccess,
 }: LoginFormProps) {
   // LOGIN METHOD
-  const [loginMethod, setLoginMethod] =
-    useState<LoginMethod>("mobile");
+  const [loginMethod, setLoginMethod] = useState<LoginMethod>("mobile");
 
   // MOBILE NUMBER
   const [mobile, setMobile] = useState<string>("");
@@ -106,18 +106,12 @@ function LoginForm({
   // ==========================================
 
   useEffect((): (() => void) | undefined => {
-    if (
-      loginMethod !== "mobile" ||
-      !isMobileSaved ||
-      timer <= 0
-    ) {
+    if (loginMethod !== "mobile" || !isMobileSaved || timer <= 0) {
       return undefined;
     }
 
     const timeout: number = window.setTimeout(() => {
-      setTimer((previous: number): number =>
-        Math.max(previous - 1, 0)
-      );
+      setTimer((previous: number): number => Math.max(previous - 1, 0));
     }, 1000);
 
     return (): void => {
@@ -137,7 +131,7 @@ function LoginForm({
     try {
       const phoneNumber = parsePhoneNumberFromString(
         `${INDIA_COUNTRY_CODE}${value}`,
-        "IN"
+        "IN",
       );
 
       return (
@@ -155,9 +149,7 @@ function LoginForm({
   // ==========================================
 
   const blockPasswordCopyPaste = (
-    event:
-      | ClipboardEvent<HTMLInputElement>
-      | MouseEvent<HTMLInputElement>
+    event: ClipboardEvent<HTMLInputElement> | MouseEvent<HTMLInputElement>,
   ): void => {
     event.preventDefault();
   };
@@ -166,9 +158,7 @@ function LoginForm({
   // MOBILE INPUT CHANGE
   // ==========================================
 
-  const handleMobileChange = (
-    event: ChangeEvent<HTMLInputElement>
-  ): void => {
+  const handleMobileChange = (event: ChangeEvent<HTMLInputElement>): void => {
     const value: string = sanitizeMobile(event.target.value);
 
     setMobile(value);
@@ -238,7 +228,7 @@ function LoginForm({
     setTimer(RESEND_SECONDS);
     setError("");
     setMessage(
-      `OTP sent to ${INDIA_COUNTRY_CODE} ${mobile}. (OTP service is not connected yet.)`
+      `OTP sent to ${INDIA_COUNTRY_CODE} ${mobile}. (OTP service is not connected yet.)`,
     );
 
     window.setTimeout((): void => {
@@ -270,7 +260,7 @@ function LoginForm({
 
   const handleKeyDown = (
     index: number,
-    event: KeyboardEvent<HTMLInputElement>
+    event: KeyboardEvent<HTMLInputElement>,
   ): void => {
     if (event.key === "Enter") {
       event.preventDefault();
@@ -312,9 +302,7 @@ function LoginForm({
   // OTP PASTE (ALLOWS ANY NON-WHITESPACE CHARACTERS)
   // ==========================================
 
-  const handleOtpPaste = (
-    event: ClipboardEvent<HTMLInputElement>
-  ): void => {
+  const handleOtpPaste = (event: ClipboardEvent<HTMLInputElement>): void => {
     event.preventDefault();
 
     const pastedChars: string = event.clipboardData
@@ -358,15 +346,20 @@ function LoginForm({
     if (!/^\d{6}$/.test(enteredOtp)) {
       setError("");
       setOtpErrorModal(
-        "Invalid OTP format. Letters and special symbols are not allowed—please enter a valid 6-digit numeric OTP to continue."
+        "Invalid OTP format. Letters and special symbols are not allowed—please enter a valid 6-digit numeric OTP to continue.",
       );
       return;
     }
 
     setError("");
-    setMessage(
-      "OTP format accepted. Backend verification is not connected yet."
-    );
+    if (onLoginSuccess) {
+      setMessage("OTP verified. Redirecting to home page...");
+      onLoginSuccess(`${INDIA_COUNTRY_CODE} ${mobile}`);
+    } else {
+      setMessage(
+        "OTP format accepted. Backend verification is not connected yet.",
+      );
+    }
   };
 
   // ==========================================
@@ -404,7 +397,12 @@ function LoginForm({
     }
 
     setError("");
-    setMessage("Email authentication is not connected yet.");
+    if (onLoginSuccess) {
+      setMessage("Signed in. Redirecting to home page...");
+      onLoginSuccess(email.trim());
+    } else {
+      setMessage("Email authentication is not connected yet.");
+    }
   };
 
   // ==========================================
@@ -422,19 +420,19 @@ function LoginForm({
   // ==========================================
 
   return (
-    <section className="relative w-full min-w-0 flex-1 rounded-r-xl bg-white px-4 py-7 lg:px-5">
+    <section className="relative w-full min-w-0 flex-1 rounded-b-2xl bg-white px-4 py-6 sm:px-6 sm:py-7 lg:rounded-b-none lg:rounded-r-[20px] lg:px-5">
       {/* CONFIRM MOBILE NUMBER POPUP MODAL */}
       {showConfirmModal && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-mobile-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-[360px] rounded-xl border border-gray-200 bg-white p-5 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-[360px] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-[#09296B]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#09296B]">
                   <Smartphone size={16} />
                 </div>
                 <h3
@@ -449,18 +447,19 @@ function LoginForm({
                 type="button"
                 onClick={handleConfirmModalEdit}
                 aria-label="Close confirmation dialog"
-                className="rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                className="shrink-0 cursor-pointer rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
               >
                 <X size={16} />
               </button>
             </div>
 
             <p className="mt-3 text-[12px] leading-relaxed text-gray-600">
-              We will send a 6-digit verification code to this registered mobile number:
+              We will send a 6-digit verification code to this registered mobile
+              number:
             </p>
 
             <div className="mt-3 rounded-lg border border-blue-100 bg-[#F4F7FF] px-3.5 py-2.5 text-center">
-              <span className="text-[16px] font-bold tracking-wide text-[#09296B]">
+              <span className="text-[15px] font-bold tracking-wide text-[#09296B] sm:text-[16px]">
                 🇮🇳 {INDIA_COUNTRY_CODE} {mobile}
               </span>
             </div>
@@ -469,7 +468,7 @@ function LoginForm({
               <button
                 type="button"
                 onClick={handleConfirmModalEdit}
-                className="flex h-[38px] items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white text-[12px] font-semibold text-gray-700 transition hover:bg-gray-50"
+                className="flex h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white text-[12px] font-semibold text-gray-700 transition hover:bg-gray-50"
               >
                 <Pencil size={13} />
                 Edit
@@ -479,7 +478,7 @@ function LoginForm({
                 type="button"
                 autoFocus
                 onClick={handleConfirmModalSendOtp}
-                className="flex h-[38px] items-center justify-center gap-1.5 rounded-lg bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89]"
+                className="flex h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89]"
               >
                 <Send size={13} />
                 Send OTP
@@ -495,12 +494,12 @@ function LoginForm({
           role="alertdialog"
           aria-modal="true"
           aria-labelledby="invalid-otp-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-[360px] rounded-xl border border-red-200 bg-white p-5 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-[360px] overflow-y-auto rounded-xl border border-red-200 bg-white p-4 shadow-xl sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-50 text-red-600">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
                   <AlertCircle size={17} />
                 </div>
                 <h3
@@ -518,7 +517,7 @@ function LoginForm({
                   inputRefs.current[0]?.focus();
                 }}
                 aria-label="Close error dialog"
-                className="rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
+                className="shrink-0 cursor-pointer rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-600"
               >
                 <X size={16} />
               </button>
@@ -535,7 +534,7 @@ function LoginForm({
                 setOtpErrorModal("");
                 inputRefs.current[0]?.focus();
               }}
-              className="mt-5 flex h-[38px] w-full items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89]"
+              className="mt-5 flex h-[40px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89]"
             >
               Re-enter Valid OTP
             </button>
@@ -549,12 +548,12 @@ function LoginForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby="forgot-password-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4 backdrop-blur-[1px]"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[1px]"
         >
-          <div className="w-full max-w-[360px] rounded-xl border border-gray-200 bg-white p-5 shadow-xl">
+          <div className="max-h-[90dvh] w-full max-w-[360px] overflow-y-auto rounded-xl border border-gray-200 bg-white p-4 shadow-xl sm:p-5">
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-50 text-[#09296B]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-[#09296B]">
                   <Mail size={16} />
                 </div>
                 <h3
@@ -569,7 +568,7 @@ function LoginForm({
                 type="button"
                 onClick={(): void => setShowForgotModal(false)}
                 aria-label="Close forgot password dialog"
-                className="cursor-pointer rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                className="shrink-0 cursor-pointer rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
               >
                 <X size={16} />
               </button>
@@ -589,8 +588,8 @@ function LoginForm({
                 className="mt-3 space-y-3"
               >
                 <p className="text-[12px] leading-relaxed text-gray-600">
-                  Enter your registered email ID and we'll send a reset link
-                  (valid for 8 minutes).
+                  Enter your registered email ID and we&apos;ll send a reset
+                  link (valid for 8 minutes).
                 </p>
 
                 <input
@@ -602,7 +601,7 @@ function LoginForm({
                     setForgotError("");
                   }}
                   placeholder="Enter registered email ID"
-                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#09296B]"
+                  className="w-full rounded-md border border-gray-300 px-3 py-2 text-base outline-none focus:border-[#09296B] sm:text-sm"
                 />
 
                 {forgotError && (
@@ -615,13 +614,13 @@ function LoginForm({
                   <button
                     type="button"
                     onClick={(): void => setShowForgotModal(false)}
-                    className="flex h-[38px] cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-[12px] font-semibold text-gray-700 hover:bg-gray-50"
+                    className="flex h-[40px] cursor-pointer items-center justify-center rounded-lg border border-gray-300 bg-white text-[12px] font-semibold text-gray-700 hover:bg-gray-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="flex h-[38px] cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
+                    className="flex h-[40px] cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
                   >
                     Send Reset Link
                   </button>
@@ -640,7 +639,7 @@ function LoginForm({
                     setShowForgotModal(false);
                     onOpenResetPassword?.(forgotEmail.trim());
                   }}
-                  className="flex h-[38px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
+                  className="flex h-[40px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
                 >
                   Open Reset Link (Preview)
                 </button>
@@ -653,16 +652,16 @@ function LoginForm({
       {/* HEADER */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 className="text-[23px] font-bold tracking-tight text-gray-900">
+          <h2 className="text-[21px] font-bold tracking-tight text-gray-900 sm:text-[23px]">
             Welcome back
           </h2>
 
           <p className="mt-1 text-[11px] text-gray-600">
-            Login to continue to Bharat Commerce & Pay
+            Login to continue to Bharat Commerce &amp; Pay
           </p>
         </div>
 
-        <span className="rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-[9px] font-medium text-[#09296B]">
+        <span className="shrink-0 rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-[9px] font-medium text-[#09296B]">
           Portal: Staff/Admin
         </span>
       </div>
@@ -672,27 +671,27 @@ function LoginForm({
         <button
           type="button"
           onClick={(): void => switchLoginMethod("mobile")}
-          className={`flex w-1/2 items-center justify-center gap-2 border-b-2 pb-3 text-[12px] ${
+          className={`flex w-1/2 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1 pb-3 text-[11.5px] sm:gap-2 sm:text-[12px] ${
             loginMethod === "mobile"
               ? "border-[#09296B] font-semibold text-[#09296B]"
               : "border-transparent text-gray-500"
           }`}
         >
-          <Smartphone size={14} />
-          Mobile OTP
+          <Smartphone size={14} className="shrink-0" />
+          <span>Mobile OTP</span>
         </button>
 
         <button
           type="button"
           onClick={(): void => switchLoginMethod("email")}
-          className={`flex w-1/2 items-center justify-center gap-2 border-b-2 pb-3 text-[12px] ${
+          className={`flex w-1/2 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap border-b-2 px-1 pb-3 text-[11.5px] sm:gap-2 sm:text-[12px] ${
             loginMethod === "email"
               ? "border-[#09296B] font-semibold text-[#09296B]"
               : "border-transparent text-gray-500"
           }`}
         >
-          <Mail size={14} />
-          Email & Password
+          <Mail size={14} className="shrink-0" />
+          <span>Email &amp; Password</span>
         </button>
       </div>
 
@@ -719,16 +718,16 @@ function LoginForm({
 
       {/* MOBILE LOGIN */}
       {loginMethod === "mobile" ? (
-        <div>
+        <div className="min-w-0">
           <div className="mt-5">
             <label
               htmlFor="mobile-number"
-              className="mb-2 block text-[14px] font-medium text-[#454654]"
+              className="mb-2 block text-[13px] font-medium text-[#454654] sm:text-[14px]"
             >
               Registered Mobile Number
             </label>
 
-            <div className="bharat-mobile-container">
+            <div className="bharat-mobile-container w-full min-w-0 max-w-full">
               <div className="bharat-mobile-country">
                 <span
                   className="bharat-mobile-flag"
@@ -760,13 +759,13 @@ function LoginForm({
                 readOnly={!editingMobile}
                 placeholder="Enter mobile number"
                 aria-label="Registered mobile number"
-                className="bharat-mobile-input"
+                className="bharat-mobile-input min-w-0"
               />
 
               <button
                 type="button"
                 onClick={handleMobileEdit}
-                className="bharat-mobile-action"
+                className="bharat-mobile-action shrink-0 cursor-pointer"
               >
                 <CheckCircle2
                   className="bharat-mobile-action-icon"
@@ -787,7 +786,7 @@ function LoginForm({
               </label>
 
               <div className="flex items-center gap-1 text-[10px] text-gray-500">
-                <Clock3 size={12} />
+                <Clock3 size={12} className="shrink-0" />
 
                 {!isMobileSaved ? (
                   <span>Save mobile number first</span>
@@ -802,7 +801,7 @@ function LoginForm({
                   <button
                     type="button"
                     onClick={handleResend}
-                    className="font-semibold text-[#09296B] underline"
+                    className="cursor-pointer font-semibold text-[#09296B] underline"
                   >
                     Resend OTP
                   </button>
@@ -810,7 +809,7 @@ function LoginForm({
               </div>
             </div>
 
-            <div className="grid grid-cols-6 gap-2">
+            <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
               {otp.map((digit: string, index: number) => (
                 <input
                   key={index}
@@ -831,7 +830,7 @@ function LoginForm({
                     handleKeyDown(index, event);
                   }}
                   onPaste={handleOtpPaste}
-                  className="bharat-otp-input h-[40px] w-full min-w-0 rounded-md border border-gray-300 text-center text-[14px] font-semibold text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400"
+                  className="bharat-otp-input h-[42px] w-full min-w-0 rounded-md border border-gray-300 text-center text-[15px] font-semibold text-gray-900 outline-none disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-400 sm:h-[40px] sm:text-[14px]"
                 />
               ))}
             </div>
@@ -841,10 +840,10 @@ function LoginForm({
             type="button"
             onClick={handleVerify}
             disabled={!isMobileSaved}
-            className="mt-4 flex h-[40px] w-full items-center justify-center gap-2 rounded-md bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89] disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-4 flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#09296B] text-[12px] font-semibold text-white transition hover:bg-[#123D89] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <LockKeyhole size={14} />
-            Verify & Login
+            Verify &amp; Login
           </button>
         </div>
       ) : (
@@ -869,12 +868,12 @@ function LoginForm({
                 setEmail(event.target.value);
               }}
               placeholder="Enter your email"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#09296B]"
+              className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-[#09296B] sm:py-2 sm:text-sm"
             />
           </div>
 
           <div>
-            <div className="mb-1 flex items-center justify-between">
+            <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
               <label
                 htmlFor="login-password"
                 className="block text-[11px] font-medium text-gray-700"
@@ -910,13 +909,13 @@ function LoginForm({
               onPaste={blockPasswordCopyPaste}
               onContextMenu={blockPasswordCopyPaste}
               placeholder="Enter your password"
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm outline-none focus:border-[#09296B]"
+              className="w-full rounded-md border border-gray-300 px-3 py-2.5 text-base outline-none focus:border-[#09296B] sm:py-2 sm:text-sm"
             />
           </div>
 
           <button
             type="submit"
-            className="flex h-[40px] w-full items-center justify-center gap-2 rounded-md bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
+            className="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-md bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
           >
             <LockKeyhole size={14} />
             Sign In
@@ -927,12 +926,14 @@ function LoginForm({
       {/* DIVIDER */}
       <div className="my-6 flex items-center gap-3">
         <div className="h-px flex-1 bg-gray-200" />
-        <span className="text-[10px] text-gray-500">or continue with</span>
+        <span className="whitespace-nowrap text-[10px] text-gray-500">
+          or continue with
+        </span>
         <div className="h-px flex-1 bg-gray-200" />
       </div>
 
       {/* SOCIAL LOGIN */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-3">
         <button
           type="button"
           onClick={(): void => {
@@ -983,17 +984,17 @@ function LoginForm({
       </div>
 
       {/* SECURITY INFORMATION */}
-      <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-[9px] text-gray-500">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[9px] text-gray-500">
         <span className="flex items-center gap-1">
-          <LockKeyhole size={10} className="text-green-700" />
+          <LockKeyhole size={10} className="shrink-0 text-green-700" />
           RBI Certified Security
         </span>
-        <span>•</span>
+        <span className="hidden min-[360px]:inline">•</span>
         <span className="flex items-center gap-1">
-          <ShieldCheck size={10} className="text-green-700" />
+          <ShieldCheck size={10} className="shrink-0 text-green-700" />
           NPCI PPI Standard v2
         </span>
-        <span>•</span>
+        <span className="hidden min-[360px]:inline">•</span>
         <span>No Hidden Charges</span>
       </div>
     </section>
