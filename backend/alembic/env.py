@@ -1,5 +1,7 @@
+import app.models.dashboard
+import app.models.bank_account
+import app.models.digital_services
 from logging.config import fileConfig
-
 from alembic import context
 from sqlalchemy import inspect, text
 
