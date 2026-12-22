@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import HomeFooter from "./components/Footerhomepage";
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import HomePage from "./screens/Homepage/HomePage";
@@ -24,7 +25,8 @@ function getInitials(name: string): string {
 
 function App() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
-  // Set false -> true temporarily only if you want to preview Task 1 without logging in first
+  // Set false -> true temporarily only to preview Home without logging in.
+  // Change it back to false before raising the PR.
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userName, setUserName] = useState("Rajesh S.");
 
@@ -41,11 +43,14 @@ function App() {
 
   if (isLoggedIn) {
     return (
-      <HomePage
-        userName={userName}
-        userInitials={getInitials(userName)}
-        onSignOut={handleSignOut}
-      />
+      <div className="flex min-h-screen flex-col bg-[#F5F7FB]">
+        <HomePage
+          userName={userName}
+          userInitials={getInitials(userName)}
+          onSignOut={handleSignOut}
+        />
+        <HomeFooter />
+      </div>
     );
   }
 
