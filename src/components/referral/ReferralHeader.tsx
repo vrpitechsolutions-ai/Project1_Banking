@@ -7,6 +7,11 @@ function ReferralHeader() {
   return (
     <>
       <style>{`
+        .ref-header-shell,
+        .ref-header-shell * {
+          box-sizing: border-box;
+        }
+
         .ref-header-shell {
           width: 100%;
           max-width: none;
@@ -15,10 +20,18 @@ function ReferralHeader() {
           background: #ffffff;
           border: none;
           border-radius: 0;
-          overflow: hidden;
-          box-sizing: border-box;
+
+          /* Important: allow mobile navigation dropdown to overflow */
+          overflow: visible;
+
+          /* Keep header dropdown above dashboard hero */
+          position: relative;
+          z-index: 1000;
+
           font-family: Arial, Helvetica, sans-serif;
         }
+
+        /* BREADCRUMB */
 
         .ref-breadcrumb {
           width: 100%;
@@ -26,6 +39,8 @@ function ReferralHeader() {
           background: #f8f8fc;
           border: none;
           box-sizing: border-box;
+          position: relative;
+          z-index: 1;
         }
 
         .ref-breadcrumb-inner {
@@ -39,12 +54,14 @@ function ReferralHeader() {
           color: #737987;
           font-size: 12px;
           font-weight: 400;
+          white-space: nowrap;
           box-sizing: border-box;
         }
 
         .ref-breadcrumb-separator {
           color: #858995;
           font-size: 16px;
+          flex-shrink: 0;
         }
 
         .ref-breadcrumb-current {
@@ -52,33 +69,73 @@ function ReferralHeader() {
           font-weight: 700;
         }
 
+        /* TABLET AND MOBILE */
+
         @media (max-width: 768px) {
           .ref-header-shell {
-            width: 100%;
+            overflow: visible;
+            z-index: 1000;
+          }
+
+          .ref-breadcrumb {
+            height: 36px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+          }
+
+          .ref-breadcrumb::-webkit-scrollbar {
+            display: none;
           }
 
           .ref-breadcrumb-inner {
+            width: max-content;
+            min-width: 100%;
             padding: 0 12px;
+            gap: 8px;
+          }
+        }
+
+        @media (max-width: 380px) {
+          .ref-breadcrumb-inner {
+            padding: 0 9px;
+            font-size: 11px;
           }
         }
       `}</style>
 
       <header className="ref-header-shell">
+
+        {/* 1. MAIN NAVIGATION */}
         <MainNavigation />
+
+        {/* 2. PRIMARY NAVIGATION */}
         <PrimaryNavigation />
+
+        {/* 3. TRUST BAR */}
         <TrustBar />
 
+        {/* 4. BREADCRUMB */}
         <div className="ref-breadcrumb">
           <div className="ref-breadcrumb-inner">
             <span>Home</span>
-            <span className="ref-breadcrumb-separator">›</span>
+
+            <span className="ref-breadcrumb-separator">
+              ›
+            </span>
+
             <span>Rewards &amp; Loyalty</span>
-            <span className="ref-breadcrumb-separator">›</span>
+
+            <span className="ref-breadcrumb-separator">
+              ›
+            </span>
+
             <span className="ref-breadcrumb-current">
               Referral Program
             </span>
           </div>
         </div>
+
       </header>
     </>
   );

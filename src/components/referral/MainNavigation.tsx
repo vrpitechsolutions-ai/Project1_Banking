@@ -6,43 +6,102 @@ import {
   ChevronDown,
   Bell,
   ShoppingCart,
+  Check,
+  X,
 } from "lucide-react";
 
 function MainNavigation() {
   const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("All Categories");
+  const [activeDropdown, setActiveDropdown] = useState("");
+  const [pincode, setPincode] = useState("110001");
+  const [newPincode, setNewPincode] = useState("110001");
+
+  const categories = [
+    "All Categories",
+    "Electronics",
+    "Fashion",
+    "Groceries",
+    "Home & Kitchen",
+    "Beauty & Personal Care",
+    "Health & Wellness",
+  ];
+
+  const toggleDropdown = (name: string) => {
+    setActiveDropdown((current) =>
+      current === name ? "" : name
+    );
+  };
+
+  const closeDropdown = () => {
+    setActiveDropdown("");
+  };
 
   const handleSearch = () => {
-    if (search.trim()) {
-      console.log("Searching:", search);
+    if (!search.trim()) return;
+
+    console.log("Search:", search.trim());
+    console.log("Category:", category);
+
+    // TODO: Connect product search API.
+  };
+
+  const handlePincodeSave = () => {
+    if (!/^[1-9][0-9]{5}$/.test(newPincode)) {
+      alert("Please enter a valid 6-digit pincode.");
+      return;
     }
+
+    setPincode(newPincode);
+    closeDropdown();
+  };
+
+  const handleProfileAction = (action: string) => {
+    closeDropdown();
+
+    // TODO: Connect actual profile routes.
+    console.log("Profile action:", action);
   };
 
   return (
     <>
       <style>{`
+        .ref-main-nav,
+        .ref-main-nav * {
+          box-sizing: border-box;
+        }
+
+        /* MAIN NAVIGATION LAYER */
+
         .ref-main-nav {
           width: 100%;
-          height: 69px;
-          padding: 0;
-          display: flex;
-          align-items: center;
+          min-height: 69px;
           background: #ffffff;
           border-bottom: 1px solid #d7d7d7;
           font-family: Arial, Helvetica, sans-serif;
-          box-sizing: border-box;
+
+          position: relative;
+          z-index: 100000;
+
+          overflow: visible;
         }
 
         .ref-nav-inner {
           width: 100%;
-          max-width: none;
-          height: 100%;
+          min-height: 69px;
           margin: 0;
           padding: 0 30px;
           display: flex;
           align-items: center;
           justify-content: flex-start;
           gap: 18px;
-          box-sizing: border-box;
+          position: relative;
+          overflow: visible;
+        }
+
+        .ref-top-row,
+        .ref-bottom-row {
+          display: contents;
         }
 
         /* LOGO */
@@ -52,6 +111,7 @@ function MainNavigation() {
           min-width: 90px;
           display: flex;
           align-items: center;
+          order: 1;
         }
 
         .ref-logo-mark {
@@ -133,9 +193,12 @@ function MainNavigation() {
           align-items: center;
           border: 1px solid #c5c8d5;
           border-radius: 9px;
-          overflow: hidden;
+          overflow: visible;
           background: #eef0fc;
           box-sizing: border-box;
+          position: relative;
+          z-index: 2;
+          order: 2;
         }
 
         .ref-category {
@@ -148,6 +211,7 @@ function MainNavigation() {
           gap: 4px;
           border: none;
           border-right: 1px solid #c5c8d5;
+          border-radius: 9px 0 0 9px;
           background: #eef0fc;
           color: #303747;
           font-family: inherit;
@@ -186,6 +250,7 @@ function MainNavigation() {
           min-width: 96px;
           height: 100%;
           border: none;
+          border-radius: 0 8px 8px 0;
           background: #092d78;
           color: #ffffff;
           font-family: inherit;
@@ -194,7 +259,57 @@ function MainNavigation() {
           cursor: pointer;
         }
 
-        /* DELIVERY */
+        /* ALL DROPDOWNS */
+
+        .ref-dropdown {
+          position: absolute;
+          top: calc(100% + 9px);
+          right: 0;
+          min-width: 190px;
+          padding: 7px;
+          background: #ffffff;
+          border: 1px solid #e2e4eb;
+          border-radius: 9px;
+          box-shadow: 0 8px 24px rgba(0,0,0,0.14);
+          z-index: 100010;
+        }
+
+        .ref-category-dropdown {
+          left: 0;
+          right: auto;
+          min-width: 180px;
+        }
+
+        .ref-dropdown-item {
+          width: 100%;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 10px 11px;
+          border: none;
+          border-radius: 6px;
+          background: #ffffff;
+          color: #303747;
+          font-family: inherit;
+          font-size: 12px;
+          text-align: left;
+          cursor: pointer;
+        }
+
+        .ref-dropdown-item:hover {
+          background: #eef0fc;
+          color: #092d78;
+        }
+
+        .ref-dropdown-title {
+          padding: 8px 10px;
+          color: #777a83;
+          font-size: 11px;
+          font-weight: 600;
+        }
+
+        /* DELIVERY LOCATION */
 
         .ref-delivery {
           width: 170px;
@@ -204,6 +319,21 @@ function MainNavigation() {
           gap: 6px;
           color: #082d70;
           margin-left: auto;
+          position: relative;
+          z-index: 3;
+          order: 3;
+        }
+
+        .ref-delivery-trigger {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          border: none;
+          padding: 0;
+          background: transparent;
+          cursor: pointer;
+          font-family: inherit;
+          text-align: left;
         }
 
         .ref-delivery-text {
@@ -227,7 +357,52 @@ function MainNavigation() {
           line-height: 17px;
         }
 
-        /* NOTIFICATION */
+        .ref-pincode-panel {
+          width: 235px;
+          padding: 14px;
+        }
+
+        .ref-pincode-panel p {
+          margin: 0 0 10px;
+          color: #303747;
+          font-size: 12px;
+        }
+
+        .ref-pincode-input {
+          width: 100%;
+          height: 36px;
+          padding: 0 10px;
+          border: 1px solid #c5c8d5;
+          border-radius: 6px;
+          outline: none;
+          font-family: inherit;
+        }
+
+        .ref-pincode-input:focus {
+          border-color: #092d78;
+        }
+
+        .ref-pincode-save {
+          width: 100%;
+          height: 34px;
+          margin-top: 9px;
+          border: none;
+          border-radius: 6px;
+          background: #092d78;
+          color: #ffffff;
+          font-family: inherit;
+          font-size: 12px;
+          font-weight: 600;
+          cursor: pointer;
+        }
+
+        /* NOTIFICATIONS */
+
+        .ref-notification-wrapper {
+          position: relative;
+          z-index: 4;
+          order: 4;
+        }
 
         .ref-notification {
           position: relative;
@@ -254,6 +429,19 @@ function MainNavigation() {
           background: #f5a623;
         }
 
+        .ref-notification-panel {
+          width: 260px;
+        }
+
+        .ref-notification-message {
+          padding: 10px;
+          background: #f5f6fc;
+          border-radius: 6px;
+          color: #303747;
+          font-size: 12px;
+          line-height: 1.5;
+        }
+
         /* CART */
 
         .ref-cart {
@@ -274,6 +462,7 @@ function MainNavigation() {
           font-weight: 700;
           white-space: nowrap;
           cursor: pointer;
+          order: 5;
         }
 
         /* PROFILE */
@@ -287,7 +476,23 @@ function MainNavigation() {
           display: flex;
           align-items: center;
           gap: 8px;
-          box-sizing: border-box;
+          position: relative;
+          z-index: 5;
+          order: 6;
+        }
+
+        .ref-profile-trigger {
+          display: flex;
+          flex: 1;
+          min-width: 0;
+          align-items: center;
+          gap: 8px;
+          border: none;
+          padding: 0;
+          background: transparent;
+          cursor: pointer;
+          text-align: left;
+          font-family: inherit;
         }
 
         .ref-avatar {
@@ -325,52 +530,219 @@ function MainNavigation() {
           font-size: 14px;
           font-weight: 600;
           line-height: 17px;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
 
-        /* MEDIUM SCREENS */
+        .ref-profile-chevron {
+          flex-shrink: 0;
+          cursor: pointer;
+        }
 
-        @media (max-width: 1250px) {
+        /* TABLET */
+
+        @media (max-width: 1050px) {
           .ref-nav-inner {
+            padding: 12px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
             gap: 12px;
           }
 
+          .ref-top-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 12px;
+          }
+
+          .ref-bottom-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            gap: 14px;
+          }
+
+          .ref-logo {
+            margin-right: auto;
+          }
+
           .ref-search {
-            min-width: 240px;
+            order: 2;
+            flex: 1;
+            width: auto;
+            min-width: 0;
+            max-width: none;
           }
 
           .ref-delivery {
-            width: 160px;
-            min-width: 160px;
+            order: 1;
+            width: 170px;
+            min-width: 170px;
+            margin-left: 0;
+          }
+
+          .ref-notification-wrapper {
+            order: 1;
+          }
+
+          .ref-cart {
+            order: 2;
           }
 
           .ref-profile {
-            width: 195px;
-            min-width: 195px;
+            order: 3;
+            width: 40px;
+            min-width: 40px;
+            padding-left: 0;
+            border-left: none;
+          }
+
+          .ref-profile-details,
+          .ref-profile-chevron {
+            display: none;
+          }
+
+          .ref-profile-trigger {
+            flex: initial;
           }
         }
 
-        /* SMALL SCREENS */
-
-        @media (max-width: 1100px) {
-          .ref-main-nav {
-            overflow-x: auto;
-          }
-
-          .ref-nav-inner {
-            width: max-content;
-            min-width: 1180px;
-            padding: 0 20px;
-            gap: 18px;
-          }
-
-          .ref-delivery {
-            margin-left: 0;
-          }
-        }
+        /* MOBILE */
 
         @media (max-width: 600px) {
           .ref-nav-inner {
-            padding: 0 12px;
+            padding: 10px 12px;
+            gap: 10px;
+          }
+
+          .ref-top-row {
+            gap: 9px;
+          }
+
+          .ref-logo {
+            width: 90px;
+            min-width: 90px;
+          }
+
+          .ref-notification {
+            width: 30px;
+            min-width: 30px;
+          }
+
+          .ref-cart {
+            width: 38px;
+            min-width: 38px;
+            height: 36px;
+            padding: 0;
+          }
+
+          .ref-cart span {
+            display: none;
+          }
+
+          .ref-profile {
+            width: 36px;
+            min-width: 36px;
+            height: 36px;
+          }
+
+          .ref-avatar {
+            width: 34px;
+            height: 34px;
+            min-width: 34px;
+            font-size: 11px;
+          }
+
+          .ref-bottom-row {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 9px;
+          }
+
+          .ref-delivery {
+            width: 100%;
+            min-width: 0;
+            order: 1;
+          }
+
+          .ref-delivery-address {
+            font-size: 12px;
+          }
+
+          .ref-delivery-label {
+            font-size: 10px;
+          }
+
+          .ref-search {
+            width: 100%;
+            min-width: 0;
+            height: 42px;
+            order: 2;
+          }
+
+          .ref-category {
+            width: 105px;
+            min-width: 105px;
+            font-size: 10px;
+            gap: 2px;
+          }
+
+          .ref-search-icon {
+            width: 14px;
+            margin-left: 7px;
+          }
+
+          .ref-search-input {
+            padding: 0 5px;
+            font-size: 11px;
+          }
+
+          .ref-search-input::placeholder {
+            font-size: 10px;
+          }
+
+          .ref-search-button {
+            width: 57px;
+            min-width: 57px;
+            font-size: 10px;
+          }
+
+          .ref-dropdown {
+            max-width: calc(100vw - 24px);
+          }
+        }
+
+        @media (max-width: 360px) {
+          .ref-nav-inner {
+            padding-left: 8px;
+            padding-right: 8px;
+            gap: 9px;
+          }
+
+          .ref-top-row {
+            gap: 6px;
+          }
+
+          .ref-logo {
+            width: 84px;
+            min-width: 84px;
+          }
+
+          .ref-category {
+            width: 94px;
+            min-width: 94px;
+            font-size: 9px;
+          }
+
+          .ref-search-button {
+            width: 49px;
+            min-width: 49px;
+          }
+
+          .ref-search-input::placeholder {
+            font-size: 9px;
           }
         }
       `}</style>
@@ -378,128 +750,290 @@ function MainNavigation() {
       <header className="ref-main-nav">
         <div className="ref-nav-inner">
 
-          {/* BHARAT COMMERCE LOGO */}
+          {/* TOP ROW */}
 
-          <div className="ref-logo">
-            <div className="ref-logo-mark">
-              <div className="ref-logo-icon">
-                <span className="ref-logo-line" />
-                <span className="ref-logo-line short" />
-                <span className="ref-logo-line" />
-                <span className="ref-logo-accent" />
-              </div>
+          <div className="ref-top-row">
 
-              <div className="ref-logo-text">
-                <span className="ref-logo-bharat">
-                  BHARAT
-                </span>
+            {/* LOGO */}
 
-                <span className="ref-logo-commerce">
-                  COMMERCE
-                </span>
-              </div>
+            <div className="ref-logo">
+              <a
+                href="/"
+                className="ref-logo-mark"
+                aria-label="Bharat Commerce Home"
+              >
+                <div className="ref-logo-icon">
+                  <span className="ref-logo-line" />
+                  <span className="ref-logo-line short" />
+                  <span className="ref-logo-line" />
+                  <span className="ref-logo-accent" />
+                </div>
+
+                <div className="ref-logo-text">
+                  <span className="ref-logo-bharat">
+                    BHARAT
+                  </span>
+
+                  <span className="ref-logo-commerce">
+                    COMMERCE
+                  </span>
+                </div>
+              </a>
             </div>
-          </div>
 
-          {/* SEARCH */}
+            {/* NOTIFICATIONS */}
 
-          <div className="ref-search">
-
-            <button
-              className="ref-category"
-              type="button"
-            >
-              All Categories
-              <ChevronDown size={13} />
-            </button>
-
-            <Search
-              className="ref-search-icon"
-              size={17}
-              color="#737987"
-            />
-
-            <input
-              className="ref-search-input"
-              type="text"
-              placeholder="Search products, groceries, doorstep services"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") {
-                  handleSearch();
+            <div className="ref-notification-wrapper">
+              <button
+                className="ref-notification"
+                type="button"
+                aria-label="Notifications"
+                aria-expanded={
+                  activeDropdown === "notifications"
                 }
-              }}
-            />
+                onClick={() =>
+                  toggleDropdown("notifications")
+                }
+              >
+                <Bell size={19} strokeWidth={1.9} />
+                <span className="ref-notification-dot" />
+              </button>
+
+              {activeDropdown === "notifications" && (
+                <div className="ref-dropdown ref-notification-panel">
+                  <div className="ref-dropdown-title">
+                    Notifications
+                  </div>
+
+                  <div className="ref-notification-message">
+                    <strong>
+                      Welcome to Bharat Commerce!
+                    </strong>
+                    <br />
+                    Your shopping experience starts here.
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* CART */}
 
             <button
-              className="ref-search-button"
+              className="ref-cart"
               type="button"
-              onClick={handleSearch}
+              onClick={() => {
+                closeDropdown();
+                console.log("Open cart");
+              }}
+              aria-label="Open shopping cart"
             >
-              Search
+              <ShoppingCart
+                size={18}
+                strokeWidth={2.2}
+              />
+              <span>2 | ₹2,499</span>
             </button>
-          </div>
 
-          {/* DELIVERY LOCATION */}
+            {/* PROFILE */}
 
-          <div className="ref-delivery">
-            <MapPin size={19} strokeWidth={2.2} />
+            <div className="ref-profile">
+              <button
+                type="button"
+                className="ref-profile-trigger"
+                aria-label="Open profile menu"
+                aria-expanded={activeDropdown === "profile"}
+                onClick={() => toggleDropdown("profile")}
+              >
+                <div className="ref-avatar">RS</div>
 
-            <div className="ref-delivery-text">
-              <span className="ref-delivery-label">
-                Deliver to
-              </span>
+                <div className="ref-profile-details">
+                  <span className="ref-profile-status">
+                    Verified Citizen
+                  </span>
 
-              <span className="ref-delivery-address">
-                New Delhi 110001
-              </span>
+                  <span className="ref-profile-name">
+                    Namaste, Rajesh Sharma
+                  </span>
+                </div>
+              </button>
+
+              <ChevronDown
+                className="ref-profile-chevron"
+                size={14}
+                color="#777777"
+                onClick={() => toggleDropdown("profile")}
+              />
+
+              {activeDropdown === "profile" && (
+                <div className="ref-dropdown">
+                  <div className="ref-dropdown-title">
+                    My Account
+                  </div>
+
+                  {[
+                    "My Profile",
+                    "My Orders",
+                    "KYC Details",
+                    "Logout",
+                  ].map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="ref-dropdown-item"
+                      onClick={() =>
+                        handleProfileAction(item)
+                      }
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <ChevronDown size={13} color="#777777" />
           </div>
 
-          {/* NOTIFICATION */}
+          {/* BOTTOM ROW */}
 
-          <button
-            className="ref-notification"
-            type="button"
-            aria-label="Notifications"
-          >
-            <Bell size={19} strokeWidth={1.9} />
-            <span className="ref-notification-dot" />
-          </button>
+          <div className="ref-bottom-row">
 
-          {/* CART */}
+            {/* DELIVERY LOCATION */}
 
-          <button
-            className="ref-cart"
-            type="button"
-          >
-            <ShoppingCart size={18} strokeWidth={2.2} />
-            <span>2 | ₹2,499</span>
-          </button>
+            <div className="ref-delivery">
+              <MapPin
+                size={19}
+                strokeWidth={2.2}
+              />
 
-          {/* PROFILE */}
+              <button
+                type="button"
+                className="ref-delivery-trigger"
+                aria-expanded={activeDropdown === "delivery"}
+                onClick={() => toggleDropdown("delivery")}
+              >
+                <div className="ref-delivery-text">
+                  <span className="ref-delivery-label">
+                    Deliver to
+                  </span>
 
-          <div className="ref-profile">
-            <div className="ref-avatar">
-              RS
+                  <span className="ref-delivery-address">
+                    {pincode === "110001"
+                      ? "New Delhi 110001"
+                      : `Pincode ${pincode}`}
+                  </span>
+                </div>
+
+                <ChevronDown
+                  size={13}
+                  color="#777777"
+                />
+              </button>
+
+              {activeDropdown === "delivery" && (
+                <div className="ref-dropdown ref-pincode-panel">
+                  <div className="ref-dropdown-title">
+                    Delivery Location
+                  </div>
+
+                  <p>
+                    Enter your delivery pincode
+                  </p>
+
+                  <input
+                    className="ref-pincode-input"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={newPincode}
+                    onChange={(e) =>
+                      setNewPincode(
+                        e.target.value.replace(/\D/g, "")
+                      )
+                    }
+                    placeholder="Enter 6-digit pincode"
+                  />
+
+                  <button
+                    className="ref-pincode-save"
+                    type="button"
+                    onClick={handlePincodeSave}
+                  >
+                    Save Pincode
+                  </button>
+                </div>
+              )}
             </div>
 
-            <div className="ref-profile-details">
-              <span className="ref-profile-status">
-                Verified Citizen
-              </span>
+            {/* SEARCH */}
 
-              <span className="ref-profile-name">
-                Namaste, Rajesh Sharma
-              </span>
+            <div className="ref-search">
+
+              <button
+                className="ref-category"
+                type="button"
+                aria-expanded={activeDropdown === "category"}
+                onClick={() => toggleDropdown("category")}
+              >
+                <span>{category}</span>
+                <ChevronDown size={13} />
+              </button>
+
+              {activeDropdown === "category" && (
+                <div className="ref-dropdown ref-category-dropdown">
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      className="ref-dropdown-item"
+                      onClick={() => {
+                        setCategory(item);
+                        closeDropdown();
+                      }}
+                    >
+                      {item}
+
+                      {category === item && (
+                        <Check size={14} />
+                      )}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <Search
+                className="ref-search-icon"
+                size={17}
+                color="#737987"
+              />
+
+              <input
+                className="ref-search-input"
+                type="search"
+                placeholder="Search products, groceries, doorstep services"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleSearch();
+                  }
+
+                  if (e.key === "Escape") {
+                    closeDropdown();
+                  }
+                }}
+                aria-label="Search products"
+              />
+
+              <button
+                className="ref-search-button"
+                type="button"
+                onClick={handleSearch}
+              >
+                Search
+              </button>
+
             </div>
-
-            <ChevronDown size={14} color="#777777" />
           </div>
-
         </div>
       </header>
     </>
