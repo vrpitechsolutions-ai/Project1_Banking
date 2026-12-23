@@ -237,17 +237,20 @@ class Service(Record, Base):
 
 class Category(Record, Base):
     __tablename__ = "product_categories"
-    category_id = primary_key_column()
-    product_category_name = sa.Column(sa.String(100), nullable=False, unique=True)
+    product_category_id = primary_key_column()
+    product_category_name = sa.Column(
+        sa.String(100),
+        nullable=False,
+        unique=True
+    )
+    category_id = synonym("product_category_id")
     category_name = synonym("product_category_name")
-    description = sa.Column(sa.Text)
-    parent_category_id = sa.Column(sa.BigInteger, sa.ForeignKey("product_categories.category_id"))
-
 
 class Product(Record, Base):
     __tablename__ = "products"
     product_id = primary_key_column()
-    category_id = foreign_key_column("product_categories.category_id")
+    product_category_id = foreign_key_column("product_categories.product_category_id")
+    category_id = synonym("product_category_id")
     product_stock_code = sa.Column(sa.String(80), nullable=False, unique=True)
     product_name = required_text(200)
     product_description = sa.Column(sa.Text)
