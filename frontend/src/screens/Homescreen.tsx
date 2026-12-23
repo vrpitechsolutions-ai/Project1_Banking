@@ -308,7 +308,7 @@ function Homescreen({
           className="mb-4 scroll-mt-36 rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-sm sm:px-4"
         >
           <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
-            <h1 className="text-[11px] font-extrabold text-slate-900">
+            <h1 className="text-sm font-extrabold text-slate-900">
               Account Summary
             </h1>
             <span className="text-[8px] font-medium text-amber-700">
@@ -337,7 +337,7 @@ function Homescreen({
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="truncate text-[9px] font-bold text-slate-700">
+                    <h2 className="truncate text-xs font-bold text-slate-700">
                       {card.title}
                     </h2>
                     <p className="mt-0.5 truncate text-xs font-extrabold text-slate-900">
@@ -363,7 +363,7 @@ function Homescreen({
         <section id="fintech" className="mb-4 scroll-mt-36">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-700">
+              <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-700">
                 Everyday, made easier
               </p>
               <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
@@ -405,10 +405,10 @@ function Homescreen({
                   >
                     <Icon className="h-4 w-4" />
                   </span>
-                  <span className="block text-[10px] font-bold text-slate-900 sm:text-xs">
+                  <span className="block text-xs font-bold text-slate-900 sm:text-xs">
                     {service.title}
                   </span>
-                  <span className="mt-1 block text-[9px] leading-relaxed text-slate-500">
+                  <span className="mt-1 block text-xs leading-relaxed text-slate-500">
                     {service.description}
                   </span>
                   <ChevronRight className="ml-auto mt-2 h-4 w-4 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-700" />
@@ -438,7 +438,7 @@ function Homescreen({
                   + Instant RuPay Cashbacks*
                 </span>
               </h2>
-              <p className="mt-2 max-w-xl text-[10px] leading-relaxed text-blue-100 sm:text-xs">
+              <p className="mt-2 max-w-xl text-xs leading-relaxed text-blue-100 sm:text-xs">
                 Discover featured electronics and home essentials. Discounts,
                 cashback and availability depend on participating sellers and
                 providers.
@@ -447,14 +447,14 @@ function Homescreen({
                 <button
                   type="button"
                   onClick={() => scrollTo("buy-products")}
-                  className="rounded-md bg-amber-400 px-3 py-2 text-[9px] font-extrabold text-slate-950 shadow transition hover:bg-amber-300 sm:text-xs"
+                  className="rounded-md bg-amber-400 px-3 py-2 text-xs font-extrabold text-slate-950 shadow transition hover:bg-amber-300 sm:text-xs"
                 >
                   Shop Deals of the Day
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollTo("financial-services")}
-                  className="rounded-md border border-white/30 bg-white/10 px-3 py-2 text-[9px] font-bold text-white transition hover:bg-white/20 sm:text-xs"
+                  className="rounded-md border border-white/30 bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20 sm:text-xs"
                 >
                   Explore Financial Offers
                 </button>
@@ -476,10 +476,10 @@ function Homescreen({
                 <span className="rounded-sm bg-amber-400 px-1.5 py-0.5 text-[7px] font-extrabold uppercase text-slate-900">
                   55&quot; EXCLUSIVE COMBO
                 </span>
-                <h3 className="mt-1.5 text-[11px] font-extrabold">
+                <h3 className="mt-1.5 text-sm font-extrabold">
                   Smart LED TV
                 </h3>
-                <p className="mt-1 text-[9px] font-bold text-amber-300">
+                <p className="mt-1 text-xs font-bold text-amber-300">
                   ₹29,999 <span className="font-normal text-blue-100">sample price</span>
                 </p>
                 <p className="text-[8px] leading-relaxed text-blue-100">
@@ -488,7 +488,7 @@ function Homescreen({
                 <button
                   type="button"
                   onClick={() => scrollTo("buy-products")}
-                  className="mt-1 inline-flex items-center gap-1 text-[9px] font-bold text-amber-200 hover:text-white"
+                  className="mt-1 inline-flex items-center gap-1 text-xs font-bold text-amber-200 hover:text-white"
                 >
                   View deals <ArrowRight className="h-3.5 w-3.5" />
                 </button>
@@ -514,7 +514,7 @@ function Homescreen({
                 <select
                   value={category}
                   onChange={(event) => setCategory(event.target.value)}
-                  className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-[9px] text-slate-800 outline-none focus:border-blue-500"
+                  className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500"
                 >
                   <option>All categories</option>
                   <option>Audio &amp; Electronics</option>
@@ -590,10 +590,10 @@ function Homescreen({
                         <Icon className="h-4 w-4" />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="text-[11px] font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-slate-900">
                           {card.title}
                         </h3>
-                        <p className="mt-1 text-[9px] leading-relaxed text-slate-500">
+                        <p className="mt-1 text-xs leading-relaxed text-slate-500">
                           {card.description}
                         </p>
                       </div>
@@ -620,7 +620,7 @@ function Homescreen({
                     <button
                       type="button"
                       onClick={() => showActionInfo(card.title, card.message)}
-                      className="mt-2 w-full rounded-md bg-[#0b2f78] px-2 py-1.5 text-[9px] font-bold text-white transition hover:bg-blue-800"
+                      className="mt-2 w-full rounded-md bg-[#0b2f78] px-2 py-1.5 text-xs font-bold text-white transition hover:bg-blue-800"
                     >
                       {card.action}
                     </button>
@@ -676,7 +676,7 @@ function Homescreen({
                 <h2 className="text-sm font-extrabold text-slate-900">
                   Doorstep Appliances Repair &amp; Service
                 </h2>
-                <p className="mt-1 max-w-2xl text-[9px] leading-relaxed text-slate-600 sm:text-[10px]">
+                <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-xs">
                   Get information about appliance repairs and maintenance.
                   Service partners and appointment booking are not connected.
                 </p>
@@ -693,7 +693,7 @@ function Homescreen({
                   "Service partner and appointment booking integrations are not connected yet.",
                 )
               }
-              className="rounded-md bg-[#0b2f78] px-4 py-2 text-[9px] font-bold text-white transition hover:bg-blue-800 sm:text-xs"
+              className="rounded-md bg-[#0b2f78] px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-800 sm:text-xs"
             >
               Book Service Now
             </button>
@@ -810,10 +810,10 @@ function HomeTrustSection() {
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f0f3ff] text-[#0b2f78]">
               <Icon className="h-4 w-4" />
             </span>
-            <h2 className="mt-2 text-[10px] font-bold leading-tight text-slate-900 sm:text-xs">
+            <h2 className="mt-2 text-xs font-bold leading-tight text-slate-900 sm:text-xs">
               {item.title}
             </h2>
-            <p className="mt-1 max-w-[180px] text-[9px] leading-snug text-slate-500 sm:text-[10px]">
+            <p className="mt-1 max-w-[180px] text-xs leading-snug text-slate-500 sm:text-xs">
               {item.description}
             </p>
           </article>
