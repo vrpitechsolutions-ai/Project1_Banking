@@ -1,5 +1,7 @@
 
 import sqlalchemy as sa
+from sqlalchemy.orm import synonym
+from app.models.customer import Customer as Customer
 from app.db.session import Base
 from app.models.dashboard import ServiceBooking
 
@@ -78,6 +80,18 @@ class SupportTicket(Base):
         sa.ForeignKey("support_categories.support_category_id"),
         nullable=False,
     )
+    # Existing tickets may have no matching customer row or external ticket number.
+    ticket_number = sa.Column(sa.String(30), unique=True)
+    customer_id = sa.Column(sa.BigInteger, sa.ForeignKey("customers.customer_id"))
+    category = sa.Column(sa.String(50))
+    source_channel = sa.Column(sa.String(30))
+    sla_deadline = sa.Column(sa.DateTime)
+    resolved_at = sa.Column(sa.DateTime)
+    subject = synonym("ticket_subject")
+    description = synonym("issue_description")
+    priority = synonym("ticket_priority")
+    status = synonym("ticket_status")
+    assigned_to_user_id = synonym("assigned_support_employee_id")
     ticket_subject = required(200)
     issue_description = required(1000)
     ticket_priority = sa.Column(sa.String(10), nullable=False, server_default="MEDIUM")
