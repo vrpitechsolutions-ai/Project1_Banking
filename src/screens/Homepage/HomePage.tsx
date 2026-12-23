@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import Header, { DesktopProfileColumn } from "./header";
 import Navigation from "./navigation";
-import type { NavTabId } from "./navigation";
+import type { NavTabId } from "./navigationData";
 import BreadcrumbBar from "./BreadcrumbBar";
 import AccountSummary from "./AccountSummary";
 import FintechServices from "./FintechServices";

@@ -11,7 +11,6 @@ import {
   Eye,
   EyeOff,
   Check,
-  Loader2,
   AlertCircle,
 } from 'lucide-react';
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
@@ -42,15 +41,9 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
 
   // 6-box OTP state
   const [otpSent, setOtpSent] = useState(false);
-  const [sentDestination, setSentDestination] = useState('');
   const [otp, setOtp] = useState<string[]>(['', '', '', '', '', '']);
   const [otpError, setOtpError] = useState('');
   const [otpErrorModal, setOtpErrorModal] = useState('');
-  const [isVerified, setIsVerified] = useState(false);
-
-  // Registering loading popup state
-  const [isRegistering, setIsRegistering] = useState(false);
-  const [dotCount, setDotCount] = useState(1);
 
   // Refs for inputs
   const mobileInputRef = useRef<HTMLInputElement>(null);
@@ -90,17 +83,6 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
       setTimeout(() => sendOtpBtnRef.current?.focus(), 0);
     }
   }, [showConfirmModal]);
-
-  // Animate Registering. -> .. -> ... while popup is open
-  useEffect(() => {
-    if (!isRegistering) return;
-
-    const interval = window.setInterval(() => {
-      setDotCount((prev) => (prev >= 3 ? 1 : prev + 1));
-    }, 350);
-
-    return () => window.clearInterval(interval);
-  }, [isRegistering]);
 
   const handleMobileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const digits = e.target.value.replace(/\D/g, '').slice(0, 10);
@@ -172,18 +154,13 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
 
   // Send OTP
   const handleConfirmSendOtp = () => {
-    const dest = activeTab === 'mobile' ? `+91 ${mobile}` : email.trim();
-
     setShowConfirmModal(false);
-    setSentDestination(dest);
-    setOtpSent(true);
-    setIsVerified(false);
+    setOtpSent(false);
     setOtp(['', '', '', '', '', '']);
     setOtpError('');
     setOtpErrorModal('');
-    setSuccessMsg(`6-digit OTP sent to ${dest}.`);
-
-    setTimeout(() => otpRefs.current[0]?.focus(), 50);
+    setSuccessMsg('');
+    setError('OTP delivery is not connected. No OTP was sent.');
   };
 
   // Edit button inside popup
@@ -234,7 +211,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
       otpRefs.current[index - 1]?.focus();
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      if (!isRegistering && !otpErrorModal) {
+      if (!otpErrorModal) {
         handleVerifyOtp();
       }
     }
@@ -269,17 +246,9 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
       return;
     }
 
-    setOtpError('');
-    setOtpErrorModal('');
-    setDotCount(1);
-    setIsRegistering(true);
-
-    // Simulate registration completion after 2.5 seconds
-    window.setTimeout(() => {
-      setIsRegistering(false);
-      setIsVerified(true);
-      setSuccessMsg(`Account verified successfully via ${sentDestination}!`);
-    }, 2500);
+    setOtpError(
+      'OTP verification is not connected. No account was created.',
+    );
   };
 
   const resetTabState = (tab: 'mobile' | 'email') => {
@@ -290,8 +259,6 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
     setOtp(['', '', '', '', '', '']);
     setOtpError('');
     setOtpErrorModal('');
-    setIsVerified(false);
-    setIsRegistering(false);
   };
 
   return (
@@ -564,7 +531,7 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
         </form>
 
         {/* 6-Box OTP Section */}
-        {otpSent && !isVerified && (
+        {otpSent && (
           <div className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <p className="text-xs font-semibold text-slate-700">
@@ -603,13 +570,10 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
             <button
               type="button"
               onClick={handleVerifyOtp}
-              disabled={isRegistering}
-              className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#09296b] hover:bg-[#082B73] text-white font-semibold text-sm py-2.5 transition-colors shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 rounded-lg bg-[#09296b] hover:bg-[#082B73] text-white font-semibold text-sm py-2.5 transition-colors shadow-sm cursor-pointer"
             >
               <Lock className="w-4 h-4" />
-              {isRegistering
-                ? `Registering${'.'.repeat(dotCount)}`
-                : 'Verify OTP & Create Account'}
+              Verify OTP &amp; Create Account
             </button>
           </div>
         )}
@@ -811,30 +775,6 @@ export const SignUpForm: React.FC<SignUpFormProps> = ({
             >
               Re-enter Valid OTP
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Registering Loading Popup */}
-      {isRegistering && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-live="polite"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-[1px]"
-        >
-          <div className="flex w-full max-w-xs flex-col items-center rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-2xl">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-50 text-[#09296b]">
-              <Loader2 className="h-6 w-6 animate-spin" />
-            </div>
-
-            <h3 className="text-lg font-bold text-slate-900">
-              Registering{'.'.repeat(dotCount)}
-            </h3>
-
-            <p className="mt-1.5 text-xs text-slate-500">
-              Please wait while we verify your OTP and set up your account.
-            </p>
           </div>
         </div>
       )}

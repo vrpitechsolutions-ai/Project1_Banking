@@ -69,7 +69,6 @@ function LoginForm({
   onSwitchToSignUp,
   onSocialAuth,
   onOpenResetPassword,
-  onLoginSuccess,
 }: LoginFormProps) {
   // LOGIN METHOD
   const [loginMethod, setLoginMethod] = useState<LoginMethod>("mobile");
@@ -95,7 +94,6 @@ function LoginForm({
   const [showForgotModal, setShowForgotModal] = useState<boolean>(false);
   const [forgotEmail, setForgotEmail] = useState<string>("");
   const [forgotError, setForgotError] = useState<string>("");
-  const [forgotLinkSent, setForgotLinkSent] = useState<boolean>(false);
 
   // MESSAGES
   const [error, setError] = useState<string>("");
@@ -222,18 +220,12 @@ function LoginForm({
 
   const handleConfirmModalSendOtp = (): void => {
     setShowConfirmModal(false);
-    setEditingMobile(false);
-    setIsMobileSaved(true);
+    setEditingMobile(true);
+    setIsMobileSaved(false);
     setOtp(createEmptyOtp());
     setTimer(RESEND_SECONDS);
-    setError("");
-    setMessage(
-      `OTP sent to ${INDIA_COUNTRY_CODE} ${mobile}. (OTP service is not connected yet.)`,
-    );
-
-    window.setTimeout((): void => {
-      inputRefs.current[0]?.focus();
-    }, 0);
+    setMessage("");
+    setError("OTP delivery is not connected. No OTP was sent.");
   };
 
   // ==========================================
@@ -351,15 +343,7 @@ function LoginForm({
       return;
     }
 
-    setError("");
-    if (onLoginSuccess) {
-      setMessage("OTP verified. Redirecting to home page...");
-      onLoginSuccess(`${INDIA_COUNTRY_CODE} ${mobile}`);
-    } else {
-      setMessage(
-        "OTP format accepted. Backend verification is not connected yet.",
-      );
-    }
+    setError("OTP verification is not connected. No sign-in was performed.");
   };
 
   // ==========================================
@@ -396,13 +380,8 @@ function LoginForm({
       return;
     }
 
-    setError("");
-    if (onLoginSuccess) {
-      setMessage("Signed in. Redirecting to home page...");
-      onLoginSuccess(email.trim());
-    } else {
-      setMessage("Email authentication is not connected yet.");
-    }
+    setMessage("");
+    setError("Email authentication is not connected. No sign-in was performed.");
   };
 
   // ==========================================
@@ -574,19 +553,19 @@ function LoginForm({
               </button>
             </div>
 
-            {!forgotLinkSent ? (
-              <form
-                onSubmit={(e: FormEvent<HTMLFormElement>): void => {
-                  e.preventDefault();
-                  setForgotError("");
-                  if (!forgotEmail.trim() || !forgotEmail.includes("@")) {
-                    setForgotError("Please enter a valid registered email ID.");
-                    return;
-                  }
-                  setForgotLinkSent(true);
-                }}
-                className="mt-3 space-y-3"
-              >
+            <form
+              onSubmit={(e: FormEvent<HTMLFormElement>): void => {
+                e.preventDefault();
+                setForgotError("");
+                if (!forgotEmail.trim() || !forgotEmail.includes("@")) {
+                  setForgotError("Please enter a valid registered email ID.");
+                  return;
+                }
+                setShowForgotModal(false);
+                onOpenResetPassword?.(forgotEmail.trim());
+              }}
+              className="mt-3 space-y-3"
+            >
                 <p className="text-[12px] leading-relaxed text-gray-600">
                   Enter your registered email ID and we&apos;ll send a reset
                   link (valid for 8 minutes).
@@ -625,26 +604,7 @@ function LoginForm({
                     Send Reset Link
                   </button>
                 </div>
-              </form>
-            ) : (
-              <div className="mt-3 space-y-3">
-                <p className="rounded-md border border-green-200 bg-green-50 px-3 py-2.5 text-[12px] text-green-800">
-                  Reset link sent to <strong>{forgotEmail.trim()}</strong>. Open
-                  your email and click the link to reset your password.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={(): void => {
-                    setShowForgotModal(false);
-                    onOpenResetPassword?.(forgotEmail.trim());
-                  }}
-                  className="flex h-[40px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296B] text-[12px] font-semibold text-white hover:bg-[#123D89]"
-                >
-                  Open Reset Link (Preview)
-                </button>
-              </div>
-            )}
+            </form>
           </div>
         </div>
       )}
@@ -886,7 +846,6 @@ function LoginForm({
                 onClick={(): void => {
                   setForgotEmail(email);
                   setForgotError("");
-                  setForgotLinkSent(false);
                   setShowForgotModal(true);
                 }}
                 className="cursor-pointer text-[11px] font-semibold text-[#09296B] hover:underline"

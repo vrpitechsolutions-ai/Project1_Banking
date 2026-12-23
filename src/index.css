@@ -4,6 +4,10 @@
 ========================================== */
  
 @import "tailwindcss";
+
+.profile-date-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
  
 /* ==========================================
    ROOT
@@ -35,7 +39,7 @@ html {
  
 body {
   margin: 0;
-  min-width: 320px;
+  min-width: 0;
   min-height: 100vh;
   background-color: #f8f8fc;
 }
