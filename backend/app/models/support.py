@@ -16,81 +16,9 @@ from app.db.session import Base
 
 
 # ==========================================
-# TABLE 1: SUPPORT_TICKETS
-# Stores customer grievance and ticket details
-# ==========================================
+# Reuse the shared ticket model.
+from app.models.profile_support import SupportTicket as SupportTicket
 
-class SupportTicket(Base):
-    __tablename__ = "support_tickets"
-
-    ticket_id = Column(
-        BigInteger,
-        Identity(always=True),
-        primary_key=True
-    )
-
-    ticket_number = Column(
-        String(30),
-        nullable=False,
-        unique=True
-    )
-
-    customer_id = Column(
-        BigInteger,
-        ForeignKey("customers.customer_id"),
-        nullable=False
-    )
-
-    subject = Column(String(200), nullable=False)
-    description = Column(Text, nullable=False)
-
-    category = Column(
-        String(50),
-        nullable=False
-    )
-
-    priority = Column(
-        String(20),
-        nullable=False,
-        server_default=text("'MEDIUM'")
-    )
-
-    status = Column(
-        String(30),
-        nullable=False,
-        server_default=text("'OPEN'")
-    )
-
-    source_channel = Column(
-        String(30),
-        nullable=False
-    )
-
-    assigned_to_user_id = Column(
-        BigInteger,
-        ForeignKey("users.user_id"),
-        nullable=True
-    )
-
-    sla_deadline = Column(DateTime)
-
-    resolved_at = Column(DateTime)
-
-    created_at = Column(
-        DateTime,
-        server_default=text("CURRENT_TIMESTAMP")
-    )
-
-    updated_at = Column(
-    DateTime,
-    server_default=text("CURRENT_TIMESTAMP"),
-    onupdate=text("CURRENT_TIMESTAMP")
-)
-
-# ==========================================
-# TABLE 2: TICKET_MESSAGES
-# Stores messages, replies and internal notes
-# ==========================================
 
 class TicketMessage(Base):
     __tablename__ = "ticket_messages"
