@@ -1,12 +1,19 @@
 import { useState } from "react";
 import { Menu, X, Landmark } from "lucide-react";
-
+ 
 // TypeScript type for navigation links
 type NavLink = {
   name: string;
   href: string;
 };
-
+ 
+// Props for switching between Sign In and Sign Up
+type NavbarProps = {
+  activeAuth: "signin" | "signup";
+  onSignInClick: () => void;
+  onSignUpClick: () => void;
+};
+ 
 // Navigation links
 const navLinks: NavLink[] = [
   {
@@ -26,23 +33,23 @@ const navLinks: NavLink[] = [
     href: "#offers",
   },
 ];
-
-function Navbar() {
+ 
+function Navbar({ activeAuth, onSignInClick, onSignUpClick }: NavbarProps) {
   // Mobile menu state
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
-
+ 
   // Selected / clicked link state
   const [activeLink, setActiveLink] = useState<string>("");
-
+ 
   // Hovered / held link state
   const [hoveredLink, setHoveredLink] = useState<string>("");
-
+ 
   // Close mobile menu
   const closeMenu = (): void => {
     setMenuOpen(false);
     setHoveredLink("");
   };
-
+ 
   // Handle selecting a nav link
   const handleSelectLink = (href: string, closeMobileMenu = false): void => {
     setActiveLink(href);
@@ -50,7 +57,26 @@ function Navbar() {
       closeMenu();
     }
   };
-
+ 
+  // Handle Sign In click
+  const handleSignIn = (closeMobileMenu = false): void => {
+    onSignInClick();
+    if (closeMobileMenu) {
+      closeMenu();
+    }
+  };
+ 
+  // Handle Sign Up click
+  const handleSignUp = (closeMobileMenu = false): void => {
+    onSignUpClick();
+    if (closeMobileMenu) {
+      closeMenu();
+    }
+  };
+ 
+  const isSignIn = activeAuth === "signin";
+  const isSignUp = activeAuth === "signup";
+ 
   return (
     <header className="relative z-50 w-full border-b border-gray-200 bg-white shadow-sm">
       {/* MAIN NAVBAR */}
@@ -90,7 +116,7 @@ function Navbar() {
           >
             <Landmark size={23} strokeWidth={2} />
           </div>
-
+ 
           {/* BRAND NAME */}
           <span
             className="
@@ -104,13 +130,13 @@ function Navbar() {
             Bharat Commerce & Pay
           </span>
         </a>
-
+ 
         {/* DESKTOP NAVIGATION LINKS */}
         <div className="hidden items-center gap-8 lg:flex">
           {navLinks.map((link: NavLink) => {
             const isSelected = activeLink === link.href;
             const isHovered = hoveredLink === link.href;
-
+ 
             return (
               <a
                 key={link.name}
@@ -137,7 +163,7 @@ function Navbar() {
                 "
               >
                 {link.name}
-
+ 
                 {/* UNDERLINE — ON HOVER AND AFTER CLICK */}
                 <span
                   aria-hidden="true"
@@ -158,47 +184,42 @@ function Navbar() {
             );
           })}
         </div>
-
+ 
         {/* DESKTOP AUTHENTICATION BUTTONS */}
         <div className="hidden items-center gap-6 lg:flex">
           <a
             href="#signin"
-            aria-current="page"
-            className="
-              rounded-lg
-              bg-[#082B73]
-              px-6
-              py-2.5
-              text-[14px]
-              font-medium
-              text-white
-              shadow-sm
-              transition-all
-              duration-200
-              hover:bg-[#123D89]
-              focus-visible:ring-2
-              focus-visible:ring-blue-400
-            "
+            onClick={(e) => {
+              e.preventDefault();
+              handleSignIn();
+            }}
+            aria-current={isSignIn ? "page" : undefined}
+            className={
+              isSignIn
+                ? "rounded-lg bg-[#082B73] px-6 py-2.5 text-[14px] font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#123D89] focus-visible:ring-2 focus-visible:ring-blue-400"
+                : "text-[14px] font-medium text-[#082B73] transition-all duration-200 hover:underline underline-offset-4"
+            }
           >
             Sign In
           </a>
-
+ 
           <a
             href="#signup"
-            className="
-              text-[14px]
-              font-medium
-              text-[#082B73]
-              transition-all
-              duration-200
-              hover:underline
-              underline-offset-4
-            "
+            onClick={(e) => {
+              e.preventDefault();
+              handleSignUp();
+            }}
+            aria-current={isSignUp ? "page" : undefined}
+            className={
+              isSignUp
+                ? "rounded-lg bg-[#082B73] px-6 py-2.5 text-[14px] font-medium text-white shadow-sm transition-all duration-200 hover:bg-[#123D89] focus-visible:ring-2 focus-visible:ring-blue-400"
+                : "text-[14px] font-medium text-[#082B73] transition-all duration-200 hover:underline underline-offset-4"
+            }
           >
             Sign Up
           </a>
         </div>
-
+ 
         {/* MOBILE HAMBURGER BUTTON */}
         <button
           type="button"
@@ -228,7 +249,7 @@ function Navbar() {
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </nav>
-
+ 
       {/* MOBILE NAVIGATION MENU */}
       {menuOpen && (
         <div
@@ -252,7 +273,7 @@ function Navbar() {
             {navLinks.map((link: NavLink) => {
               const isSelected = activeLink === link.href;
               const isHovered = hoveredLink === link.href;
-
+ 
               return (
                 <a
                   key={link.name}
@@ -287,7 +308,7 @@ function Navbar() {
                   "
                 >
                   {link.name}
-
+ 
                   {/* MOBILE UNDERLINE — ON HOVER/TOUCH AND AFTER CLICK */}
                   <span
                     aria-hidden="true"
@@ -309,7 +330,7 @@ function Navbar() {
                 </a>
               );
             })}
-
+ 
             {/* MOBILE AUTHENTICATION BUTTONS */}
             <div
               className="
@@ -325,40 +346,32 @@ function Navbar() {
             >
               <a
                 href="#signin"
-                aria-current="page"
-                onClick={closeMenu}
-                className="
-                  rounded-lg
-                  bg-[#082B73]
-                  px-5
-                  py-2.5
-                  text-[13px]
-                  font-medium
-                  text-white
-                  transition-colors
-                  duration-200
-                  hover:bg-[#123D89]
-                "
+                aria-current={isSignIn ? "page" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSignIn(true);
+                }}
+                className={
+                  isSignIn
+                    ? "rounded-lg bg-[#082B73] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#123D89]"
+                    : "rounded-lg border border-[#082B73] px-5 py-2.5 text-[13px] font-medium text-[#082B73] transition-colors duration-200 hover:bg-blue-50"
+                }
               >
                 Sign In
               </a>
-
+ 
               <a
                 href="#signup"
-                onClick={closeMenu}
-                className="
-                  rounded-lg
-                  border
-                  border-[#082B73]
-                  px-5
-                  py-2.5
-                  text-[13px]
-                  font-medium
-                  text-[#082B73]
-                  transition-colors
-                  duration-200
-                  hover:bg-blue-50
-                "
+                aria-current={isSignUp ? "page" : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSignUp(true);
+                }}
+                className={
+                  isSignUp
+                    ? "rounded-lg bg-[#082B73] px-5 py-2.5 text-[13px] font-medium text-white transition-colors duration-200 hover:bg-[#123D89]"
+                    : "rounded-lg border border-[#082B73] px-5 py-2.5 text-[13px] font-medium text-[#082B73] transition-colors duration-200 hover:bg-blue-50"
+                }
               >
                 Sign Up
               </a>
@@ -369,5 +382,6 @@ function Navbar() {
     </header>
   );
 }
-
+ 
 export default Navbar;
+ 
