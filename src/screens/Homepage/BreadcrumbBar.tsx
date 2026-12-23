@@ -1,5 +1,5 @@
-import { NAV_ITEMS } from "./navigation";
-import type { NavTabId } from "./navigation";
+import { NAV_ITEMS } from "./navigationData";
+import type { NavTabId } from "./navigationData";
 
 interface BreadcrumbBarProps {
   activeTab: NavTabId;

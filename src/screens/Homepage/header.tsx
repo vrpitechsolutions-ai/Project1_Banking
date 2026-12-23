@@ -17,7 +17,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import type { NavTabId } from "./navigation";
+import type { NavTabId } from "./navigationData";
 
 interface HeaderProps {
   walletBalance?: number;

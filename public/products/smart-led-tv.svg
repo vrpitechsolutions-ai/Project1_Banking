@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="title">
+  <title id="title">Smart LED television</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#111c3a"/><stop offset="1" stop-color="#2251a3"/></linearGradient>
+    <linearGradient id="screen" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#67e8f9"/><stop offset=".5" stop-color="#2563eb"/><stop offset="1" stop-color="#312e81"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#020617" flood-opacity=".5"/></filter>
+  </defs>
+  <rect width="640" height="420" rx="32" fill="url(#bg)"/>
+  <circle cx="520" cy="86" r="78" fill="#60a5fa" opacity=".16"/>
+  <circle cx="128" cy="328" r="86" fill="#a5f3fc" opacity=".12"/>
+  <g filter="url(#shadow)">
+    <rect x="100" y="76" width="440" height="258" rx="17" fill="#020617" stroke="#94a3b8" stroke-width="5"/>
+    <rect x="113" y="89" width="414" height="232" rx="9" fill="url(#screen)"/>
+    <path d="M115 290c73-119 167-168 412-133v164H115z" fill="#a5f3fc" opacity=".4"/>
+    <path d="M118 228c76-83 160-115 405-96v90c-150-25-275 17-405 99z" fill="#818cf8" opacity=".58"/>
+    <path d="M267 336h106l28 39H239z" fill="#cbd5e1"/>
+    <rect x="217" y="374" width="206" height="13" rx="7" fill="#f1f5f9"/>
+  </g>
+</svg>

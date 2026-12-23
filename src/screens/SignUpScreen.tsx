@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, CheckCircle2, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ShieldCheck } from "lucide-react";
 import InfoPanel from "../components/InfoPanel";
 import { SignUpForm } from "../components/SignUpForm";
  
@@ -13,13 +13,11 @@ function SignUpScreen({ onSwitchToSignIn }: SignUpScreenProps) {
   >(null);
   const [socialEmail, setSocialEmail] = useState("");
   const [socialError, setSocialError] = useState("");
-  const [socialDone, setSocialDone] = useState(false);
  
   const handleOpenSocial = (provider: "google" | "apple") => {
     setSocialProvider(provider);
     setSocialEmail("");
     setSocialError("");
-    setSocialDone(false);
   };
  
   const handleSocialContinue = (e: React.FormEvent) => {
@@ -32,11 +30,9 @@ function SignUpScreen({ onSwitchToSignIn }: SignUpScreenProps) {
       return;
     }
  
-    setSocialDone(true);
-    window.setTimeout(() => {
-      console.log(`Authenticated via ${socialProvider}:`, socialEmail.trim());
-      setSocialProvider(null);
-    }, 800);
+    setSocialError(
+      `${providerName} authentication is not connected. No account was created.`,
+    );
   };
  
   if (socialProvider) {
@@ -95,16 +91,7 @@ function SignUpScreen({ onSwitchToSignIn }: SignUpScreenProps) {
             </p>
           </div>
  
-          {socialDone ? (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
-              <p className="text-sm font-semibold text-emerald-800">
-                Connected with {providerName}!
-              </p>
-              <p className="text-xs text-emerald-700">{socialEmail}</p>
-            </div>
-          ) : (
-            <form onSubmit={handleSocialContinue} className="space-y-4">
+          <form onSubmit={handleSocialContinue} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-700">
                   {providerName} Email Address
@@ -134,8 +121,7 @@ function SignUpScreen({ onSwitchToSignIn }: SignUpScreenProps) {
               >
                 Sign Up / Log In with {providerName}
               </button>
-            </form>
-          )}
+          </form>
  
           <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
