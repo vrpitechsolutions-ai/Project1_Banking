@@ -15,19 +15,20 @@ import {
 } from "lucide-react";
 import InfoPanel from "../components/InfoPanel";
 import LoginForm from "../components/LoginForm";
- 
+
 type LoginScreenProps = {
   onSwitchToSignUp: () => void;
+  onLoginSuccess?: (identifier?: string) => void;
 };
- 
+
 type View = "login" | "social" | "reset";
 type ResetStep = "choose" | "otp" | "new-password" | "done";
- 
+
 const RESET_WINDOW_SECONDS = 8 * 60; // 8-minute timer
- 
-function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
+
+function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
   const [view, setView] = useState<View>("login");
- 
+
   // Social Auth state
   const [socialProvider, setSocialProvider] = useState<
     "google" | "apple" | null
@@ -35,7 +36,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
   const [socialEmail, setSocialEmail] = useState("");
   const [socialError, setSocialError] = useState("");
   const [socialDone, setSocialDone] = useState(false);
- 
+
   // Reset Password state
   const [resetStep, setResetStep] = useState<ResetStep>("choose");
   const [timeLeft, setTimeLeft] = useState<number>(RESET_WINDOW_SECONDS);
@@ -44,32 +45,32 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
   const [destination, setDestination] = useState<string>("");
   const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
   const [otpErrorModal, setOtpErrorModal] = useState<string>("");
- 
+
   const [newPassword, setNewPassword] = useState<string>("");
   const [confirmPassword, setConfirmPassword] = useState<string>("");
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   const [showConfirmPassword, setShowConfirmPassword] =
     useState<boolean>(false);
   const [resetError, setResetError] = useState<string>("");
- 
+
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const newPasswordRef = useRef<HTMLInputElement | null>(null);
- 
+
   // Reset countdown timer
   useEffect(() => {
     if (view !== "reset" || timeLeft <= 0 || resetStep === "done") return;
- 
+
     const timerId = window.setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
     }, 1000);
- 
+
     return () => window.clearInterval(timerId);
   }, [view, timeLeft, resetStep]);
- 
+
   const isExpired = timeLeft <= 0;
   const minutes = String(Math.floor(timeLeft / 60)).padStart(2, "0");
   const seconds = String(timeLeft % 60).padStart(2, "0");
- 
+
   // Handlers to open views from LoginForm
   const handleOpenSocial = (provider: "google" | "apple") => {
     setSocialProvider(provider);
@@ -78,7 +79,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
     setSocialDone(false);
     setView("social");
   };
- 
+
   const handleOpenReset = (email: string) => {
     setInitialEmail(email);
     setDestination(email);
@@ -92,26 +93,31 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
     setOtpErrorModal("");
     setView("reset");
   };
- 
-  // Social submit
+
+  // Social submit -> redirect to Home Page
   const handleSocialContinue = (e: React.FormEvent) => {
     e.preventDefault();
     setSocialError("");
     const providerName = socialProvider === "google" ? "Google" : "Apple";
- 
+
     if (!socialEmail.trim() || !socialEmail.includes("@")) {
       setSocialError(`Please enter a valid ${providerName} email address.`);
       return;
     }
- 
+
+    const authenticatedEmail = socialEmail.trim();
     setSocialDone(true);
     window.setTimeout(() => {
-      console.log(`Authenticated via ${socialProvider}:`, socialEmail.trim());
-      setView("login");
+      console.log(`Authenticated via ${socialProvider}:`, authenticatedEmail);
       setSocialProvider(null);
+      if (onLoginSuccess) {
+        onLoginSuccess(authenticatedEmail);
+      } else {
+        setView("login");
+      }
     }, 800);
   };
- 
+
   // Password validation rules
   const passwordRules = {
     length: newPassword.length >= 8,
@@ -120,34 +126,34 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
     number: /[0-9]/.test(newPassword),
     special: /[^A-Za-z0-9]/.test(newPassword),
   };
- 
+
   const isPasswordStrong =
     passwordRules.length &&
     passwordRules.upper &&
     passwordRules.lower &&
     passwordRules.number &&
     passwordRules.special;
- 
+
   const passwordsMatch =
     confirmPassword.length > 0 && newPassword === confirmPassword;
- 
+
   const blockPasswordCopyPaste = (
     e:
       | React.ClipboardEvent<HTMLInputElement>
-      | React.MouseEvent<HTMLInputElement>
+      | React.MouseEvent<HTMLInputElement>,
   ) => {
     e.preventDefault();
   };
- 
+
   const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
     setResetError("");
- 
+
     if (isExpired) {
       setResetError("This reset link has expired. Please request a new one.");
       return;
     }
- 
+
     if (channel === "mobile") {
       const digits = destination.replace(/\D/g, "");
       if (!/^[6-9]\d{9}$/.test(digits)) {
@@ -159,26 +165,26 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
       setResetError("Please enter a valid registered email address.");
       return;
     }
- 
+
     setOtp(["", "", "", "", "", ""]);
     setResetStep("otp");
     window.setTimeout(() => otpRefs.current[0]?.focus(), 50);
   };
- 
+
   const handleOtpChange = (index: number, value: string) => {
     const char = value.replace(/\s/g, "").slice(-1);
     const nextOtp = [...otp];
     nextOtp[index] = char;
     setOtp(nextOtp);
- 
+
     if (char && index < 5) {
       otpRefs.current[index + 1]?.focus();
     }
   };
- 
+
   const handleOtpKeyDown = (
     index: number,
-    e: React.KeyboardEvent<HTMLInputElement>
+    e: React.KeyboardEvent<HTMLInputElement>,
   ) => {
     if (e.key === "Backspace" && !otp[index] && index > 0) {
       otpRefs.current[index - 1]?.focus();
@@ -187,7 +193,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
       handleVerifyOtp();
     }
   };
- 
+
   const handleOtpPaste = (e: React.ClipboardEvent<HTMLInputElement>) => {
     e.preventDefault();
     const pasted = e.clipboardData
@@ -202,62 +208,62 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
     setOtp(nextOtp);
     otpRefs.current[Math.min(pasted.length, 5)]?.focus();
   };
- 
+
   const handleVerifyOtp = () => {
     if (isExpired) {
       setResetError("This reset link has expired. Please request a new one.");
       return;
     }
- 
+
     const code = otp.join("");
     if (!/^\d{6}$/.test(code)) {
       setOtpErrorModal(
-        "Invalid OTP format. Letters and special symbols are not allowed—please enter a valid 6-digit numeric OTP."
+        "Invalid OTP format. Letters and special symbols are not allowed—please enter a valid 6-digit numeric OTP.",
       );
       return;
     }
- 
+
     setResetError("");
     setOtpErrorModal("");
     setResetStep("new-password");
     window.setTimeout(() => newPasswordRef.current?.focus(), 50);
   };
- 
+
   const handleUpdatePassword = (e: React.FormEvent) => {
     e.preventDefault();
     setResetError("");
- 
+
     if (isExpired) {
       setResetError("This reset link has expired. Please request a new one.");
       return;
     }
- 
+
     if (!isPasswordStrong) {
       setResetError(
-        "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special symbol."
+        "Password must be at least 8 characters and include uppercase, lowercase, a number, and a special symbol.",
       );
       return;
     }
- 
+
     if (newPassword !== confirmPassword) {
       setResetError("Passwords do not match.");
       return;
     }
- 
+
     setResetStep("done");
     window.setTimeout(() => {
       setView("login");
     }, 1800);
   };
- 
+
   // SOCIAL AUTH VIEW
   if (view === "social" && socialProvider) {
     const isGoogle = socialProvider === "google";
     const providerName = isGoogle ? "Google" : "Apple";
- 
+
     return (
-      <main className="flex flex-1 items-center justify-center px-4 py-8">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8">
+      <main className="flex flex-1 items-center justify-center px-3 py-6 sm:px-4 sm:py-8">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl sm:p-8">
           <button
             type="button"
             onClick={() => setView("login")}
@@ -266,7 +272,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
             <ArrowLeft className="h-4 w-4" />
             Back
           </button>
- 
+
           <div className="mb-5 flex flex-col items-center text-center">
             <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-slate-50 shadow-sm">
               {isGoogle ? (
@@ -298,22 +304,24 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                 </svg>
               )}
             </div>
- 
+
             <h2 className="text-xl font-bold text-slate-900">
               Continue with {providerName}
             </h2>
             <p className="mt-1 text-xs text-slate-500">
-              Quick sign in or sign up for Bharat Commerce & Pay
+              Quick sign in or sign up for Bharat Commerce &amp; Pay
             </p>
           </div>
- 
+
           {socialDone ? (
             <div className="flex flex-col items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
               <CheckCircle2 className="h-8 w-8 text-emerald-600" />
               <p className="text-sm font-semibold text-emerald-800">
                 Connected with {providerName}!
               </p>
-              <p className="text-xs text-emerald-700">{socialEmail}</p>
+              <p className="break-all text-xs text-emerald-700">
+                {socialEmail}
+              </p>
             </div>
           ) : (
             <form onSubmit={handleSocialContinue} className="space-y-4">
@@ -330,40 +338,40 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     setSocialError("");
                   }}
                   placeholder={isGoogle ? "you@gmail.com" : "you@icloud.com"}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#09296b] focus:outline-none focus:ring-2 focus:ring-[#09296b]/15"
+                  className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-[#09296b] focus:outline-none focus:ring-2 focus:ring-[#09296b]/15 sm:text-sm"
                 />
               </div>
- 
+
               {socialError && (
                 <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-600">
                   {socialError}
                 </p>
               )}
- 
+
               <button
                 type="submit"
-                className="w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#082B73]"
+                className="min-h-[42px] w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#082B73]"
               >
                 Sign Up / Log In with {providerName}
               </button>
             </form>
           )}
- 
-          <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-            Protected by Bharat Commerce & Pay OAuth 2.0
+
+          <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <span>Protected by Bharat Commerce &amp; Pay OAuth 2.0</span>
           </div>
         </div>
       </main>
     );
   }
- 
+
   // RESET PASSWORD VIEW
   if (view === "reset") {
     return (
-      <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-10">
-        <div className="w-full max-w-md rounded-[20px] border border-slate-200/80 bg-white p-6 shadow-[0_20px_50px_-12px_rgba(9,41,107,0.12)] sm:p-7">
-          <div className="mb-4 flex items-center justify-between gap-2">
+      <main className="flex flex-1 items-center justify-center px-3 py-6 sm:px-6 sm:py-8 lg:py-10">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_20px_50px_-12px_rgba(9,41,107,0.12)] sm:rounded-[20px] sm:p-7">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setView("login")}
@@ -372,7 +380,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
               <ArrowLeft className="h-4 w-4" />
               Back to Sign In
             </button>
- 
+
             {resetStep !== "done" && (
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
@@ -386,8 +394,8 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
               </span>
             )}
           </div>
- 
-          <h2 className="text-[22px] font-bold tracking-tight text-slate-900">
+
+          <h2 className="text-[20px] font-bold tracking-tight text-slate-900 sm:text-[22px]">
             Reset your password
           </h2>
           <p className="mt-1 text-xs text-slate-500">
@@ -402,16 +410,16 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
             {resetStep === "done" &&
               "Your password has been updated. Redirecting you to Sign In..."}
           </p>
- 
+
           {resetError && (
             <div className="mt-4 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
               {resetError}
             </div>
           )}
- 
+
           {resetStep === "choose" && (
             <form onSubmit={handleSendOtp} className="mt-5 space-y-4">
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -419,16 +427,16 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     setDestination(initialEmail);
                     setResetError("");
                   }}
-                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-semibold transition ${
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-xs font-semibold transition sm:gap-2 ${
                     channel === "email"
                       ? "border-[#09296b] bg-[#eef4ff] text-[#09296b]"
                       : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  <Mail className="h-4 w-4" />
-                  Email OTP
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span>Email OTP</span>
                 </button>
- 
+
                 <button
                   type="button"
                   onClick={() => {
@@ -436,17 +444,17 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     setDestination("");
                     setResetError("");
                   }}
-                  className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border py-2.5 text-xs font-semibold transition ${
+                  className={`flex min-h-[40px] cursor-pointer items-center justify-center gap-1.5 rounded-lg border px-2 py-2.5 text-xs font-semibold transition sm:gap-2 ${
                     channel === "mobile"
                       ? "border-[#09296b] bg-[#eef4ff] text-[#09296b]"
                       : "border-slate-200 text-slate-600 hover:bg-slate-50"
                   }`}
                 >
-                  <Smartphone className="h-4 w-4" />
-                  Mobile OTP
+                  <Smartphone className="h-4 w-4 shrink-0" />
+                  <span>Mobile OTP</span>
                 </button>
               </div>
- 
+
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">
                   {channel === "email"
@@ -454,23 +462,24 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     : "Registered Mobile Number"}
                 </label>
                 {channel === "mobile" ? (
-                  <div className="flex items-center overflow-hidden rounded-lg border border-slate-300 focus-within:border-[#09296b] focus-within:ring-2 focus-within:ring-[#09296b]/15">
-                    <span className="border-r border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700">
+                  <div className="flex w-full items-center overflow-hidden rounded-lg border border-slate-300 focus-within:border-[#09296b] focus-within:ring-2 focus-within:ring-[#09296b]/15">
+                    <span className="shrink-0 border-r border-slate-200 bg-slate-50 px-2.5 py-2.5 text-xs font-semibold text-slate-700 sm:px-3 sm:py-2">
                       IN +91
                     </span>
                     <input
                       type="tel"
+                      inputMode="numeric"
                       autoFocus
                       maxLength={10}
                       value={destination}
                       onChange={(e) => {
                         setDestination(
-                          e.target.value.replace(/\D/g, "").slice(0, 10)
+                          e.target.value.replace(/\D/g, "").slice(0, 10),
                         );
                         setResetError("");
                       }}
                       placeholder="Enter 10-digit mobile number"
-                      className="w-full px-3 py-2 text-sm text-slate-900 outline-none"
+                      className="min-w-0 flex-1 px-3 py-2.5 text-base text-slate-900 outline-none sm:py-2 sm:text-sm"
                     />
                   </div>
                 ) : (
@@ -483,24 +492,24 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                       setResetError("");
                     }}
                     placeholder="Enter registered email"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/15"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/15 sm:py-2 sm:text-sm"
                   />
                 )}
               </div>
- 
+
               <button
                 type="submit"
                 disabled={isExpired}
-                className="w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[42px] w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Send Verification OTP
               </button>
             </form>
           )}
- 
+
           {resetStep === "otp" && (
             <div className="mt-5 space-y-4">
-              <div className="grid grid-cols-6 gap-2">
+              <div className="grid grid-cols-6 gap-1.5 sm:gap-2">
                 {otp.map((digit, index) => (
                   <input
                     key={index}
@@ -514,21 +523,21 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     onKeyDown={(e) => handleOtpKeyDown(index, e)}
                     onPaste={handleOtpPaste}
                     aria-label={`OTP character ${index + 1}`}
-                    className="h-10 w-full rounded-lg border border-slate-300 text-center text-base font-bold text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/20"
+                    className="h-11 w-full min-w-0 rounded-lg border border-slate-300 text-center text-base font-bold text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/20 sm:h-10"
                   />
                 ))}
               </div>
- 
+
               <button
                 type="button"
                 onClick={handleVerifyOtp}
                 disabled={isExpired}
-                className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex min-h-[42px] w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Lock className="h-4 w-4" />
                 Verify OTP
               </button>
- 
+
               <button
                 type="button"
                 onClick={() => setResetStep("choose")}
@@ -538,7 +547,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
               </button>
             </div>
           )}
- 
+
           {resetStep === "new-password" && (
             <form onSubmit={handleUpdatePassword} className="mt-5 space-y-3.5">
               <div>
@@ -560,11 +569,14 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     onPaste={blockPasswordCopyPaste}
                     onContextMenu={blockPasswordCopyPaste}
                     placeholder="Enter new password"
-                    className="w-full rounded-lg border border-slate-300 py-2 pl-3 pr-9 text-sm text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/15"
+                    className="w-full rounded-lg border border-slate-300 py-2.5 pl-3 pr-10 text-base text-slate-900 outline-none focus:border-[#09296b] focus:ring-2 focus:ring-[#09296b]/15 sm:py-2 sm:pr-9 sm:text-sm"
                   />
                   <button
                     type="button"
                     tabIndex={-1}
+                    aria-label={
+                      showNewPassword ? "Hide password" : "Show password"
+                    }
                     onClick={() => setShowNewPassword((p) => !p)}
                     className="absolute right-2.5 cursor-pointer text-slate-400 hover:text-slate-600"
                   >
@@ -576,7 +588,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                   </button>
                 </div>
               </div>
- 
+
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">
                   Confirm New Password
@@ -594,17 +606,20 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     onPaste={blockPasswordCopyPaste}
                     onContextMenu={blockPasswordCopyPaste}
                     placeholder="Re-enter new password"
-                    className={`w-full rounded-lg border py-2 pl-3 pr-9 text-sm text-slate-900 outline-none focus:ring-2 ${
+                    className={`w-full rounded-lg border py-2.5 pl-3 pr-10 text-base text-slate-900 outline-none focus:ring-2 sm:py-2 sm:pr-9 sm:text-sm ${
                       confirmPassword.length > 0 && !passwordsMatch
                         ? "border-red-400 focus:border-red-500 focus:ring-red-500/15"
                         : passwordsMatch
-                        ? "border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/15"
-                        : "border-slate-300 focus:border-[#09296b] focus:ring-[#09296b]/15"
+                          ? "border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/15"
+                          : "border-slate-300 focus:border-[#09296b] focus:ring-[#09296b]/15"
                     }`}
                   />
                   <button
                     type="button"
                     tabIndex={-1}
+                    aria-label={
+                      showConfirmPassword ? "Hide password" : "Show password"
+                    }
                     onClick={() => setShowConfirmPassword((p) => !p)}
                     className="absolute right-2.5 cursor-pointer text-slate-400 hover:text-slate-600"
                   >
@@ -616,8 +631,8 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                   </button>
                 </div>
               </div>
- 
-              <div className="grid grid-cols-2 gap-x-2 gap-y-1 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-[11px]">
+
+              <div className="grid grid-cols-1 gap-y-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 text-[11px] min-[380px]:grid-cols-2 min-[380px]:gap-x-2">
                 {[
                   { label: "8+ characters", ok: passwordRules.length },
                   { label: "Uppercase (A-Z)", ok: passwordRules.upper },
@@ -643,17 +658,17 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                   </span>
                 ))}
               </div>
- 
+
               <button
                 type="submit"
                 disabled={isExpired}
-                className="w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-[42px] w-full cursor-pointer rounded-lg bg-[#09296b] py-2.5 text-sm font-semibold text-white transition hover:bg-[#082B73] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Update Password
               </button>
             </form>
           )}
- 
+
           {resetStep === "done" && (
             <div className="mt-5 flex flex-col items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
               <CheckCircle2 className="h-9 w-9 text-emerald-600" />
@@ -665,23 +680,23 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
               </p>
             </div>
           )}
- 
-          <div className="mt-5 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-[11px] text-slate-500">
-            <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
-            RBI Certified Security • NPCI PPI Standard v2
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+            <span>RBI Certified Security • NPCI PPI Standard v2</span>
           </div>
         </div>
- 
+
         {otpErrorModal && (
           <div
             role="alertdialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4 backdrop-blur-[1px]"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[1px]"
           >
-            <div className="w-full max-w-[360px] rounded-xl border border-red-200 bg-white p-5 shadow-xl">
+            <div className="max-h-[90dvh] w-full max-w-[360px] overflow-y-auto rounded-xl border border-red-200 bg-white p-4 shadow-xl sm:p-5">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-red-50 text-red-600">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600">
                     <AlertCircle size={17} />
                   </div>
                   <h3 className="text-[15px] font-bold text-slate-900">
@@ -694,7 +709,8 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                     setOtpErrorModal("");
                     otpRefs.current[0]?.focus();
                   }}
-                  className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100"
+                  aria-label="Close OTP error dialog"
+                  className="shrink-0 cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100"
                 >
                   <X size={16} />
                 </button>
@@ -709,7 +725,7 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
                   setOtpErrorModal("");
                   otpRefs.current[0]?.focus();
                 }}
-                className="mt-5 flex h-[38px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296b] text-xs font-semibold text-white hover:bg-[#082B73]"
+                className="mt-5 flex h-[40px] w-full cursor-pointer items-center justify-center rounded-lg bg-[#09296b] text-xs font-semibold text-white hover:bg-[#082B73]"
               >
                 Re-enter Valid OTP
               </button>
@@ -719,25 +735,26 @@ function LoginScreen({ onSwitchToSignUp }: LoginScreenProps) {
       </main>
     );
   }
- 
-  // DEFAULT LOGIN VIEW
+
+  // DEFAULT LOGIN VIEW (stacked on mobile/tablet, side-by-side from lg)
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-8 sm:px-6 lg:py-10">
-      <div className="flex w-full max-w-[800px] flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-[0_20px_50px_-12px_rgba(9,41,107,0.12)] lg:flex-row">
-        <div className="flex w-full shrink-0 bg-[#09296b] lg:w-[44%] [&>*]:w-full [&>*]:h-full [&>*]:rounded-none">
+    <main className="flex flex-1 items-center justify-center px-3 py-5 sm:px-6 sm:py-8 lg:py-10">
+      <div className="flex w-full max-w-[800px] flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-12px_rgba(9,41,107,0.12)] sm:rounded-[20px] lg:flex-row">
+        <div className="flex w-full shrink-0 overflow-hidden bg-[#09296b] lg:w-[44%] [&>*]:h-full [&>*]:w-full [&>*]:rounded-none">
           <InfoPanel />
         </div>
- 
-        <div className="flex w-full min-w-0 flex-1 bg-white lg:w-[56%] [&>*]:w-full [&>*]:h-full">
+
+        <div className="flex w-full min-w-0 flex-1 bg-white lg:w-[56%] [&>*]:h-full [&>*]:w-full">
           <LoginForm
             onSwitchToSignUp={onSwitchToSignUp}
             onSocialAuth={handleOpenSocial}
             onOpenResetPassword={handleOpenReset}
+            onLoginSuccess={onLoginSuccess}
           />
         </div>
       </div>
     </main>
   );
 }
- 
+
 export default LoginScreen;

@@ -1,3 +1,4 @@
+
 {
   "name": "bharat-commerce-frontend",
   "private": true,
@@ -12,7 +13,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
     "libphonenumber-js": "^1.13.18",
-    "lucide-react": "^1.92.0",
+    "lucide-react": "^1.94.0",
     "qrcode.react": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
