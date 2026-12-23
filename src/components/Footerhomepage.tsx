@@ -1,4 +1,5 @@
 import { Headset } from "lucide-react";
+import BrandLogo from "./BrandLogo";
 
 const FOOTER_COLUMNS = [
   {
@@ -41,37 +42,7 @@ export default function Footerhomepage() {
           {/* Brand summary */}
           <div className="min-w-0 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="inline-flex h-5 w-7 shrink-0 items-center justify-center rounded bg-[#0B2562]"
-              >
-                <svg
-                  viewBox="0 0 24 14"
-                  fill="none"
-                  className="h-3 w-5"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <rect
-                    x="2"
-                    y="2"
-                    width="10"
-                    height="4"
-                    rx="1.5"
-                    fill="#FFFFFF"
-                  />
-                  <rect
-                    x="12"
-                    y="8"
-                    width="10"
-                    height="4"
-                    rx="1.5"
-                    fill="#F59E0B"
-                  />
-                </svg>
-              </span>
-              <span className="text-sm font-extrabold tracking-tight text-[#0B2562]">
-                Bharat Commerce &amp; Pay
-              </span>
+              <BrandLogo compact />
             </div>
 
             <p className="mt-3 max-w-sm text-[11px] leading-relaxed text-[#64748B]">

@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   Check,
-  CheckCircle2,
   Clock3,
   Eye,
   EyeOff,
@@ -19,10 +18,12 @@ import LoginForm from "../components/LoginForm";
 type LoginScreenProps = {
   onSwitchToSignUp: () => void;
   onLoginSuccess?: (identifier?: string) => void;
+  onSocialAuth?: (provider: "google" | "apple") => void;
+  onOpenResetPassword?: (email: string) => void;
 };
 
 type View = "login" | "social" | "reset";
-type ResetStep = "choose" | "otp" | "new-password" | "done";
+type ResetStep = "choose" | "otp" | "new-password";
 
 const RESET_WINDOW_SECONDS = 8 * 60; // 8-minute timer
 
@@ -35,7 +36,6 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
   >(null);
   const [socialEmail, setSocialEmail] = useState("");
   const [socialError, setSocialError] = useState("");
-  const [socialDone, setSocialDone] = useState(false);
 
   // Reset Password state
   const [resetStep, setResetStep] = useState<ResetStep>("choose");
@@ -58,7 +58,7 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
 
   // Reset countdown timer
   useEffect(() => {
-    if (view !== "reset" || timeLeft <= 0 || resetStep === "done") return;
+    if (view !== "reset" || timeLeft <= 0) return;
 
     const timerId = window.setInterval(() => {
       setTimeLeft((prev) => Math.max(prev - 1, 0));
@@ -76,7 +76,6 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
     setSocialProvider(provider);
     setSocialEmail("");
     setSocialError("");
-    setSocialDone(false);
     setView("social");
   };
 
@@ -94,7 +93,6 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
     setView("reset");
   };
 
-  // Social submit -> redirect to Home Page
   const handleSocialContinue = (e: React.FormEvent) => {
     e.preventDefault();
     setSocialError("");
@@ -105,17 +103,9 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
       return;
     }
 
-    const authenticatedEmail = socialEmail.trim();
-    setSocialDone(true);
-    window.setTimeout(() => {
-      console.log(`Authenticated via ${socialProvider}:`, authenticatedEmail);
-      setSocialProvider(null);
-      if (onLoginSuccess) {
-        onLoginSuccess(authenticatedEmail);
-      } else {
-        setView("login");
-      }
-    }, 800);
+    setSocialError(
+      `${providerName} authentication is not connected. No sign-in was performed.`,
+    );
   };
 
   // Password validation rules
@@ -166,9 +156,9 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
       return;
     }
 
-    setOtp(["", "", "", "", "", ""]);
-    setResetStep("otp");
-    window.setTimeout(() => otpRefs.current[0]?.focus(), 50);
+    setResetError(
+      "Password reset delivery is not connected. No OTP was sent.",
+    );
   };
 
   const handleOtpChange = (index: number, value: string) => {
@@ -223,10 +213,9 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
       return;
     }
 
-    setResetError("");
-    setOtpErrorModal("");
-    setResetStep("new-password");
-    window.setTimeout(() => newPasswordRef.current?.focus(), 50);
+    setResetError(
+      "OTP verification is not connected. Your password has not been changed.",
+    );
   };
 
   const handleUpdatePassword = (e: React.FormEvent) => {
@@ -250,10 +239,9 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
       return;
     }
 
-    setResetStep("done");
-    window.setTimeout(() => {
-      setView("login");
-    }, 1800);
+    setResetError(
+      "Password update is not connected. Your password has not been changed.",
+    );
   };
 
   // SOCIAL AUTH VIEW
@@ -313,18 +301,7 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
             </p>
           </div>
 
-          {socialDone ? (
-            <div className="flex flex-col items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
-              <p className="text-sm font-semibold text-emerald-800">
-                Connected with {providerName}!
-              </p>
-              <p className="break-all text-xs text-emerald-700">
-                {socialEmail}
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSocialContinue} className="space-y-4">
+          <form onSubmit={handleSocialContinue} className="space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-slate-700">
                   {providerName} Email Address
@@ -354,8 +331,7 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
               >
                 Sign Up / Log In with {providerName}
               </button>
-            </form>
-          )}
+          </form>
 
           <div className="mt-6 flex items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">
             <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-slate-400" />
@@ -381,18 +357,16 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
               Back to Sign In
             </button>
 
-            {resetStep !== "done" && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                  isExpired
-                    ? "bg-red-50 text-red-700"
-                    : "bg-[#eef4ff] text-[#09296b]"
-                }`}
-              >
-                <Clock3 className="h-3.5 w-3.5" />
-                {isExpired ? "Link Expired" : `${minutes}:${seconds} left`}
-              </span>
-            )}
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                isExpired
+                  ? "bg-red-50 text-red-700"
+                  : "bg-[#eef4ff] text-[#09296b]"
+              }`}
+            >
+              <Clock3 className="h-3.5 w-3.5" />
+              {isExpired ? "Link Expired" : `${minutes}:${seconds} left`}
+            </span>
           </div>
 
           <h2 className="text-[20px] font-bold tracking-tight text-slate-900 sm:text-[22px]">
@@ -407,8 +381,6 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
               }.`}
             {resetStep === "new-password" &&
               "Create a strong new password for your Bharat Commerce & Pay account."}
-            {resetStep === "done" &&
-              "Your password has been updated. Redirecting you to Sign In..."}
           </p>
 
           {resetError && (
@@ -667,18 +639,6 @@ function LoginScreen({ onSwitchToSignUp, onLoginSuccess }: LoginScreenProps) {
                 Update Password
               </button>
             </form>
-          )}
-
-          {resetStep === "done" && (
-            <div className="mt-5 flex flex-col items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
-              <CheckCircle2 className="h-9 w-9 text-emerald-600" />
-              <p className="text-sm font-bold text-emerald-800">
-                Password Updated Successfully!
-              </p>
-              <p className="text-xs text-emerald-700">
-                Redirecting you to the Sign In page...
-              </p>
-            </div>
           )}
 
           <div className="mt-5 flex flex-wrap items-center justify-center gap-1.5 border-t border-slate-100 pt-4 text-center text-[11px] text-slate-500">

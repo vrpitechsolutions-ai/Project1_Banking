@@ -18,6 +18,16 @@ function formatDisplayName(input?: string): string {
 
   if (!cleaned) return "Rajesh S.";
 
+import HomeScreen from "./screens/Homescreen";
+import ProfileScreen from "./screens/ProfileScreen";
+import type { CartEntry } from "./components/home/CartDrawer";
+
+function formatDisplayName(input?: string): string {
+  const value = input?.trim();
+  if (!value || /^\+?\d[\d\s-]{7,}$/.test(value)) return "Customer";
+  const rawName = value.includes("@") ? value.split("@")[0] : value;
+  const cleaned = rawName.replace(/[._-]+/g, " ").trim();
+  if (!cleaned) return "Customer";
   return cleaned.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -25,6 +35,7 @@ function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
 
   if (parts.length === 0) return "RS";
+  if (parts.length === 0) return "CU";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
 
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
@@ -33,20 +44,47 @@ function getInitials(name: string): string {
 function App() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userName, setUserName] = useState("Rajesh S.");
+  const [isDemoPreview, setIsDemoPreview] = useState(false);
+  const [userName, setUserName] = useState("Customer");
+  const [activeScreen, setActiveScreen] = useState<"home" | "profile">("home");
+  const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
 
   const isReferralPreview =
     new URLSearchParams(window.location.search).get("page") === "referral";
 
   function handleLoginSuccess(identifier?: string) {
+    setIsDemoPreview(false);
     setUserName(formatDisplayName(identifier));
     setIsLoggedIn(true);
   }
 
+  function handleOpenDemoPreview() {
+    setIsDemoPreview(true);
+    setActiveScreen("home");
+  }
+
+  function handleCartQuantityChange(productId: string, quantity: number) {
+    setCartEntries((current) =>
+      quantity < 1
+        ? current.filter((entry) => entry.product.id !== productId)
+        : current.map((entry) =>
+            entry.product.id === productId ? { ...entry, quantity } : entry,
+          ),
+    );
+  }
+
+  function handleCartRemove(productId: string) {
+    setCartEntries((current) =>
+      current.filter((entry) => entry.product.id !== productId),
+    );
+  }
+
   function handleSignOut() {
     setIsLoggedIn(false);
+    setIsDemoPreview(false);
     setAuthMode("signin");
-    setUserName("Rajesh S.");
+    setUserName("Customer");
+    setActiveScreen("home");
   }
 
   // Referral Dashboard preview
@@ -56,14 +94,33 @@ function App() {
 
   // Homepage after login
   if (isLoggedIn) {
+  if (isLoggedIn || isDemoPreview) {
+    const displayName = isDemoPreview ? "Guest Preview" : userName;
     return (
       <div className="flex min-h-screen flex-col bg-[#F5F7FB]">
-        <HomePage
-          userName={userName}
-          userInitials={getInitials(userName)}
-          onSignOut={handleSignOut}
-        />
-        <Footerhomepage />
+        {activeScreen === "home" ? (
+          <>
+            <HomeScreen
+              userName={displayName}
+              userInitials={getInitials(displayName)}
+              onSignOut={handleSignOut}
+              onOpenProfile={() => setActiveScreen("profile")}
+              cartEntries={cartEntries}
+              setCartEntries={setCartEntries}
+            />
+            <Footerhomepage />
+          </>
+        ) : (
+          <ProfileScreen
+            userName={displayName}
+            userInitials={getInitials(displayName)}
+            onHome={() => setActiveScreen("home")}
+            onSignOut={handleSignOut}
+            cartEntries={cartEntries}
+            onCartQuantityChange={handleCartQuantityChange}
+            onCartRemove={handleCartRemove}
+          />
+        )}
       </div>
     );
   }
@@ -75,6 +132,8 @@ function App() {
         activeAuth={authMode}
         onSignInClick={() => setAuthMode("signin")}
         onSignUpClick={() => setAuthMode("signup")}
+        onHomeClick={() => setAuthMode("signin")}
+        onPreviewClick={handleOpenDemoPreview}
       />
 
       <div className="flex flex-1 flex-col">
