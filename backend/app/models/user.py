@@ -138,3 +138,53 @@ class LoginAttempt(Base):
     is_success = Column(Boolean, nullable=False, server_default=text("false"))
     failure_reason = Column(String(255))
     attempted_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+
+class Device(Base):
+    __tablename__ = "devices"
+
+    device_id = Column(BigInteger, Identity(always=True), primary_key=True)
+    user_id = Column(
+        BigInteger,
+        ForeignKey("users.user_id", name="fk_devices_user"),
+        nullable=False,
+    )
+    device_name = Column(String(100))
+    device_type = Column(String(30), nullable=False)
+    operating_system = Column(String(50))
+    browser = Column(String(50))
+    device_token = Column(String(255), unique=True)
+    last_login = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+    created_at = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+    updated_at = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
+
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+
+    revoked_token_id = Column(
+        BigInteger,
+        Identity(always=True),
+        primary_key=True
+    )
+    token_jti = Column(String(255), nullable=False, unique=True)
+    expires_at = Column(TIMESTAMP, nullable=False)
+    user_id = Column(
+        BigInteger,
+        ForeignKey("users.user_id"),
+        nullable=True
+    )
+    user_name = Column(String(100))
+    created_at = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
