@@ -8,16 +8,6 @@ import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
 import HomePage from "./screens/Homepage/HomePage";
 
-function formatDisplayName(input?: string): string {
-  const value = input?.trim();
-  if (!value) return "Rajesh S.";
-  if (/^\+?\d[\d\s-]{7,}$/.test(value)) return "Rajesh S.";
-
-  const rawName = value.includes("@") ? value.split("@")[0] : value;
-  const cleaned = rawName.replace(/[._-]+/g, " ").trim();
-
-  if (!cleaned) return "Rajesh S.";
-
 import HomeScreen from "./screens/Homescreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import type { CartEntry } from "./components/home/CartDrawer";
@@ -93,7 +83,6 @@ function App() {
   }
 
   // Homepage after login
-  if (isLoggedIn) {
   if (isLoggedIn || isDemoPreview) {
     const displayName = isDemoPreview ? "Guest Preview" : userName;
     return (

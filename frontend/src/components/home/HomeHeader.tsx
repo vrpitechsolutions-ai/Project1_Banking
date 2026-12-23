@@ -146,7 +146,7 @@ function HomeHeader({
         ref={headerRef}
         className="sticky top-0 z-50 border-b border-slate-200 bg-white shadow-sm"
       >
-        <div className="relative mx-auto max-w-[1200px] px-3 sm:px-5 lg:px-6">
+        <div className="relative w-full px-3">
           <div className="flex min-h-[58px] items-center gap-2 py-2">
             <button
               type="button"
@@ -316,7 +316,7 @@ function HomeHeader({
                 aria-label="Your profile"
                 aria-expanded={openPanel === "profile"}
                 onClick={() => togglePanel("profile")}
-                className="ml-1 inline-flex shrink-0 items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-blue-50"
+                className="ml-6 inline-flex shrink-0 items-center gap-2 rounded-xl p-1.5 text-left transition hover:bg-blue-50"
               >
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-800">
                   {userInitials}
@@ -334,7 +334,7 @@ function HomeHeader({
             </div>
           </div>
 
-          <div className="flex min-h-9 items-center border-t border-slate-100 py-1">
+          <div className="flex min-h-9 items-center gap-6 border-y border-blue-200 py-1">
             <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-between lg:flex">
               {navigation.map((item) => (
                 <button
@@ -373,20 +373,20 @@ function HomeHeader({
                 setLocationDraft(location);
                 setLocationOpen((open) => !open);
               }}
-              className="hidden shrink-0 items-center gap-1 rounded-md px-2 py-1 text-left text-[8px] text-slate-700 hover:bg-slate-50 lg:flex"
+              className="hidden shrink-0 items-center gap-1 rounded-md px-2 py-1 text-left text-xs text-slate-700 hover:bg-slate-50 lg:flex"
             >
               <MapPin className="h-3.5 w-3.5 text-[#0b2f78]" />
               <span className="leading-tight">
-                <span className="block text-[7px] text-slate-500">
+                <span className="block text-[11px] text-slate-500">
                   Delivering to
                 </span>
                 <span className="font-semibold">{location}</span>
               </span>
-              <span className="ml-1 font-semibold text-[#0b2f78]">Change</span>
+              <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">Change</span>
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-slate-100 px-1 py-1.5 text-[8px] text-slate-500 sm:text-[9px]">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 py-1.5 text-[8px] text-slate-500 sm:text-[9px]">
             <div className="flex flex-wrap items-center gap-1">
               <button
                 type="button"
