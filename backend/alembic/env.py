@@ -1,3 +1,7 @@
+
+import app.models.payments
+import app.models.bank_account
+import app.models.dashboard
 from logging.config import fileConfig
 
 from alembic import context
