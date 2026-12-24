@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Stainless steel electric kettle</title>
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#f8fafc"/><stop offset="1" stop-color="#e9eff8"/></linearGradient>
+    <linearGradient id="steel" x1="0" x2="1"><stop stop-color="#94a3b8"/><stop offset=".22" stop-color="#f8fafc"/><stop offset=".48" stop-color="#cbd5e1"/><stop offset=".75" stop-color="#f8fafc"/><stop offset="1" stop-color="#64748b"/></linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#0f172a" flood-opacity=".2"/></filter>
+  </defs>
+  <rect width="640" height="480" rx="32" fill="url(#bg)"/>
+  <circle cx="500" cy="102" r="58" fill="#dbeafe"/>
+  <ellipse cx="321" cy="400" rx="145" ry="22" fill="#cbd5e1" opacity=".55"/>
+  <g filter="url(#shadow)">
+    <path d="M244 127c0-18 17-32 38-32h77c21 0 38 14 38 32v34H244z" fill="#1e293b"/>
+    <path d="M230 160c0-20 15-35 35-35h111c20 0 35 15 35 35v190c0 20-16 36-36 36h-109c-20 0-36-16-36-36z" fill="url(#steel)" stroke="#64748b" stroke-width="4"/>
+    <path d="M411 191c53 1 74 28 75 65 1 39-21 67-77 68" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+    <path d="M249 174h148" stroke="#fff" stroke-width="5" opacity=".72"/>
+    <path d="M265 210v111" stroke="#fff" stroke-width="8" opacity=".45" stroke-linecap="round"/>
+    <path d="M240 357h164l20 23H221z" fill="#1e293b"/>
+    <path d="M272 292h92" stroke="#64748b" stroke-width="3"/>
+    <path d="M272 313h92" stroke="#64748b" stroke-width="3"/>
+    <circle cx="320" cy="348" r="7" fill="#38bdf8"/>
+  </g>
+</svg>

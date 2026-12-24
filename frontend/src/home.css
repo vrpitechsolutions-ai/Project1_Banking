@@ -1,0 +1,89 @@
+.home-nav-link::after {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.15rem;
+  left: 0.5rem;
+  height: 2px;
+  border-radius: 9999px;
+  background: #2563eb;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.home-nav-link:hover::after,
+.home-nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+.home-modal-enter {
+  animation: home-modal-enter 180ms ease-out both;
+}
+
+.home-drawer-enter {
+  animation: home-drawer-enter 220ms ease-out both;
+}
+
+.home-popover-enter {
+  animation: home-popover-enter 130ms ease-out both;
+}
+
+.home-toast-enter {
+  animation: home-toast-enter 180ms ease-out both;
+}
+
+@keyframes home-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes home-drawer-enter {
+  from {
+    opacity: 0.7;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes home-popover-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes home-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-nav-link::after,
+  .home-modal-enter,
+  .home-drawer-enter,
+  .home-popover-enter,
+  .home-toast-enter {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}
