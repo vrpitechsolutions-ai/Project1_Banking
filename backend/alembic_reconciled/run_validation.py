@@ -32,6 +32,9 @@ url = make_url(
 
 os.environ["DATABASE_URL"] = url.render_as_string(hide_password=False)
 
+import secrets
+os.environ["JWT_SECRET_KEY"] = secrets.token_urlsafe(48)
+
 import app.models
 from app.db.session import Base
 
