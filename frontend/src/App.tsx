@@ -7,7 +7,7 @@ import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
 import HomePage from "./screens/Homepage/HomePage";
-import BankAndUPI from "./screens/BankAndUPI";
+import BankAndUPI from "./screens/BillsAndUPI";
 
 import HomeScreen from "./screens/Homescreen";
 import ProfileScreen from "./screens/ProfileScreen";

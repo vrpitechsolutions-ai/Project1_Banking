@@ -14,8 +14,8 @@ import {
   MoreHorizontal,
 } from "lucide-react";
 
-import NotificationsPanel from "../components/Bank and UPI/NotificationsPanel";
-import StoredWalletPanel from "../components/Bank and UPI/StoredWalletPanel";
+import NotificationsPanel from "../components/Bills and UPI Screen/NotificationsPanel";
+import StoredWalletPanel from "../components/Bills and UPI Screen/StoredWalletPanel";
 
 function BankAndUPI() {
   const [search, setSearch] = useState("");
