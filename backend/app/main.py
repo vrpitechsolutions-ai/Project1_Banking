@@ -21,6 +21,7 @@ async def lifespan(_app: FastAPI):
         db.close()    
     yield    
 
+from app.api.auth import router as auth_router
 
 app = FastAPI(
     title="Bharat Commerce & Pay",
@@ -38,6 +39,8 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(home_router)
+app.include_router(auth_router)
+
 
 @app.get("/")
 def home():
