@@ -8,6 +8,9 @@ import Footerhomepage from "./components/Footerhomepage";
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
+import HomePage from "./screens/Homepage/HomePage";
+import BankAndUPI from "./screens/BillsAndUPI";
+
 import GiftVouchersScreen from "./screens/GiftVouchers/GiftVouchersScreen";
 import HomeScreen from "./screens/Homescreen";
 import ProfileScreen from "./screens/ProfileScreen";
@@ -56,6 +59,9 @@ function App() {
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
 
+  const isBankUPIPreview =
+    new URLSearchParams(window.location.search).get("page") === "bank-upi";
+
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
     setUserName(formatDisplayName(identifier));
@@ -96,6 +102,12 @@ function App() {
     setActiveScreen("home");
   }
 
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+
+  // Referral Dashboard preview
   // Gift Vouchers Preview
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
