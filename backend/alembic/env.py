@@ -1,10 +1,20 @@
+import app.models.dashboard
+import app.models.bank_account
+import app.models.digital_services
 from logging.config import fileConfig
-
 from alembic import context
 from sqlalchemy import inspect, text
 
 from app.db.session import Base, engine
-from app.models import user
+from app.models import (
+    user,
+    product,
+    customer,
+    order,
+    payment,
+    support,
+    settings,
+)
 
 
 config = context.config
@@ -16,7 +26,7 @@ if config.config_file_name:
 target_metadata = Base.metadata
 
 
-# Automatically record migration history
+# Automatically record successful migration history
 def save_migration_history(ctx, step, heads, run_args):
 
     connection = ctx.connection
@@ -31,38 +41,33 @@ def save_migration_history(ctx, step, heads, run_args):
     ):
         return
 
-    from_version = (
+    from_revision = (
         ",".join(step.source_revision_ids) or None
     )
 
-    to_version = (
+    to_revision = (
         ",".join(step.destination_revision_ids) or None
-    )
-
-    migration_type = (
-        "UPGRADE" if step.is_upgrade else "DOWNGRADE"
     )
 
     connection.execute(
         text("""
             INSERT INTO public.migration_history (
-                from_version,
-                to_version,
-                migration_type
+                from_revision,
+                to_revision,
+                migration_status
             )
             VALUES (
-                :from_version,
-                :to_version,
-                :migration_type
+                :from_revision,
+                :to_revision,
+                :migration_status
             )
         """),
         {
-            "from_version": from_version,
-            "to_version": to_version,
-            "migration_type": migration_type
+            "from_revision": from_revision,
+            "to_revision": to_revision,
+            "migration_status": "SUCCESS"
         }
     )
-
 
 # Exclude the migration tracking table
 # from automatic model comparisons
