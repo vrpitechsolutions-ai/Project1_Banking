@@ -18,6 +18,7 @@ import NotificationsPanel from "../components/Bills and UPI Screen/Notifications
 import StoredWalletPanel from "../components/Bills and UPI Screen/StoredWalletPanel";
 
 function BankAndUPI() {
+  const [activeTab, setActiveTab] = useState<"Home" | "Stores" | "Bills & UPI" | "Services" | "Orders">("Home");
   const [search, setSearch] = useState("");
   const [showQrPopup, setShowQrPopup] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -78,15 +79,23 @@ function BankAndUPI() {
 
         {/* NAVIGATION */}
         <nav className="ml-6 flex h-full shrink-0 items-center gap-[24px] whitespace-nowrap text-sm text-[#414657]">
-          {["Home", "Stores", "Bills & UPI", "Services", "Orders"].map(
+          {(["Home", "Stores", "Bills & UPI", "Services", "Orders"] as const).map(
             (label) => (
               <button
                 key={label}
-                className="group relative flex h-full cursor-pointer items-center transition-colors hover:text-[#092F78]"
+                type="button"
+                onClick={() => setActiveTab(label)}
+                className={`group relative flex h-full cursor-pointer items-center transition-colors hover:text-[#092F78] ${
+                  activeTab === label ? "font-semibold text-[#092F78]" : ""
+                }`}
               >
                 {label}
 
-                <span className="absolute bottom-[12px] left-0 h-[2px] w-full origin-left scale-x-0 bg-[#092F78] transition-transform duration-200 group-hover:scale-x-100" />
+                <span
+                  className={`absolute bottom-[12px] left-0 h-[2px] w-full origin-left bg-[#092F78] transition-transform duration-200 ${
+                    activeTab === label ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
+                  }`}
+                />
               </button>
             )
           )}
@@ -230,7 +239,91 @@ function BankAndUPI() {
           </section>
         )}
 
-        {normalizedSearch &&
+        {activeTab === "Stores" && (
+          <section className="rounded-xl border border-[#DCE0EA] bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-[#1B2235]">Bharat Commerce Stores</h2>
+            <p className="mt-1 text-xs text-[#777D8D]">Verified partner stores near Indiranagar, Bengaluru</p>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { name: "Bharat Electronics Hub", category: "Electronics & Gadgets", offer: "Up to 10% Cashback via UPI" },
+                { name: "FreshMart Superstore", category: "Groceries & Daily Needs", offer: "Free Delivery above ₹499" },
+                { name: "UrbanStyle Fashion", category: "Apparel & Footwear", offer: "Flat ₹300 Off on ₹1,999+" },
+                { name: "MedPlus Pharmacy", category: "Health & Wellness", offer: "15% Instant Discount" },
+              ].map((store) => (
+                <div key={store.name} className="rounded-lg border border-[#E2E6F0] p-4 hover:border-[#092F78]">
+                  <h3 className="text-sm font-bold text-[#1B2235]">{store.name}</h3>
+                  <p className="mt-0.5 text-xs text-[#777D8D]">{store.category}</p>
+                  <p className="mt-2 inline-block rounded bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">{store.offer}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "Bills & UPI" && (
+          <section className="rounded-xl border border-[#DCE0EA] bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-[#1B2235]">Bills &amp; UPI Payments</h2>
+            <p className="mt-1 text-xs text-[#777D8D]">Pay utility bills, recharge mobile, or send money via NPCI UPI 2.0</p>
+            <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {["Mobile Prepaid", "Electricity Bill", "Water Utility", "DTH Recharge", "Broadband / Wi-Fi", "Gas Cylinder", "Credit Card Bill", "FASTag Recharge"].map((bill) => (
+                <button
+                  key={bill}
+                  type="button"
+                  onClick={() => setShowStoredWallet(true)}
+                  className="rounded-lg border border-[#E2E6F0] bg-[#F8FAFD] p-4 text-left text-sm font-semibold text-[#1B2235] transition hover:border-[#092F78] hover:bg-blue-50"
+                >
+                  {bill}
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "Services" && (
+          <section className="rounded-xl border border-[#DCE0EA] bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-[#1B2235]">Financial &amp; Utility Services</h2>
+            <p className="mt-1 text-xs text-[#777D8D]">Explore banking, insurance, and wealth services</p>
+            <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[
+                { title: "Bharat Gold Vault (24K)", desc: "Buy, sell & store 99.9% pure digital gold starting ₹10." },
+                { title: "Instant Personal Credit", desc: "Pre-approved credit line up to ₹1,50,000 with zero paperwork." },
+                { title: "UPI AutoPay Mandates", desc: "Manage recurring subscriptions and utility auto-debits." },
+              ].map((svc) => (
+                <div key={svc.title} className="rounded-lg border border-[#E2E6F0] p-4">
+                  <h3 className="text-sm font-bold text-[#1B2235]">{svc.title}</h3>
+                  <p className="mt-1 text-xs text-[#777D8D]">{svc.desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "Orders" && (
+          <section className="rounded-xl border border-[#DCE0EA] bg-white p-6 shadow-sm">
+            <h2 className="text-lg font-bold text-[#1B2235]">My Orders &amp; Doorstep Deliveries</h2>
+            <p className="mt-1 text-xs text-[#777D8D]">Track your recent Bharat Commerce orders</p>
+            <div className="mt-5 space-y-3">
+              {[
+                { item: "Boat Airdopes 141 True Wireless Earbuds", tracking: "Tracking #BHT-99201", status: "Out for Delivery", price: "₹1,299" },
+                { item: "Prestige Electric Kettle 1.5L", tracking: "Tracking #BHT-98412", status: "Delivered", price: "₹899" },
+                { item: "Samsung Galaxy M34 5G", tracking: "Tracking #BHT-97105", status: "Delivered", price: "₹16,499" },
+              ].map((order) => (
+                <div key={order.tracking} className="flex flex-col justify-between gap-2 rounded-lg border border-[#E2E6F0] p-4 sm:flex-row sm:items-center">
+                  <div>
+                    <h3 className="text-sm font-bold text-[#1B2235]">{order.item}</h3>
+                    <p className="mt-0.5 text-xs text-[#777D8D]">Dispatched via Bharat Express Logistics · {order.tracking}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="text-sm font-bold text-[#092F78]">{order.price}</span>
+                    <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-[#092F78]">{order.status}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === "Home" && normalizedSearch &&
           ![
             "Namaste Rajesh Sharma KYC Verified",
             "Recharge Bill Payments Mobile Prepaid Electricity Water Utility",

@@ -31,6 +31,10 @@ type HomeHeaderProps = {
   onAction: (title: string, message: string) => void;
   onSignOut: () => void;
   onOpenProfile: () => void;
+  onOpenPayments?: () => void;
+  onOpenGiftVouchers?: () => void;
+  onOpenBillsUpi?: () => void;
+  onOpenBankAccounts?: () => void;
 };
 
 const categoryOptions = [
@@ -57,6 +61,7 @@ const navigation = [
   { label: "Buy Products", target: "buy-products" },
   { label: "Financial Services", target: "financial-services" },
   { label: "FINTECH", target: "fintech" },
+  { label: "Bank Accounts", target: "bank-accounts" },
   { label: "Gift Cards", target: "gift-cards" },
   { label: "E-Kart", target: "e-kart" },
 ];
@@ -82,6 +87,10 @@ function HomeHeader({
   onAction,
   onSignOut,
   onOpenProfile,
+  onOpenPayments,
+  onOpenGiftVouchers,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
 }: HomeHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
@@ -131,6 +140,22 @@ function HomeHeader({
   };
 
   const goToSection = (target: string) => {
+    if (target === "fintech" && onOpenPayments) {
+      onOpenPayments();
+      return;
+    }
+    if (target === "gift-cards" && onOpenGiftVouchers) {
+      onOpenGiftVouchers();
+      return;
+    }
+    if (target === "financial-services" && onOpenBillsUpi) {
+      onOpenBillsUpi();
+      return;
+    }
+    if (target === "bank-accounts" && onOpenBankAccounts) {
+      onOpenBankAccounts();
+      return;
+    }
     setOpenPanel(null);
     setMobileNavOpen(false);
     setActiveNav(target);

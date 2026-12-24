@@ -16,6 +16,13 @@ import {
   Clock,
 } from "lucide-react";
 
+export type VoucherTab = "gift-cards" | "categories" | "my-vouchers" | "offers" | "help";
+
+interface VoucherHeaderProps {
+  activeTab?: VoucherTab;
+  onTabChange?: (tab: VoucherTab) => void;
+}
+
 interface NotificationItem {
   id: number;
   title: string;
@@ -25,7 +32,7 @@ interface NotificationItem {
   unread: boolean;
 }
 
-export default function VoucherHeader() {
+export default function VoucherHeader({ activeTab = "gift-cards", onTabChange }: VoucherHeaderProps) {
   const [notificationOpen, setNotificationOpen] = useState(false);
 
   const [notifications, setNotifications] = useState<NotificationItem[]>([
@@ -151,32 +158,72 @@ export default function VoucherHeader() {
 
         {/* Navigation */}
         <nav className="hidden h-full items-center gap-5 lg:flex">
-          <a className="flex h-[82px] items-center gap-2 border-b-[3px] border-[#173B82] px-1 text-[13px] font-bold text-[#173B82]">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("gift-cards")}
+            className={`flex h-[82px] cursor-pointer items-center gap-2 border-b-[3px] px-1 text-[13px] transition-colors duration-200 ${
+              activeTab === "gift-cards"
+                ? "border-[#173B82] font-bold text-[#173B82]"
+                : "border-transparent font-medium text-gray-600 hover:border-[#173B82] hover:text-[#173B82]"
+            }`}
+          >
             <Gift size={17} />
             Gift Cards
-          </a>
+          </button>
 
-          <a className="flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] border-transparent px-1 text-[13px] font-medium text-gray-600 transition-colors duration-200 hover:border-[#173B82] hover:text-[#173B82]">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("categories")}
+            className={`flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] px-1 text-[13px] transition-colors duration-200 ${
+              activeTab === "categories"
+                ? "border-[#173B82] font-bold text-[#173B82]"
+                : "border-transparent font-medium text-gray-600 hover:border-[#173B82] hover:text-[#173B82]"
+            }`}
+          >
             <LayoutGrid size={16} />
             Categories
-          </a>
+          </button>
 
-          <a className="flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] border-transparent px-1 text-[13px] font-medium text-gray-600 transition-colors duration-200 hover:border-[#173B82] hover:text-[#173B82]">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("my-vouchers")}
+            className={`flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] px-1 text-[13px] transition-colors duration-200 ${
+              activeTab === "my-vouchers"
+                ? "border-[#173B82] font-bold text-[#173B82]"
+                : "border-transparent font-medium text-gray-600 hover:border-[#173B82] hover:text-[#173B82]"
+            }`}
+          >
             <Gift size={16} />
             My Vouchers
-          </a>
+          </button>
 
-          <a className="flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] border-transparent px-1 text-[13px] font-medium text-gray-600 transition-colors duration-200 hover:border-[#173B82] hover:text-[#173B82]">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("offers")}
+            className={`flex h-[82px] cursor-pointer items-center gap-2 whitespace-nowrap border-b-[3px] px-1 text-[13px] transition-colors duration-200 ${
+              activeTab === "offers"
+                ? "border-[#173B82] font-bold text-[#173B82]"
+                : "border-transparent font-medium text-gray-600 hover:border-[#173B82] hover:text-[#173B82]"
+            }`}
+          >
             <TicketPercent size={16} />
             Offers
             <span className="rounded-full bg-[#FBBF24] px-2 py-1 text-[9px] font-extrabold text-[#713F12]">
               15% OFF
             </span>
-          </a>
+          </button>
 
-          <a className="flex h-[82px] cursor-pointer items-center whitespace-nowrap border-b-[3px] border-transparent px-1 text-[13px] font-medium text-gray-600 transition-colors duration-200 hover:border-[#173B82] hover:text-[#173B82]">
+          <button
+            type="button"
+            onClick={() => onTabChange?.("help")}
+            className={`flex h-[82px] cursor-pointer items-center whitespace-nowrap border-b-[3px] px-1 text-[13px] transition-colors duration-200 ${
+              activeTab === "help"
+                ? "border-[#173B82] font-bold text-[#173B82]"
+                : "border-transparent font-medium text-gray-600 hover:border-[#173B82] hover:text-[#173B82]"
+            }`}
+          >
             Help
-          </a>
+          </button>
         </nav>
 
         {/* Search */}

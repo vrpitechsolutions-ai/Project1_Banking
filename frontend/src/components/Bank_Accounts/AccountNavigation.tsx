@@ -9,8 +9,18 @@ const navigationItems = [
   "Help",
 ];
 
-const AccountNavigation = () => {
-  const [activeItem, setActiveItem] = useState("Bank Accounts");
+interface AccountNavigationProps {
+  activeItem?: string;
+  onSelectItem?: (item: string) => void;
+}
+
+const AccountNavigation = ({ activeItem: controlledActive, onSelectItem }: AccountNavigationProps) => {
+  const [internalActive, setInternalActive] = useState("Bank Accounts");
+  const activeItem = controlledActive ?? internalActive;
+  const setActiveItem = (item: string) => {
+    setInternalActive(item);
+    onSelectItem?.(item);
+  };
 
   return (
     <div className="h-[38px] bg-white border-b border-[#E5E7EB]">

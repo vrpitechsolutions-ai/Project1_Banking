@@ -25,6 +25,7 @@ const cleanNumber = (value: string) => value.replace(/\D/g, "").slice(0, 18);
 const cleanIfsc = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 11);
 
 const ManageBankAccounts = () => {
+  const [activeNav, setActiveNav] = useState("Bank Accounts");
   const [sidebarItem, setSidebarItem] = useState<AccountSidebarItem>("Bank Accounts");
   const [accounts, setAccounts] = useState<BankAccount[]>(initialAccounts);
   const [deleteId, setDeleteId] = useState(2);
@@ -108,7 +109,7 @@ const ManageBankAccounts = () => {
 
   return (
     <div className="min-h-screen bg-[#f6f8fb] text-slate-800">
-      <Header />
+      <Header activeNav={activeNav} onSelectNav={setActiveNav} />
 
       <div className="mx-auto max-w-[1200px] px-4">
         <Breadcrumb />
@@ -117,6 +118,71 @@ const ManageBankAccounts = () => {
           <AccountSidebar activeItem={sidebarItem} onSelectItem={setSidebarItem} />
 
           <main className="min-w-0 flex-1 space-y-5">
+            {activeNav === "Orders" ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-900">My Orders &amp; Refunds</h2>
+                <p className="mt-1 text-sm text-slate-500">Track your orders and instant bank refund settlements.</p>
+                <div className="mt-4 space-y-3">
+                  {[
+                    { item: "Boat Airdopes 141", orderId: "#BHT-99201", status: "Out for Delivery", amount: "₹1,299" },
+                    { item: "Prestige Electric Kettle", orderId: "#BHT-98412", status: "Delivered", amount: "₹899" },
+                  ].map((o) => (
+                    <div key={o.orderId} className="flex items-center justify-between rounded-lg border border-slate-200 p-4">
+                      <div>
+                        <p className="text-sm font-bold text-slate-900">{o.item}</p>
+                        <p className="text-xs text-slate-500">Order {o.orderId}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-bold text-[#173f8a]">{o.amount}</p>
+                        <span className="text-xs font-medium text-emerald-700">{o.status}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : activeNav === "Services" ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-900">Banking &amp; Financial Services</h2>
+                <p className="mt-1 text-sm text-slate-500">Manage penny-drop verification, auto-refunds, and referral payouts.</p>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {[
+                    { title: "Instant Penny Drop Verification", desc: "Verify any Indian bank account in 5 seconds with ₹1.00." },
+                    { title: "Auto-Refund Settlement", desc: "Receive e-commerce refunds directly to your primary bank account." },
+                  ].map((s) => (
+                    <div key={s.title} className="rounded-lg border border-slate-200 p-4">
+                      <h3 className="text-sm font-bold text-slate-900">{s.title}</h3>
+                      <p className="mt-1 text-xs text-slate-500">{s.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : activeNav === "UPI & Wallet" ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-900">UPI &amp; Bharat Wallet</h2>
+                <p className="mt-1 text-sm text-slate-500">Linked UPI IDs and Bharat Stored Wallet balance.</p>
+                <div className="mt-4 rounded-lg border border-blue-200 bg-blue-50/50 p-4">
+                  <p className="text-xs font-semibold text-slate-600">Primary UPI ID</p>
+                  <p className="mt-1 font-mono text-base font-bold text-[#173f8a]">rajesh.sharma@bharatpay</p>
+                  <p className="mt-2 text-xs text-emerald-700">✓ Linked to HDFC Bank (•••• 4092)</p>
+                </div>
+              </div>
+            ) : activeNav === "Help" ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-xl font-bold text-slate-900">Bank Accounts Help &amp; FAQs</h2>
+                <div className="mt-4 space-y-3">
+                  {[
+                    { q: "How does Penny Drop verification work?", a: "We deposit ₹1.00 into your bank account to verify the account holder name and IFSC." },
+                    { q: "Can I change my Primary account?", a: "Yes, click 'Make Primary' on any verified account to set it as your default refund destination." },
+                  ].map((f) => (
+                    <div key={f.q} className="rounded-lg border border-slate-200 p-4">
+                      <h3 className="text-sm font-bold text-slate-900">{f.q}</h3>
+                      <p className="mt-1 text-xs text-slate-600">{f.a}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-2xl font-bold text-slate-900">Manage Bank Accounts</h2>
@@ -309,6 +375,8 @@ const ManageBankAccounts = () => {
             </div>
 
             <TrustStrip />
+              </>
+            )}
           </main>
         </div>
       </div>
