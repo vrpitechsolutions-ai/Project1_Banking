@@ -1,4 +1,4 @@
-
+﻿
 from sqlalchemy import (
     Column,
     BigInteger,
@@ -10,6 +10,7 @@ from sqlalchemy import (
     text,
 )
 
+from sqlalchemy.orm import relationship
 from app.db.session import Base
 
 
@@ -22,6 +23,14 @@ class Customer(Base):
         Identity(always=True),
         primary_key=True
     )
+
+    bank_accounts = relationship("BankAccount", back_populates="customer")
+    wallet_account = relationship("WalletAccount", back_populates="customer", uselist=False)
+    beneficiaries = relationship("Beneficiary", back_populates="customer")
+    payment_transactions = relationship("PaymentTransaction", back_populates="customer")
+    notifications = relationship("Notification", back_populates="customer")
+    notification_preferences = relationship("NotificationPreference", back_populates="customer")
+    customer_kyc = relationship("CustomerKYC", back_populates="customer")
 
     customer_code = Column(String(30), nullable=False, unique=True)
     full_name = Column(String(150), nullable=False)
@@ -110,6 +119,7 @@ class CustomerAddress(Base):
 
     # TABLE 3: CUSTOMER_KYC
 class CustomerKYC(Base):
+    customer = relationship("Customer", back_populates="customer_kyc")
     __tablename__ = "customer_kyc"
 
     kyc_id = Column(

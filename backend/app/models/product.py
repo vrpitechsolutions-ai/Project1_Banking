@@ -14,60 +14,10 @@ from sqlalchemy import (
 from app.db.session import Base
 
 
-# TABLE 1: PRODUCT_CATEGORIES
-class ProductCategory(Base):
-    __tablename__ = "product_categories"
-
-    category_id = Column(
-        BigInteger,
-        Identity(always=True),
-        primary_key=True
-    )
-
-    category_name = Column(String(100), nullable=False, unique=True)
-    description = Column(Text)
-    parent_category_id = Column(
-        BigInteger,
-        ForeignKey("product_categories.category_id")
-    )
-
-    created_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(
-    DateTime,
-    server_default=text("CURRENT_TIMESTAMP"),
-    onupdate=text("CURRENT_TIMESTAMP")
-)
-
-# TABLE 2: PRODUCTS
-class Product(Base):
-    __tablename__ = "products"
-
-    product_id = Column(
-        BigInteger,
-        Identity(always=True),
-        primary_key=True
-    )
-
-    category_id = Column(
-        BigInteger,
-        ForeignKey("product_categories.category_id"),
-        nullable=False
-    )
-
-    product_name = Column(String(150), nullable=False)
-    sku = Column(String(50), nullable=False, unique=True)
-    brand = Column(String(100))
-    description = Column(Text)
-
-    base_price = Column(Numeric(12, 2), nullable=False)
-    gst_rate = Column(Numeric(5, 2), nullable=False, server_default=text("0"))
-    status = Column(String(20), nullable=False, server_default=text("'ACTIVE'"))
-
-    created_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
-    updated_at = Column(DateTime, server_default=text("CURRENT_TIMESTAMP"))
+# Canonical category and product models live in dashboard.
+from app.models.dashboard import Category as ProductCategory, Product as Product
 
 
-# TABLE 3: WAREHOUSES
 class Warehouse(Base):
     __tablename__ = "warehouses"
 

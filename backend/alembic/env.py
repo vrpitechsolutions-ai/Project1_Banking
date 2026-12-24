@@ -23,6 +23,14 @@ if config.config_file_name:
     fileConfig(config.config_file_name)
 
 
+# Load all application models before migration comparison.
+import importlib
+import pkgutil
+import app.models
+
+for module in pkgutil.iter_modules(app.models.__path__):
+    importlib.import_module("app.models." + module.name)
+
 target_metadata = Base.metadata
 
 
