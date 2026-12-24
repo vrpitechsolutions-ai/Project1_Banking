@@ -1,22 +1,34 @@
 
 import { useState } from "react";
+
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Footerhomepage from "./components/Footerhomepage";
+
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
+import HomePage from "./screens/Homepage/HomePage";
+import BankAndUPI from "./screens/BillsAndUPI";
 
+import GiftVouchersScreen from "./screens/GiftVouchers/GiftVouchersScreen";
 import HomeScreen from "./screens/Homescreen";
 import ProfileScreen from "./screens/ProfileScreen";
+
 import type { CartEntry } from "./components/home/CartDrawer";
 
 function formatDisplayName(input?: string): string {
   const value = input?.trim();
-  if (!value || /^\+?\d[\d\s-]{7,}$/.test(value)) return "Customer";
+
+  if (!value || /^\+?\d[\d\s-]{7,}$/.test(value)) {
+    return "Customer";
+  }
+
   const rawName = value.includes("@") ? value.split("@")[0] : value;
   const cleaned = rawName.replace(/[._-]+/g, " ").trim();
+
   if (!cleaned) return "Customer";
+
   return cleaned.replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
@@ -24,8 +36,10 @@ function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
 
   if (parts.length === 0) return "RS";
-  if (parts.length === 0) return "CU";
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
 
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
@@ -35,11 +49,18 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
+
   const [activeScreen, setActiveScreen] = useState<"home" | "profile">("home");
+
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
 
-  const isReferralPreview =
-    new URLSearchParams(window.location.search).get("page") === "referral";
+  const currentPage = new URLSearchParams(window.location.search).get("page");
+
+  const isReferralPreview = currentPage === "referral";
+  const isGiftVouchersPreview = currentPage === "gift-vouchers";
+
+  const isBankUPIPreview =
+    new URLSearchParams(window.location.search).get("page") === "bank-upi";
 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
@@ -52,12 +73,17 @@ function App() {
     setActiveScreen("home");
   }
 
-  function handleCartQuantityChange(productId: string, quantity: number) {
+  function handleCartQuantityChange(
+    productId: string,
+    quantity: number,
+  ) {
     setCartEntries((current) =>
       quantity < 1
         ? current.filter((entry) => entry.product.id !== productId)
         : current.map((entry) =>
-            entry.product.id === productId ? { ...entry, quantity } : entry,
+            entry.product.id === productId
+              ? { ...entry, quantity }
+              : entry,
           ),
     );
   }
@@ -76,14 +102,26 @@ function App() {
     setActiveScreen("home");
   }
 
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+
   // Referral Dashboard preview
+  // Gift Vouchers Preview
+  if (isGiftVouchersPreview) {
+    return <GiftVouchersScreen />;
+  }
+
+  // Referral Dashboard Preview
   if (isReferralPreview) {
     return <ReferralDashboard />;
   }
 
-  // Homepage after login
+  // Homepage after login or guest preview
   if (isLoggedIn || isDemoPreview) {
     const displayName = isDemoPreview ? "Guest Preview" : userName;
+
     return (
       <div className="flex min-h-screen flex-col bg-[#F5F7FB]">
         {activeScreen === "home" ? (
@@ -96,6 +134,7 @@ function App() {
               cartEntries={cartEntries}
               setCartEntries={setCartEntries}
             />
+
             <Footerhomepage />
           </>
         ) : (
