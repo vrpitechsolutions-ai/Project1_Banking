@@ -7,7 +7,7 @@ import {
   Bell,
   ShoppingCart,
   Check,
-  X,
+
 } from "lucide-react";
 
 function MainNavigation() {
