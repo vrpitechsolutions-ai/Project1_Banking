@@ -138,3 +138,17 @@ class LoginAttempt(Base):
     is_success = Column(Boolean, nullable=False, server_default=text("false"))
     failure_reason = Column(String(255))
     attempted_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
+
+
+
+class RevokedToken(Base):
+    __tablename__ = "revoked_tokens"
+
+    id = Column(BigInteger, Identity(always=True), primary_key=True)
+
+    token_jti = Column(String(255), nullable=False, unique=True)
+
+    revoked_at = Column(
+        TIMESTAMP,
+        server_default=text("CURRENT_TIMESTAMP")
+    )
