@@ -38,6 +38,10 @@ type HomescreenProps = {
   userInitials: string;
   onSignOut: () => void;
   onOpenProfile: () => void;
+  onOpenPayments?: () => void;
+  onOpenGiftVouchers?: () => void;
+  onOpenBillsUpi?: () => void;
+  onOpenBankAccounts?: () => void;
   cartEntries: CartEntry[];
   setCartEntries: Dispatch<SetStateAction<CartEntry[]>>;
 };
@@ -197,6 +201,10 @@ function Homescreen({
   userInitials,
   onSignOut,
   onOpenProfile,
+  onOpenPayments,
+  onOpenGiftVouchers,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
   cartEntries,
   setCartEntries,
 }: HomescreenProps) {
@@ -299,6 +307,10 @@ function Homescreen({
         onAction={showActionInfo}
         onSignOut={onSignOut}
         onOpenProfile={onOpenProfile}
+        onOpenPayments={onOpenPayments}
+        onOpenGiftVouchers={onOpenGiftVouchers}
+        onOpenBillsUpi={onOpenBillsUpi}
+        onOpenBankAccounts={onOpenBankAccounts}
       />
 
       <main className="mx-auto max-w-[1140px] px-3 pb-10 pt-3 sm:px-5 lg:px-6">
