@@ -8,6 +8,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 class Settings(BaseSettings):
     DATABASE_URL: str
+    FRONTEND_URL: str = "http://localhost:5173"
 
     JWT_SECRET_KEY: str
     JWT_ALGORITHM: str = "HS256"
@@ -21,3 +22,5 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+frontend_url = settings.FRONTEND_URL
