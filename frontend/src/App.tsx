@@ -7,6 +7,7 @@ import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
 import HomePage from "./screens/Homepage/HomePage";
+import BankAndUPI from "./screens/BankAndUPI";
 
 import HomeScreen from "./screens/Homescreen";
 import ProfileScreen from "./screens/ProfileScreen";
@@ -42,6 +43,9 @@ function App() {
   const isReferralPreview =
     new URLSearchParams(window.location.search).get("page") === "referral";
 
+  const isBankUPIPreview =
+    new URLSearchParams(window.location.search).get("page") === "bank-upi";
+
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
     setUserName(formatDisplayName(identifier));
@@ -75,6 +79,11 @@ function App() {
     setAuthMode("signin");
     setUserName("Customer");
     setActiveScreen("home");
+  }
+
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
   }
 
   // Referral Dashboard preview
