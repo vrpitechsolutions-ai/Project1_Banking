@@ -8,8 +8,8 @@ import Footerhomepage from "./components/Footerhomepage";
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
-import HomePage from "./screens/Homepage/HomePage";
 import BankAndUPI from "./screens/BillsAndUPI";
+import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 
 import GiftVouchersScreen from "./screens/GiftVouchers/GiftVouchersScreen";
 import HomeScreen from "./screens/Homescreen";
@@ -58,9 +58,30 @@ function App() {
 
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
+  const isBankUPIPreview = currentPage === "bank-upi";
 
-  const isBankUPIPreview =
-    new URLSearchParams(window.location.search).get("page") === "bank-upi";
+  // Direct Bank Accounts page preview
+  const isBankAccountsPage =
+    window.location.pathname === "/bank-accounts";
+
+  if (isBankAccountsPage) {
+    return <ManageBankAccounts />;
+  }
+
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+
+  // Gift Vouchers preview
+  if (isGiftVouchersPreview) {
+    return <GiftVouchersScreen />;
+  }
+
+  // Referral Dashboard preview
+  if (isReferralPreview) {
+    return <ReferralDashboard />;
+  }
 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
@@ -100,22 +121,6 @@ function App() {
     setAuthMode("signin");
     setUserName("Customer");
     setActiveScreen("home");
-  }
-
-  // Bank and UPI standalone preview
-  if (isBankUPIPreview) {
-    return <BankAndUPI />;
-  }
-
-  // Referral Dashboard preview
-  // Gift Vouchers Preview
-  if (isGiftVouchersPreview) {
-    return <GiftVouchersScreen />;
-  }
-
-  // Referral Dashboard Preview
-  if (isReferralPreview) {
-    return <ReferralDashboard />;
   }
 
   // Homepage after login or guest preview
