@@ -9,10 +9,11 @@ import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
 import BankAndUPI from "./screens/BillsAndUPI";
-import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 
 import GiftVouchersScreen from "./screens/GiftVouchers/GiftVouchersScreen";
 import HomeScreen from "./screens/Homescreen";
+import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
+import PaymentsAndTransfersScreen from "./screens/PaymentsAndTransfersScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 
 import type { CartEntry } from "./components/home/CartDrawer";
@@ -50,7 +51,7 @@ function App() {
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
 
-  const [activeScreen, setActiveScreen] = useState<"home" | "profile">("home");
+  const [activeScreen, setActiveScreen] = useState<"home" | "profile" | "payments" | "gift-vouchers" | "bills-upi" | "bank-accounts">("home");
 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
 
@@ -58,30 +59,9 @@ function App() {
 
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
-  const isBankUPIPreview = currentPage === "bank-upi";
 
-  // Direct Bank Accounts page preview
-  const isBankAccountsPage =
-    window.location.pathname === "/bank-accounts";
-
-  if (isBankAccountsPage) {
-    return <ManageBankAccounts />;
-  }
-
-  // Bank and UPI standalone preview
-  if (isBankUPIPreview) {
-    return <BankAndUPI />;
-  }
-
-  // Gift Vouchers preview
-  if (isGiftVouchersPreview) {
-    return <GiftVouchersScreen />;
-  }
-
-  // Referral Dashboard preview
-  if (isReferralPreview) {
-    return <ReferralDashboard />;
-  }
+  const isBankUPIPreview =
+    new URLSearchParams(window.location.search).get("page") === "bank-upi";
 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
@@ -123,6 +103,32 @@ function App() {
     setActiveScreen("home");
   }
 
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+
+  // Referral Dashboard preview
+  // Gift Vouchers Preview
+  if (isGiftVouchersPreview) {
+    return <GiftVouchersScreen />;
+  }
+
+  // Bank Accounts Preview
+  if (new URLSearchParams(window.location.search).get("page") === "bank-accounts") {
+    return <ManageBankAccounts />;
+  }
+
+  // Payments & Transfers Preview
+  if (new URLSearchParams(window.location.search).get("page") === "payments") {
+    return <PaymentsAndTransfersScreen />;
+  }
+
+  // Referral Dashboard Preview
+  if (isReferralPreview) {
+    return <ReferralDashboard />;
+  }
+
   // Homepage after login or guest preview
   if (isLoggedIn || isDemoPreview) {
     const displayName = isDemoPreview ? "Guest Preview" : userName;
@@ -136,11 +142,61 @@ function App() {
               userInitials={getInitials(displayName)}
               onSignOut={handleSignOut}
               onOpenProfile={() => setActiveScreen("profile")}
+              onOpenPayments={() => setActiveScreen("payments")}
+              onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
+              onOpenBillsUpi={() => setActiveScreen("bills-upi")}
+              onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
               cartEntries={cartEntries}
               setCartEntries={setCartEntries}
             />
 
             <Footerhomepage />
+          </>
+        ) : activeScreen === "payments" ? (
+          <>
+            <PaymentsAndTransfersScreen />
+            <button
+              type="button"
+              onClick={() => setActiveScreen("home")}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
+          </>
+        ) : activeScreen === "gift-vouchers" ? (
+          <>
+            <GiftVouchersScreen />
+            <button
+              type="button"
+              onClick={() => setActiveScreen("home")}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
+          </>
+        ) : activeScreen === "bills-upi" ? (
+          <>
+            <BankAndUPI />
+            <button
+              type="button"
+              onClick={() => setActiveScreen("home")}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
+          </>
+        ) : activeScreen === "bank-accounts" ? (
+          <>
+            <div onClickCapture={(e) => {
+              const el = (e.target as HTMLElement).closest("a, button");
+              if (el?.textContent?.trim() === "Home") {
+                e.preventDefault();
+                e.stopPropagation();
+                setActiveScreen("home");
+              }
+            }}>
+              <ManageBankAccounts />
+            </div>
           </>
         ) : (
           <ProfileScreen

@@ -237,14 +237,20 @@ class Service(Record, Base):
 
 class Category(Record, Base):
     __tablename__ = "product_categories"
-    category_id = primary_key_column()
-    category_name = sa.Column(sa.String(100), nullable=False, unique=True)
-
+    product_category_id = primary_key_column()
+    product_category_name = sa.Column(
+        sa.String(100),
+        nullable=False,
+        unique=True
+    )
+    category_id = synonym("product_category_id")
+    category_name = synonym("product_category_name")
 
 class Product(Record, Base):
     __tablename__ = "products"
     product_id = primary_key_column()
-    category_id = foreign_key_column("product_categories.category_id")
+    product_category_id = foreign_key_column("product_categories.product_category_id")
+    category_id = synonym("product_category_id")
     product_stock_code = sa.Column(sa.String(80), nullable=False, unique=True)
     product_name = required_text(200)
     product_description = sa.Column(sa.Text)
@@ -268,6 +274,11 @@ class Product(Record, Base):
         sa.CheckConstraint("available_stock_quantity >= 0 AND total_rating_count >= 0"),
         sa.CheckConstraint("average_rating BETWEEN 0 AND 5"),
     )
+    # Transitional fields. A missing price is unknown, never inferred from selling_price.
+    base_price = sa.Column(sa.Numeric(12, 2))
+    gst_rate = sa.Column(sa.Numeric(5, 2))
+    status = sa.Column(sa.String(20))
+    brand = synonym("brand_name")
     sku = synonym("product_stock_code")
     mrp_inr = synonym("maximum_retail_price")
     maximum_retail_price_inr = synonym("maximum_retail_price")
@@ -416,7 +427,7 @@ Base.metadata.tables["dashboard_services"].append_constraint(
 
 Base.metadata.tables["product_categories"].append_constraint(
     sa.CheckConstraint(
-        "btrim(category_name) <> ''", name="ck_dashboard_product_categories"
+        "btrim(product_category_name) <> ''", name="ck_dashboard_product_categories"
     )
 )
 

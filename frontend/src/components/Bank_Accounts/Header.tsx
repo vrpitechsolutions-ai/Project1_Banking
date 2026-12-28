@@ -16,7 +16,7 @@ const notifications = [
   "New referral payout is available.",
 ];
 
-const Header = () => {
+const Header = ({ activeNav, onSelectNav }: { activeNav?: string; onSelectNav?: (item: string) => void }) => {
   const [openMenu, setOpenMenu] = useState<"location" | "notifications" | null>(null);
   const [location, setLocation] = useState(locations[0]);
   const [unread, setUnread] = useState(true);
@@ -143,7 +143,7 @@ const Header = () => {
         </div>
       </header>
 
-      <AccountNavigation />
+      <AccountNavigation activeItem={activeNav} onSelectItem={onSelectNav} />
     </>
   );
 };

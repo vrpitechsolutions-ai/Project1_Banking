@@ -1,4 +1,5 @@
 import sqlalchemy as sa
+from sqlalchemy.orm import relationship, synonym
 from app.db.session import Base
 
 
@@ -44,6 +45,7 @@ class BankBranch(Base):
     bank_id = sa.Column(
         sa.BigInteger, sa.ForeignKey("banks.bank_id"), nullable=False, index=True
     )
+    bank = relationship("Bank")
     ifsc_code = sa.Column(sa.String(11), nullable=False, unique=True)
     branch_name = string(150)
     city = string(100)
@@ -72,6 +74,43 @@ class BankAccount(Base):
     bank_account_id = pk()
     user_id = fk("users.user_id")
     branch_id = fk("bank_branches.branch_id")
+    customer_id = sa.Column(
+        sa.BigInteger,
+        sa.ForeignKey("customers.customer_id"),
+        nullable=True,
+        index=True,
+    )
+
+    upi_id = sa.Column(sa.String(100))
+    available_balance = sa.Column(
+        sa.Numeric(15, 2),
+        sa.CheckConstraint("available_balance >= 0", name="chk_bank_balance"),
+    )
+    daily_transfer_limit = sa.Column(sa.Numeric(15, 2))
+    account_status = sa.Column(sa.String(20))
+
+    account_number_last4 = synonym("account_last_four_digits")
+    is_primary = synonym("is_primary_account")
+
+    customer = relationship("Customer", back_populates="bank_accounts")
+    branch = relationship("BankBranch")
+    payment_transactions = relationship(
+        "PaymentTransaction",
+        back_populates="source_bank_account",
+    )
+
+    @property
+    def bank_name(self):
+        return self.branch.bank.bank_name if self.branch and self.branch.bank else None
+
+    @property
+    def ifsc_code(self):
+        return self.branch.ifsc_code if self.branch else None
+
+    @property
+    def branch_name(self):
+        return self.branch.branch_name if self.branch else None
+
     account_holder_name = string(120)
     account_type = string(12)
     account_last_four_digits = string(4)

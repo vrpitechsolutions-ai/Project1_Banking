@@ -233,29 +233,6 @@ class LoginAttempt(Base):
         server_default=text("false")
     )
     failure_reason = Column(String(255))
-    attempted_at = Column(TIMESTAMP, server_default=text("CURRENT_TIMESTAMP"))
-
-
-
-class RevokedToken(Base):
-    __tablename__ = "revoked_tokens"
-
-    id = Column(BigInteger, Identity(always=True), primary_key=True)
-
-    token_jti = Column(String(255), nullable=False, unique=True)
-
-    revoked_at = Column(
-        TIMESTAMP,
-        server_default=text("CURRENT_TIMESTAMP")
-    )
-class Device(Base):
-    __tablename__ = "devices"
-
-    device_id = Column(BigInteger, Identity(always=True), primary_key=True)
-    user_id = Column(
-        BigInteger,
-        ForeignKey("users.user_id", name="fk_devices_user"),
-        nullable=False,
     attempted_at = Column(
         TIMESTAMP,
         server_default=text("CURRENT_TIMESTAMP")
@@ -308,14 +285,6 @@ class RevokedToken(Base):
         Identity(always=True),
         primary_key=True
     )
-    token_jti = Column(String(255), nullable=False, unique=True)
-    expires_at = Column(TIMESTAMP, nullable=False)
-    user_id = Column(
-        BigInteger,
-        ForeignKey("users.user_id"),
-        nullable=True
-    )
-    user_name = Column(String(100))
     user_id = Column(
         BigInteger,
         ForeignKey("users.user_id", name="fk_revoked_tokens_user"),
