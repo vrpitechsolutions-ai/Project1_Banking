@@ -1,4 +1,4 @@
-from sqlalchemy import (
+﻿from sqlalchemy import (
     Column,
     BigInteger,
     String,
@@ -12,6 +12,8 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 
+import sqlalchemy as sa
+from sqlalchemy.orm import relationship
 from app.db.session import Base
 
 
@@ -112,6 +114,55 @@ class PaymentTransaction(Base):
         String(100),
         nullable=False,
         unique=True
+    )
+
+    customer_id = Column(
+        BigInteger,
+        ForeignKey("customers.customer_id"),
+        nullable=True,
+    )
+
+    source_bank_account_id = Column(
+        BigInteger,
+        ForeignKey("bank_accounts.bank_account_id"),
+        nullable=True,
+    )
+
+    source_wallet_id = Column(
+        BigInteger,
+        ForeignKey("wallet_accounts.wallet_id"),
+        nullable=True,
+    )
+
+    beneficiary_id = Column(
+        BigInteger,
+        ForeignKey("beneficiaries.beneficiary_id"),
+        nullable=True,
+    )
+
+    transaction_type = Column(String(50))
+    payment_mode = Column(String(50))
+    transaction_direction = Column(String(10))
+    payee_name = Column(String(150))
+    payee_identifier = Column(String(150))
+    purpose = Column(String(255))
+    transaction_date = Column(DateTime)
+    receipt_url = Column(String(500))
+
+    customer = relationship("Customer", back_populates="payment_transactions")
+    source_bank_account = relationship("BankAccount", back_populates="payment_transactions")
+    source_wallet = relationship("WalletAccount", back_populates="payment_transactions")
+    beneficiary = relationship("Beneficiary", back_populates="payment_transactions")
+    authorization = relationship("PaymentAuthorization", back_populates="transaction", uselist=False)
+    bill_payment = relationship("BillPayment", back_populates="transaction", uselist=False)
+
+    __table_args__ = (
+        sa.CheckConstraint(
+            "transaction_direction IN ('DEBIT', 'CREDIT')",
+            name="chk_transaction_direction",
+        ),
+        sa.Index("idx_transaction_customer_date", "customer_id", sa.text("transaction_date DESC")),
+        sa.Index("idx_transaction_status", "transaction_status"),
     )
 
     rrn = Column(String(30))
