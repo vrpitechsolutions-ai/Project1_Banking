@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { BrandSymbol } from "../BrandLogo";
-
+ 
 type HomeHeaderProps = {
   userName: string;
   userInitials: string;
@@ -35,8 +35,9 @@ type HomeHeaderProps = {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenHelpDesk?: () => void;
 };
-
+ 
 const categoryOptions = [
   "All categories",
   "Audio & Electronics",
@@ -44,7 +45,7 @@ const categoryOptions = [
   "Home & Kitchen",
   "Kitchen & Dining",
 ];
-
+ 
 const serviceOptions = [
   { title: "Send Money (UPI)", target: "instant-services" },
   { title: "Scan Any QR", target: "instant-services" },
@@ -54,7 +55,7 @@ const serviceOptions = [
   { title: "Insurance", target: "instant-services" },
   { title: "Mutual Funds", target: "instant-services" },
 ];
-
+ 
 const navigation = [
   { label: "Home", target: "home" },
   { label: "E-Commerce", target: "ecommerce" },
@@ -65,7 +66,7 @@ const navigation = [
   { label: "Gift Cards", target: "gift-cards" },
   { label: "E-Kart", target: "e-kart" },
 ];
-
+ 
 type OpenPanel =
   | "services"
   | "categories"
@@ -74,7 +75,7 @@ type OpenPanel =
   | "settings"
   | "profile"
   | null;
-
+ 
 function HomeHeader({
   userName,
   userInitials,
@@ -91,6 +92,7 @@ function HomeHeader({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenHelpDesk,
 }: HomeHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
@@ -100,7 +102,7 @@ function HomeHeader({
   const [location, setLocation] = useState("New Delhi 110001");
   const [locationDraft, setLocationDraft] = useState(location);
   const [locationOpen, setLocationOpen] = useState(false);
-
+ 
   useEffect(() => {
     const handlePointerDown = (event: PointerEvent) => {
       if (
@@ -120,7 +122,7 @@ function HomeHeader({
         setLocationOpen(false);
       }
     };
-
+ 
     document.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
@@ -128,17 +130,17 @@ function HomeHeader({
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
-
+ 
   const togglePanel = (panel: Exclude<OpenPanel, null>) => {
     setOpenPanel((current) => (current === panel ? null : panel));
   };
-
+ 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSearch(searchText.trim());
     document.getElementById("buy-products")?.scrollIntoView({ behavior: "smooth" });
   };
-
+ 
   const goToSection = (target: string) => {
     if (target === "fintech" && onOpenPayments) {
       onOpenPayments();
@@ -161,10 +163,10 @@ function HomeHeader({
     setActiveNav(target);
     document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
   };
-
+ 
   const iconButtonClass =
     "relative shrink-0 flex-col items-center justify-center gap-1 rounded-xl px-1 py-1.5 text-slate-600 transition hover:bg-blue-50 hover:text-blue-800 sm:px-2";
-
+ 
   return (
     <>
       <header
@@ -182,14 +184,14 @@ function HomeHeader({
               <BrandSymbol />
               <span className="flex flex-col leading-none">
                 <span className="whitespace-nowrap text-[13px] font-bold tracking-tight text-[#082b73] sm:text-sm">
-                  Bharat Commerce &amp; Pay
+                  Bharat Commerce & Pay
                 </span>
                 <span className="mt-0.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.04em] text-amber-600">
                   Commerce · Pay · Wealth
                 </span>
               </span>
             </button>
-
+ 
             <button
               type="button"
               aria-expanded={openPanel === "services"}
@@ -204,7 +206,7 @@ function HomeHeader({
               All Services
               <ChevronDown className="h-3 w-3" />
             </button>
-
+ 
             <form
               onSubmit={handleSearch}
               role="search"
@@ -267,7 +269,7 @@ function HomeHeader({
                 Search
               </button>
             </form>
-
+ 
             <div className="flex shrink-0 items-center gap-0.5">
               <button
                 type="button"
@@ -309,9 +311,13 @@ function HomeHeader({
               </button>
               <button
                 type="button"
-                aria-label="Customer support"
-                title="Customer support"
-                onClick={onOpenProfile}
+                aria-label="Help Desk"
+                title="Help Desk"
+                onClick={() => {
+                  setOpenPanel(null);
+                  setMobileNavOpen(false);
+                  onOpenHelpDesk?.();
+                }}
                 className={`${iconButtonClass} hidden lg:inline-flex`}
               >
                 <Headphones className="h-4 w-4" />
@@ -358,7 +364,7 @@ function HomeHeader({
               </button>
             </div>
           </div>
-
+ 
           <div className="flex min-h-9 items-center gap-6 border-y border-blue-200 py-1">
             <nav className="ml-1 hidden min-w-0 flex-1 items-center justify-between lg:flex">
               {navigation.map((item) => (
@@ -377,7 +383,7 @@ function HomeHeader({
                 </button>
               ))}
             </nav>
-
+ 
             <button
               type="button"
               aria-label={mobileNavOpen ? "Close navigation" : "Open navigation"}
@@ -410,7 +416,7 @@ function HomeHeader({
               <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">Change</span>
             </button>
           </div>
-
+ 
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 py-1.5 text-[8px] text-slate-500 sm:text-[9px]">
             <div className="flex flex-wrap items-center gap-1">
               <button
@@ -423,7 +429,7 @@ function HomeHeader({
               <span>/</span>
               <span>Unified Super-App Hub</span>
               <span>/</span>
-              <span>E-Commerce &amp; Financial Services</span>
+              <span>E-Commerce & Financial Services</span>
             </div>
             <div className="flex items-center gap-1 font-semibold text-amber-700">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -431,7 +437,7 @@ function HomeHeader({
               <span className="hidden sm:inline">· RuPay / BHIM pending</span>
             </div>
           </div>
-
+ 
           {mobileNavOpen && (
             <nav className="border-t border-slate-100 py-2 lg:hidden">
               <div className="mb-1 grid grid-cols-2 gap-1 lg:hidden">
@@ -460,6 +466,16 @@ function HomeHeader({
                   className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Scan QR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onOpenHelpDesk?.();
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-blue-800 hover:bg-blue-50"
+                >
+                  Help Desk
                 </button>
                 <button
                   type="button"
@@ -532,7 +548,7 @@ function HomeHeader({
               </div>
             </nav>
           )}
-
+ 
           {locationOpen && (
             <form
               onSubmit={(event) => {
@@ -573,7 +589,7 @@ function HomeHeader({
               </div>
             </form>
           )}
-
+ 
           {openPanel && (
             <div className="absolute left-3 right-3 top-full z-[60] mx-auto mt-1 max-w-[1200px] sm:left-5 sm:right-5">
               {openPanel === "services" && (
@@ -594,7 +610,7 @@ function HomeHeader({
                   ))}
                 </div>
               )}
-
+ 
               {openPanel === "categories" && (
                 <div className="home-popover-enter ml-0 w-full max-w-sm rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
                   <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -623,7 +639,7 @@ function HomeHeader({
                   ))}
                 </div>
               )}
-
+ 
               {openPanel === "wallet" && (
                 <div className="home-popover-enter ml-auto w-full max-w-xs rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
                   <div className="flex items-start justify-between">
@@ -655,7 +671,7 @@ function HomeHeader({
                   </button>
                 </div>
               )}
-
+ 
               {openPanel === "notifications" && (
                 <div className="home-popover-enter ml-auto w-full max-w-xs rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
                   <div className="flex items-center gap-2">
@@ -665,11 +681,11 @@ function HomeHeader({
                     </h2>
                   </div>
                   <p className="mt-4 rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500">
-                    You&apos;re all caught up.
+                    You're all caught up.
                   </p>
                 </div>
               )}
-
+ 
               {openPanel === "settings" && (
                 <div className="home-popover-enter ml-auto w-full max-w-xs rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
                   <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
@@ -705,7 +721,7 @@ function HomeHeader({
                   </button>
                 </div>
               )}
-
+ 
               {openPanel === "profile" && (
                 <div className="home-popover-enter ml-auto w-full max-w-xs rounded-xl border border-slate-200 bg-white p-4 shadow-xl">
                   <div className="flex items-center gap-3">
@@ -748,7 +764,7 @@ function HomeHeader({
           )}
         </div>
       </header>
-
+ 
       <button
         type="button"
         onClick={onCartOpen}
@@ -760,9 +776,9 @@ function HomeHeader({
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       </button>
-
     </>
   );
 }
-
+ 
 export default HomeHeader;
+ 

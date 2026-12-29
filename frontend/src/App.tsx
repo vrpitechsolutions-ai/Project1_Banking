@@ -1,101 +1,102 @@
-
 import { useState } from "react";
-
+ 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import Footerhomepage from "./components/Footerhomepage";
-
+ 
 import LoginScreen from "./screens/LoginScreen";
 import SignUpScreen from "./screens/SignUpScreen";
 import ReferralDashboard from "./screens/ReferralDashboard";
-import HomePage from "./screens/Homepage/HomePage";
 import BankAndUPI from "./screens/BillsAndUPI";
-
+ 
 import GiftVouchersScreen from "./screens/GiftVouchers/GiftVouchersScreen";
 import HomeScreen from "./screens/Homescreen";
 import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 import PaymentsAndTransfersScreen from "./screens/PaymentsAndTransfersScreen";
 import ProfileScreen from "./screens/ProfileScreen";
-
+import HelpDeskScreen from "./screens/HelpDeskScreen";
+ 
 import type { CartEntry } from "./components/home/CartDrawer";
-
+ 
 function formatDisplayName(input?: string): string {
   const value = input?.trim();
-
+ 
   if (!value || /^\+?\d[\d\s-]{7,}$/.test(value)) {
     return "Customer";
   }
-
+ 
   const rawName = value.includes("@") ? value.split("@")[0] : value;
   const cleaned = rawName.replace(/[._-]+/g, " ").trim();
-
+ 
   if (!cleaned) return "Customer";
-
+ 
   return cleaned.replace(/\b\w/g, (char) => char.toUpperCase());
 }
-
+ 
 function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
-
+ 
   if (parts.length === 0) return "RS";
-
+ 
   if (parts.length === 1) {
     return parts[0].slice(0, 2).toUpperCase();
   }
-
+ 
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
-
+ 
 function App() {
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
-
-  const [activeScreen, setActiveScreen] = useState<"home" | "profile" | "payments" | "gift-vouchers" | "bills-upi" | "bank-accounts">("home");
-
+ 
+  const [activeScreen, setActiveScreen] = useState<
+    | "home"
+    | "profile"
+    | "payments"
+    | "gift-vouchers"
+    | "bills-upi"
+    | "bank-accounts"
+    | "help-desk"
+  >("home");
+ 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
-
+ 
   const currentPage = new URLSearchParams(window.location.search).get("page");
-
+ 
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
-
-  const isBankUPIPreview =
-    new URLSearchParams(window.location.search).get("page") === "bank-upi";
-
+  const isBankUPIPreview = currentPage === "bank-upi";
+  const isHelpDeskPreview = currentPage === "help-desk";
+ 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
     setUserName(formatDisplayName(identifier));
     setIsLoggedIn(true);
   }
-
+ 
   function handleOpenDemoPreview() {
     setIsDemoPreview(true);
     setActiveScreen("home");
   }
-
-  function handleCartQuantityChange(
-    productId: string,
-    quantity: number,
-  ) {
+ 
+  function handleCartQuantityChange(productId: string, quantity: number) {
     setCartEntries((current) =>
       quantity < 1
         ? current.filter((entry) => entry.product.id !== productId)
         : current.map((entry) =>
-            entry.product.id === productId
-              ? { ...entry, quantity }
-              : entry,
+            entry.product.id === productId ? { ...entry, quantity } : entry,
           ),
     );
   }
-
+ 
   function handleCartRemove(productId: string) {
     setCartEntries((current) =>
       current.filter((entry) => entry.product.id !== productId),
     );
   }
-
+ 
   function handleSignOut() {
     setIsLoggedIn(false);
     setIsDemoPreview(false);
@@ -103,37 +104,41 @@ function App() {
     setUserName("Customer");
     setActiveScreen("home");
   }
-
+ 
   // Bank and UPI standalone preview
   if (isBankUPIPreview) {
     return <BankAndUPI />;
   }
-
-  // Referral Dashboard preview
+ 
   // Gift Vouchers Preview
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
   }
-
+ 
   // Bank Accounts Preview
-  if (new URLSearchParams(window.location.search).get("page") === "bank-accounts") {
+  if (currentPage === "bank-accounts") {
     return <ManageBankAccounts />;
   }
-
+ 
   // Payments & Transfers Preview
-  if (new URLSearchParams(window.location.search).get("page") === "payments") {
+  if (currentPage === "payments") {
     return <PaymentsAndTransfersScreen />;
   }
-
+ 
+  // Help Desk Preview
+  if (isHelpDeskPreview) {
+    return <HelpDeskScreen />;
+  }
+ 
   // Referral Dashboard Preview
   if (isReferralPreview) {
     return <ReferralDashboard />;
   }
-
+ 
   // Homepage after login or guest preview
   if (isLoggedIn || isDemoPreview) {
     const displayName = isDemoPreview ? "Guest Preview" : userName;
-
+ 
     return (
       <div className="flex min-h-screen flex-col bg-[#F5F7FB]">
         {activeScreen === "home" ? (
@@ -147,10 +152,11 @@ function App() {
               onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
               onOpenBillsUpi={() => setActiveScreen("bills-upi")}
               onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
+              onOpenHelpDesk={() => setActiveScreen("help-desk")}
               cartEntries={cartEntries}
               setCartEntries={setCartEntries}
             />
-
+ 
             <Footerhomepage />
           </>
         ) : activeScreen === "payments" ? (
@@ -197,6 +203,14 @@ function App() {
               ← Back to Home
             </button>
           </>
+        ) : activeScreen === "help-desk" ? (
+          <>
+            <HelpDeskScreen
+              userName={displayName}
+              onHome={() => setActiveScreen("home")}
+            />
+            <Footerhomepage />
+          </>
         ) : (
           <ProfileScreen
             userName={displayName}
@@ -211,7 +225,7 @@ function App() {
       </div>
     );
   }
-
+ 
   // Login and Signup
   return (
     <div className="flex min-h-screen flex-col bg-white">
@@ -222,7 +236,7 @@ function App() {
         onHomeClick={() => setAuthMode("signin")}
         onPreviewClick={handleOpenDemoPreview}
       />
-
+ 
       <div className="flex flex-1 flex-col">
         {authMode === "signin" ? (
           <LoginScreen
@@ -230,15 +244,14 @@ function App() {
             onLoginSuccess={handleLoginSuccess}
           />
         ) : (
-          <SignUpScreen
-            onSwitchToSignIn={() => setAuthMode("signin")}
-          />
+          <SignUpScreen onSwitchToSignIn={() => setAuthMode("signin")} />
         )}
       </div>
-
+ 
       <Footer />
     </div>
   );
 }
-
+ 
 export default App;
+ 

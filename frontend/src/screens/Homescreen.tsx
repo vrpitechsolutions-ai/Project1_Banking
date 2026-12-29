@@ -32,7 +32,7 @@ import ProductCard from "../components/home/ProductCard";
 import ProductDetailsModal from "../components/home/ProductDetailsModal";
 import { homeProducts, type HomeProduct } from "../data/homeProducts";
 import "../home.css";
-
+ 
 type HomescreenProps = {
   userName: string;
   userInitials: string;
@@ -42,17 +42,18 @@ type HomescreenProps = {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenHelpDesk?: () => void;
   cartEntries: CartEntry[];
   setCartEntries: Dispatch<SetStateAction<CartEntry[]>>;
 };
-
+ 
 type ServiceCard = {
   title: string;
   description: string;
   icon: LucideIcon;
   action: string;
 };
-
+ 
 const services: ServiceCard[] = [
   {
     title: "Send Money (UPI)",
@@ -97,7 +98,7 @@ const services: ServiceCard[] = [
     action: "Investment accounts and transactions are not connected.",
   },
 ];
-
+ 
 const accountCards = [
   {
     title: "Bharat Pay Wallet",
@@ -136,7 +137,7 @@ const accountCards = [
     message: "Gold purchases and sales are not connected to a provider.",
   },
 ];
-
+ 
 const wealthCards = [
   {
     title: "Personal Cash Loan",
@@ -160,7 +161,7 @@ const wealthCards = [
     message: "Gold SIP orders and investment services are not connected.",
   },
 ];
-
+ 
 const trustCards = [
   {
     title: "RBI Authorized PPI",
@@ -188,14 +189,14 @@ const trustCards = [
     icon: Shield,
   },
 ];
-
+ 
 const accountToneClasses: Record<string, string> = {
   blue: "bg-blue-50 text-blue-800",
   green: "bg-emerald-50 text-emerald-700",
   amber: "bg-amber-50 text-amber-700",
   purple: "bg-violet-50 text-violet-700",
 };
-
+ 
 function Homescreen({
   userName,
   userInitials,
@@ -205,6 +206,7 @@ function Homescreen({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenHelpDesk,
   cartEntries,
   setCartEntries,
 }: HomescreenProps) {
@@ -220,13 +222,13 @@ function Homescreen({
     message: string;
   } | null>(null);
   const [toast, setToast] = useState("");
-
+ 
   useEffect(() => {
     if (!toast) return;
     const timer = window.setTimeout(() => setToast(""), 2600);
     return () => window.clearTimeout(timer);
   }, [toast]);
-
+ 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = searchQuery.toLocaleLowerCase();
     return homeProducts.filter((product) => {
@@ -237,12 +239,12 @@ function Homescreen({
       return matchesCategory && searchableText.includes(normalizedQuery);
     });
   }, [category, searchQuery]);
-
+ 
   const cartCount = cartEntries.reduce(
     (total, entry) => total + entry.quantity,
     0,
   );
-
+ 
   const addToCart = (product: HomeProduct, quantity = 1) => {
     setCartEntries((current) => {
       const existing = current.find((entry) => entry.product.id === product.id);
@@ -257,7 +259,7 @@ function Homescreen({
     });
     setToast("Product added to cart");
   };
-
+ 
   const updateCartQuantity = (productId: string, quantity: number) => {
     if (quantity < 1) {
       setCartEntries((current) =>
@@ -271,20 +273,20 @@ function Homescreen({
       ),
     );
   };
-
+ 
   const removeFromCart = (productId: string) => {
     setCartEntries((current) =>
       current.filter((entry) => entry.product.id !== productId),
     );
   };
-
+ 
   const showActionInfo = (title: string, message: string) =>
     setActionInfo({ title, message });
-
+ 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
   };
-
+ 
   const handleServiceClick = (service: ServiceCard) => {
     if (service.title === "Scan Any QR") {
       setQrOpen(true);
@@ -292,7 +294,7 @@ function Homescreen({
     }
     showActionInfo(service.title, service.action);
   };
-
+ 
   return (
     <div className="min-h-screen bg-[#f5f8fd] text-slate-800">
       <HomeHeader
@@ -311,8 +313,9 @@ function Homescreen({
         onOpenGiftVouchers={onOpenGiftVouchers}
         onOpenBillsUpi={onOpenBillsUpi}
         onOpenBankAccounts={onOpenBankAccounts}
+        onOpenHelpDesk={onOpenHelpDesk}
       />
-
+ 
       <main className="mx-auto max-w-[1140px] px-3 pb-10 pt-3 sm:px-5 lg:px-6">
         <section
           id="home"
@@ -371,7 +374,7 @@ function Homescreen({
             })}
           </div>
         </section>
-
+ 
         <section id="fintech" className="mb-4 scroll-mt-36">
           <div className="mb-3 flex items-end justify-between gap-3">
             <div>
@@ -379,7 +382,7 @@ function Homescreen({
                 Everyday, made easier
               </p>
               <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
-                Instant Fintech Services &amp; UPI
+                Instant Fintech Services & UPI
               </h2>
             </div>
             <button
@@ -429,7 +432,7 @@ function Homescreen({
             })}
           </div>
         </section>
-
+ 
         <section
           id="ecommerce"
           className="home-promo relative mb-5 scroll-mt-36 overflow-hidden rounded-lg bg-gradient-to-r from-[#062763] to-[#0b3d91] text-white shadow-md"
@@ -475,7 +478,7 @@ function Homescreen({
                 Campaign dates and promotional details are illustrative only.
               </p>
             </div>
-
+ 
             <div className="mx-auto flex w-full max-w-sm items-center gap-3 rounded-lg border border-white/15 bg-white/10 p-3 backdrop-blur-sm">
               <div className="flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white/10">
                 <img
@@ -486,7 +489,7 @@ function Homescreen({
               </div>
               <div>
                 <span className="rounded-sm bg-amber-400 px-1.5 py-0.5 text-[7px] font-extrabold uppercase text-slate-900">
-                  55&quot; EXCLUSIVE COMBO
+                  55" EXCLUSIVE COMBO
                 </span>
                 <h3 className="mt-1.5 text-sm font-extrabold">
                   Smart LED TV
@@ -508,14 +511,14 @@ function Homescreen({
             </div>
           </div>
         </section>
-
+ 
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(260px,0.92fr)]">
           <section id="buy-products" className="min-w-0 scroll-mt-36">
             <span id="e-kart" className="block scroll-mt-36" />
             <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900">
-                  E-Kart &amp; Top Product Deals
+                  E-Kart & Top Product Deals
                 </h2>
                 <p className="mt-0.5 text-[8px] text-slate-500">
                   Demo listings · pricing and availability may vary
@@ -529,10 +532,10 @@ function Homescreen({
                   className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500"
                 >
                   <option>All categories</option>
-                  <option>Audio &amp; Electronics</option>
-                  <option>Mobiles &amp; Tablets</option>
-                  <option>Home &amp; Kitchen</option>
-                  <option>Kitchen &amp; Dining</option>
+                  <option>Audio & Electronics</option>
+                  <option>Mobiles & Tablets</option>
+                  <option>Home & Kitchen</option>
+                  <option>Kitchen & Dining</option>
                 </select>
               </label>
             </div>
@@ -541,7 +544,7 @@ function Homescreen({
                 <span>
                   {filteredProducts.length} result
                   {filteredProducts.length === 1 ? "" : "s"} for{" "}
-                  <strong>&ldquo;{searchQuery}&rdquo;</strong>
+                  <strong>“{searchQuery}”</strong>
                 </span>
                 <button
                   type="button"
@@ -579,11 +582,11 @@ function Homescreen({
               </div>
             )}
           </section>
-
+ 
           <aside id="financial-services" className="scroll-mt-36">
             <div className="mb-2">
               <h2 className="text-sm font-extrabold text-slate-900">
-                Fintech &amp; Wealth Hub
+                Fintech & Wealth Hub
               </h2>
               <p className="mt-0.5 text-[8px] text-slate-500">
                 Offers and terms depend on provider integration.
@@ -642,7 +645,7 @@ function Homescreen({
             </div>
           </aside>
         </div>
-
+ 
         <section
           id="gift-cards"
           className="my-7 flex scroll-mt-36 flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-gradient-to-r from-blue-50 to-white p-4 sm:p-5"
@@ -674,7 +677,7 @@ function Homescreen({
             Explore gift cards <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </section>
-
+ 
         <section
           id="repair-service"
           className="my-5 scroll-mt-36 overflow-hidden rounded-lg border border-blue-100 bg-white shadow-sm"
@@ -686,7 +689,7 @@ function Homescreen({
               </span>
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900">
-                  Doorstep Appliances Repair &amp; Service
+                  Doorstep Appliances Repair & Service
                 </h2>
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-xs">
                   Get information about appliance repairs and maintenance.
@@ -711,11 +714,11 @@ function Homescreen({
             </button>
           </div>
         </section>
-
+ 
       </main>
-
+ 
       <HomeTrustSection />
-
+ 
       {selectedProduct && (
         <ProductDetailsModal
           product={selectedProduct}
@@ -723,7 +726,7 @@ function Homescreen({
           onAddToCart={addToCart}
         />
       )}
-
+ 
       {cartOpen && (
         <CartDrawer
           entries={cartEntries}
@@ -736,7 +739,7 @@ function Homescreen({
           }}
         />
       )}
-
+ 
       {qrOpen && (
         <HomeModal title="Scan a QR code" onClose={() => setQrOpen(false)}>
           <div className="p-6 text-center">
@@ -761,7 +764,7 @@ function Homescreen({
           </div>
         </HomeModal>
       )}
-
+ 
       {actionInfo && (
         <HomeModal title={actionInfo.title} onClose={() => setActionInfo(null)}>
           <div className="p-6">
@@ -783,7 +786,7 @@ function Homescreen({
           </div>
         </HomeModal>
       )}
-
+ 
       {toast && (
         <div
           role="status"
@@ -796,7 +799,7 @@ function Homescreen({
     </div>
   );
 }
-
+ 
 function PackageSearchIcon() {
   return (
     <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
@@ -804,7 +807,7 @@ function PackageSearchIcon() {
     </span>
   );
 }
-
+ 
 function HomeTrustSection() {
   return (
     <section
@@ -834,5 +837,6 @@ function HomeTrustSection() {
     </section>
   );
 }
-
+ 
 export default Homescreen;
+ 
