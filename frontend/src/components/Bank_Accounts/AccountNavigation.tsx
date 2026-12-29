@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Headset, ShieldCheck } from "lucide-react";
 
 const navigationItems = [
-  "Home",
   "Orders",
   "Services",
   "UPI & Wallet",
@@ -16,13 +15,10 @@ interface AccountNavigationProps {
 }
 
 const AccountNavigation = ({ activeItem: controlledActive, onSelectItem }: AccountNavigationProps) => {
-  const [internalActive, setActiveItem] = useState("Bank Accounts"); const activeItem = controlledActive ?? internalActive;
+  const [internalActive, setActiveItem] = useState("Bank Accounts");
+  const activeItem = controlledActive ?? internalActive;
 
   const handleClick = (item: string) => {
-    if (item === "Home") {
-      window.location.assign("/");
-      return;
-    }
     setActiveItem(item);
     onSelectItem?.(item);
   };

@@ -306,6 +306,13 @@ function App() {
             }}>
               <ManageBankAccounts />
             </div>
+            <button
+              type="button"
+              onClick={navigateToHome}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
           </>
         ) : activeScreen === "ekart" ? (
           <>
