@@ -19,6 +19,15 @@ import ProfileScreen from "./screens/ProfileScreen";
 
 import type { CartEntry } from "./components/home/CartDrawer";
 
+type AppScreen =
+  | "home"
+  | "profile"
+  | "payments"
+  | "gift-vouchers"
+  | "bills-upi"
+  | "bank-accounts"
+  | "referral";
+
 function formatDisplayName(input?: string): string {
   const value = input?.trim();
 
@@ -51,8 +60,9 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
+  const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
-  const [activeScreen, setActiveScreen] = useState<"home" | "profile" | "payments" | "gift-vouchers" | "bills-upi" | "bank-accounts">("home");
+  const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
 
@@ -60,14 +70,15 @@ function App() {
 
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
+  const isHomePagePreview = currentPage === "home";
 
-  const isBankUPIPreview =
-    new URLSearchParams(window.location.search).get("page") === "bank-upi";
+  const isBankUPIPreview = currentPage === "bank-upi";
 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
     setUserName(formatDisplayName(identifier));
     setIsLoggedIn(true);
+    setActiveScreen("home");
   }
 
   function handleOpenDemoPreview() {
@@ -102,32 +113,97 @@ function App() {
     setAuthMode("signin");
     setUserName("Customer");
     setActiveScreen("home");
+    setIsHomepageReferralOpen(false);
   }
 
-  // Bank and UPI standalone preview
+  // Navigation callbacks
+  const navigateToHome = () => {
+    setActiveScreen("home");
+    setIsHomepageReferralOpen(false);
+  };
+
+  const navigateToProfile = () => {
+    setActiveScreen("profile");
+  };
+
+  const navigateToPayments = () => {
+    setActiveScreen("payments");
+  };
+
+  const navigateToGiftVouchers = () => {
+    setActiveScreen("gift-vouchers");
+  };
+
+  const navigateToBillsUpi = () => {
+    setActiveScreen("bills-upi");
+  };
+
+  const navigateToBankAccounts = () => {
+    setActiveScreen("bank-accounts");
+  };
+
+  const navigateToReferral = () => {
+    setActiveScreen("referral");
+    setIsHomepageReferralOpen(false);
+  };
+
+  const referralNavigationProps = {
+    onNavigateHome: navigateToHome,
+    onOpenProfile: navigateToProfile,
+    onOpenPayments: navigateToPayments,
+    onOpenGiftVouchers: navigateToGiftVouchers,
+    onOpenBillsUpi: navigateToBillsUpi,
+    onOpenBankAccounts: navigateToBankAccounts,
+    onSignOut: handleSignOut,
+  };
+
+  // Standalone page previews
   if (isBankUPIPreview) {
     return <BankAndUPI />;
   }
 
-  // Referral Dashboard preview
-  // Gift Vouchers Preview
+  if (isReferralPreview) {
+    return <ReferralDashboard />;
+  }
+
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
   }
 
-  // Bank Accounts Preview
-  if (new URLSearchParams(window.location.search).get("page") === "bank-accounts") {
+  if (currentPage === "bank-accounts") {
     return <ManageBankAccounts />;
   }
 
-  // Payments & Transfers Preview
-  if (new URLSearchParams(window.location.search).get("page") === "payments") {
+  if (currentPage === "payments") {
     return <PaymentsAndTransfersScreen />;
   }
 
-  // Referral Dashboard Preview
-  if (isReferralPreview) {
-    return <ReferralDashboard />;
+  // Homepage preview with Referral Dashboard
+  if (isHomePagePreview) {
+    if (isHomepageReferralOpen) {
+      return (
+        <div className="min-h-screen bg-[#F5F7FB]">
+          <ReferralDashboard {...referralNavigationProps} />
+
+          <button
+            type="button"
+            onClick={() => setIsHomepageReferralOpen(false)}
+            className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+          >
+            ← Back to Home
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <HomePage
+        userName={userName}
+        userInitials={getInitials(userName)}
+        onSignOut={handleSignOut}
+        onOpenReferral={() => setIsHomepageReferralOpen(true)}
+      />
+    );
   }
 
   // Homepage after login or guest preview
@@ -142,11 +218,12 @@ function App() {
               userName={displayName}
               userInitials={getInitials(displayName)}
               onSignOut={handleSignOut}
-              onOpenProfile={() => setActiveScreen("profile")}
-              onOpenPayments={() => setActiveScreen("payments")}
-              onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
-              onOpenBillsUpi={() => setActiveScreen("bills-upi")}
-              onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
+              onOpenProfile={navigateToProfile}
+              onOpenPayments={navigateToPayments}
+              onOpenGiftVouchers={navigateToGiftVouchers}
+              onOpenBillsUpi={navigateToBillsUpi}
+              onOpenBankAccounts={navigateToBankAccounts}
+              onOpenReferral={navigateToReferral}
               cartEntries={cartEntries}
               setCartEntries={setCartEntries}
             />
@@ -156,9 +233,10 @@ function App() {
         ) : activeScreen === "payments" ? (
           <>
             <PaymentsAndTransfersScreen />
+
             <button
               type="button"
-              onClick={() => setActiveScreen("home")}
+              onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
               ← Back to Home
@@ -167,9 +245,10 @@ function App() {
         ) : activeScreen === "gift-vouchers" ? (
           <>
             <GiftVouchersScreen />
+
             <button
               type="button"
-              onClick={() => setActiveScreen("home")}
+              onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
               ← Back to Home
@@ -178,9 +257,10 @@ function App() {
         ) : activeScreen === "bills-upi" ? (
           <>
             <BankAndUPI />
+
             <button
               type="button"
-              onClick={() => setActiveScreen("home")}
+              onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
               ← Back to Home
@@ -189,9 +269,22 @@ function App() {
         ) : activeScreen === "bank-accounts" ? (
           <>
             <ManageBankAccounts />
+
             <button
               type="button"
-              onClick={() => setActiveScreen("home")}
+              onClick={navigateToHome}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
+          </>
+        ) : activeScreen === "referral" ? (
+          <>
+            <ReferralDashboard {...referralNavigationProps} />
+
+            <button
+              type="button"
+              onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
               ← Back to Home
@@ -201,7 +294,8 @@ function App() {
           <ProfileScreen
             userName={displayName}
             userInitials={getInitials(displayName)}
-            onHome={() => setActiveScreen("home")}
+            onHome={navigateToHome}
+            onOpenReferral={navigateToReferral}
             onSignOut={handleSignOut}
             cartEntries={cartEntries}
             onCartQuantityChange={handleCartQuantityChange}

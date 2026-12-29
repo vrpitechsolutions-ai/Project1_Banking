@@ -35,6 +35,7 @@ type HomeHeaderProps = {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenReferral?: () => void;
 };
 
 const categoryOptions = [
@@ -59,7 +60,7 @@ const navigation = [
   { label: "Home", target: "home" },
   { label: "E-Commerce", target: "ecommerce" },
   { label: "Buy Products", target: "buy-products" },
-  { label: "Financial Services", target: "financial-services" },
+  { label: "Referral", target: "referral" },
   { label: "FINTECH", target: "fintech" },
   { label: "Bank Accounts", target: "bank-accounts" },
   { label: "Gift Cards", target: "gift-cards" },
@@ -91,6 +92,7 @@ function HomeHeader({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenReferral,
 }: HomeHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
@@ -113,6 +115,7 @@ function HomeHeader({
         setLocationOpen(false);
       }
     };
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpenPanel(null);
@@ -123,6 +126,7 @@ function HomeHeader({
 
     document.addEventListener("pointerdown", handlePointerDown);
     window.addEventListener("keydown", handleKeyDown);
+
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
       window.removeEventListener("keydown", handleKeyDown);
@@ -136,30 +140,46 @@ function HomeHeader({
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onSearch(searchText.trim());
-    document.getElementById("buy-products")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("buy-products")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const goToSection = (target: string) => {
+    setOpenPanel(null);
+    setMobileNavOpen(false);
+
+    if (target === "referral" && onOpenReferral) {
+      setActiveNav("referral");
+      onOpenReferral();
+      return;
+    }
+
     if (target === "fintech" && onOpenPayments) {
       onOpenPayments();
       return;
     }
+
     if (target === "gift-cards" && onOpenGiftVouchers) {
       onOpenGiftVouchers();
       return;
     }
+
     if (target === "financial-services" && onOpenBillsUpi) {
       onOpenBillsUpi();
       return;
     }
+
     if (target === "bank-accounts" && onOpenBankAccounts) {
       onOpenBankAccounts();
       return;
     }
-    setOpenPanel(null);
-    setMobileNavOpen(false);
+
     setActiveNav(target);
-    document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
+
+    document
+      .getElementById(target)
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const iconButtonClass =
@@ -224,7 +244,9 @@ function HomeHeader({
                 </span>
                 <ChevronDown className="h-3 w-3" />
               </button>
+
               <Search className="ml-2 h-3.5 w-3.5 shrink-0 text-slate-400" />
+
               <input
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
@@ -232,6 +254,7 @@ function HomeHeader({
                 aria-label="Search products"
                 className="min-w-0 flex-1 bg-transparent px-2 py-2 text-[11px] text-slate-800 outline-none placeholder:text-slate-400"
               />
+
               <button
                 type="button"
                 title="Voice search"
@@ -246,6 +269,7 @@ function HomeHeader({
               >
                 <Mic className="h-3.5 w-3.5" />
               </button>
+
               <button
                 type="button"
                 title="Search by image"
@@ -260,6 +284,7 @@ function HomeHeader({
               >
                 <Camera className="h-3.5 w-3.5" />
               </button>
+
               <button
                 type="submit"
                 className="h-full shrink-0 bg-[#0b2f78] px-3 py-2 text-[10px] font-bold text-white transition hover:bg-blue-800 sm:px-4"
@@ -279,6 +304,7 @@ function HomeHeader({
                 <QrCode className="h-3.5 w-3.5" />
                 Scan QR
               </button>
+
               <button
                 type="button"
                 aria-label="Wallet summary"
@@ -295,6 +321,7 @@ function HomeHeader({
                 </span>
                 <Plus className="h-3.5 w-3.5 rounded-full border border-amber-500 p-0.5 text-amber-600" />
               </button>
+
               <button
                 type="button"
                 aria-label="Notifications"
@@ -307,6 +334,7 @@ function HomeHeader({
                   0
                 </span>
               </button>
+
               <button
                 type="button"
                 aria-label="Customer support"
@@ -316,6 +344,7 @@ function HomeHeader({
               >
                 <Headphones className="h-4 w-4" />
               </button>
+
               <button
                 type="button"
                 aria-label="Settings"
@@ -325,6 +354,7 @@ function HomeHeader({
               >
                 <Settings className="h-4 w-4" />
               </button>
+
               <button
                 type="button"
                 aria-label="Shopping cart"
@@ -336,6 +366,7 @@ function HomeHeader({
                   {cartCount > 99 ? "99+" : cartCount}
                 </span>
               </button>
+
               <button
                 type="button"
                 aria-label="Your profile"
@@ -391,6 +422,7 @@ function HomeHeader({
                 <Menu className="h-5 w-5" />
               )}
             </button>
+
             <button
               type="button"
               aria-label={`Delivery location: ${location}. Change`}
@@ -407,7 +439,9 @@ function HomeHeader({
                 </span>
                 <span className="font-semibold">{location}</span>
               </span>
-              <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">Change</span>
+              <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">
+                Change
+              </span>
             </button>
           </div>
 
@@ -423,8 +457,9 @@ function HomeHeader({
               <span>/</span>
               <span>Unified Super-App Hub</span>
               <span>/</span>
-              <span>E-Commerce &amp; Financial Services</span>
+              <span>E-Commerce &amp; Referral Program</span>
             </div>
+
             <div className="flex items-center gap-1 font-semibold text-amber-700">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
               UPI status: provider integration pending
@@ -443,6 +478,7 @@ function HomeHeader({
                 >
                   All Services
                 </button>
+
                 <button
                   type="button"
                   aria-expanded={openPanel === "categories"}
@@ -451,6 +487,7 @@ function HomeHeader({
                 >
                   All Categories
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -461,6 +498,7 @@ function HomeHeader({
                 >
                   Scan QR
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -474,6 +512,7 @@ function HomeHeader({
                 >
                   Voice search
                 </button>
+
                 <button
                   type="button"
                   onClick={() => {
@@ -487,6 +526,7 @@ function HomeHeader({
                 >
                   Image search
                 </button>
+
                 {(["wallet", "notifications", "settings"] as const).map(
                   (panel) => (
                     <button
@@ -500,6 +540,7 @@ function HomeHeader({
                     </button>
                   ),
                 )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -511,23 +552,24 @@ function HomeHeader({
                   Shopping cart ({cartCount})
                 </button>
               </div>
+
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
                 {navigation.map((item) => (
-                <button
-                  type="button"
-                  key={item.target}
-                  onClick={() => goToSection(item.target)}
-                  className={`rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-                    activeNav === item.target
-                      ? "bg-blue-50 text-blue-800"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {item.target === "home" && (
-                    <Home className="mr-2 inline h-4 w-4" />
-                  )}
-                  {item.label}
-                </button>
+                  <button
+                    type="button"
+                    key={item.target}
+                    onClick={() => goToSection(item.target)}
+                    className={`rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
+                      activeNav === item.target
+                        ? "bg-blue-50 text-blue-800"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {item.target === "home" && (
+                      <Home className="mr-2 inline h-4 w-4" />
+                    )}
+                    {item.label}
+                  </button>
                 ))}
               </div>
             </nav>
@@ -549,6 +591,7 @@ function HomeHeader({
               >
                 Delivery location
               </label>
+
               <input
                 id="delivery-location"
                 value={locationDraft}
@@ -556,6 +599,7 @@ function HomeHeader({
                 className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600"
                 placeholder="City or PIN code"
               />
+
               <div className="mt-3 flex justify-end gap-2">
                 <button
                   type="button"
@@ -564,6 +608,7 @@ function HomeHeader({
                 >
                   Cancel
                 </button>
+
                 <button
                   type="submit"
                   className="rounded-md bg-[#0b2f78] px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800"
@@ -581,6 +626,7 @@ function HomeHeader({
                   <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Explore services
                   </p>
+
                   {serviceOptions.map((service) => (
                     <button
                       type="button"
@@ -600,6 +646,7 @@ function HomeHeader({
                   <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Shop by category
                   </p>
+
                   {categoryOptions.map((option) => (
                     <button
                       type="button"
@@ -637,9 +684,11 @@ function HomeHeader({
                     </div>
                     <Wallet className="h-5 w-5 text-blue-700" />
                   </div>
+
                   <p className="mt-2 text-[10px] text-amber-700">
                     Illustrative balance · wallet provider not connected
                   </p>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -664,6 +713,7 @@ function HomeHeader({
                       Notifications
                     </h2>
                   </div>
+
                   <p className="mt-4 rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500">
                     You&apos;re all caught up.
                   </p>
@@ -675,10 +725,20 @@ function HomeHeader({
                   <p className="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                     Settings
                   </p>
+
                   {[
-                    ["Profile Settings", "Manage your profile details and preferences."],
-                    ["Account Settings", "Account management is not connected yet."],
-                    ["Security", "Security settings are not connected yet."],
+                    [
+                      "Profile Settings",
+                      "Manage your profile details and preferences.",
+                    ],
+                    [
+                      "Account Settings",
+                      "Account management is not connected yet.",
+                    ],
+                    [
+                      "Security",
+                      "Security settings are not connected yet.",
+                    ],
                   ].map(([title, message]) => (
                     <button
                       type="button"
@@ -692,7 +752,9 @@ function HomeHeader({
                       {title}
                     </button>
                   ))}
+
                   <div className="my-1 border-t border-slate-100" />
+
                   <button
                     type="button"
                     onClick={() => {
@@ -712,6 +774,7 @@ function HomeHeader({
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-800">
                       {userInitials}
                     </span>
+
                     <div>
                       <p className="text-sm font-bold text-slate-900">
                         {userName}
@@ -719,9 +782,11 @@ function HomeHeader({
                       <p className="text-xs text-slate-500">Sample profile</p>
                     </div>
                   </div>
+
                   <div className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
                     KYC status: Not submitted
                   </div>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -732,6 +797,7 @@ function HomeHeader({
                   >
                     View profile
                   </button>
+
                   <button
                     type="button"
                     onClick={() => {
@@ -760,7 +826,6 @@ function HomeHeader({
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       </button>
-
     </>
   );
 }
