@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import Navbar from "./components/Navbar";
@@ -15,6 +14,7 @@ import HomeScreen from "./screens/Homescreen";
 import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 import PaymentsAndTransfersScreen from "./screens/PaymentsAndTransfersScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import { EkartLogisticsScreen } from "./screens/EkartLogisticsScreen";
 
 import type { CartEntry } from "./components/home/CartDrawer";
 
@@ -51,7 +51,15 @@ function App() {
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
 
-  const [activeScreen, setActiveScreen] = useState<"home" | "profile" | "payments" | "gift-vouchers" | "bills-upi" | "bank-accounts">("home");
+  const [activeScreen, setActiveScreen] = useState<
+    | "home"
+    | "profile"
+    | "payments"
+    | "gift-vouchers"
+    | "bills-upi"
+    | "bank-accounts"
+    | "ekart"
+  >("home");
 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
 
@@ -59,9 +67,8 @@ function App() {
 
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
-
-  const isBankUPIPreview =
-    new URLSearchParams(window.location.search).get("page") === "bank-upi";
+  const isBankUPIPreview = currentPage === "bank-upi";
+  const isEkartPreview = currentPage === "ekart";
 
   function handleLoginSuccess(identifier?: string) {
     setIsDemoPreview(false);
@@ -74,17 +81,12 @@ function App() {
     setActiveScreen("home");
   }
 
-  function handleCartQuantityChange(
-    productId: string,
-    quantity: number,
-  ) {
+  function handleCartQuantityChange(productId: string, quantity: number) {
     setCartEntries((current) =>
       quantity < 1
         ? current.filter((entry) => entry.product.id !== productId)
         : current.map((entry) =>
-            entry.product.id === productId
-              ? { ...entry, quantity }
-              : entry,
+            entry.product.id === productId ? { ...entry, quantity } : entry,
           ),
     );
   }
@@ -108,20 +110,45 @@ function App() {
     return <BankAndUPI />;
   }
 
-  // Referral Dashboard preview
   // Gift Vouchers Preview
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
   }
 
   // Bank Accounts Preview
-  if (new URLSearchParams(window.location.search).get("page") === "bank-accounts") {
+  if (currentPage === "bank-accounts") {
     return <ManageBankAccounts />;
   }
 
   // Payments & Transfers Preview
-  if (new URLSearchParams(window.location.search).get("page") === "payments") {
+  if (currentPage === "payments") {
     return <PaymentsAndTransfersScreen />;
+  }
+
+  // E-Kart Logistics Preview (?page=ekart)
+  if (isEkartPreview) {
+    return (
+      <EkartLogisticsScreen
+        onHome={() => {
+          window.location.href = "/";
+        }}
+        onOpenPayments={() => {
+          window.location.href = "/?page=payments";
+        }}
+        onOpenBillsUpi={() => {
+          window.location.href = "/?page=bank-upi";
+        }}
+        onOpenBankAccounts={() => {
+          window.location.href = "/?page=bank-accounts";
+        }}
+        onOpenGiftVouchers={() => {
+          window.location.href = "/?page=gift-vouchers";
+        }}
+        onOpenProfile={() => {
+          window.location.href = "/";
+        }}
+      />
+    );
   }
 
   // Referral Dashboard Preview
@@ -146,6 +173,7 @@ function App() {
               onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
               onOpenBillsUpi={() => setActiveScreen("bills-upi")}
               onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
+              onOpenEkart={() => setActiveScreen("ekart")}
               cartEntries={cartEntries}
               setCartEntries={setCartEntries}
             />
@@ -198,6 +226,26 @@ function App() {
               <ManageBankAccounts />
             </div>
           </>
+        ) : activeScreen === "ekart" ? (
+          <>
+            <EkartLogisticsScreen
+              userName={displayName}
+              userInitials={getInitials(displayName)}
+              onHome={() => setActiveScreen("home")}
+              onOpenPayments={() => setActiveScreen("payments")}
+              onOpenBillsUpi={() => setActiveScreen("bills-upi")}
+              onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
+              onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
+              onOpenProfile={() => setActiveScreen("profile")}
+            />
+            <button
+              type="button"
+              onClick={() => setActiveScreen("home")}
+              className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+            >
+              ← Back to Home
+            </button>
+          </>
         ) : (
           <ProfileScreen
             userName={displayName}
@@ -231,9 +279,7 @@ function App() {
             onLoginSuccess={handleLoginSuccess}
           />
         ) : (
-          <SignUpScreen
-            onSwitchToSignIn={() => setAuthMode("signin")}
-          />
+          <SignUpScreen onSwitchToSignIn={() => setAuthMode("signin")} />
         )}
       </div>
 

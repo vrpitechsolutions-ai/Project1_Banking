@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+
 import {
   ArrowRight,
   BadgeCheck,
@@ -42,6 +43,8 @@ type HomescreenProps = {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenHelpDesk?: () => void;
+  onOpenEkart?: () => void;
   cartEntries: CartEntry[];
   setCartEntries: Dispatch<SetStateAction<CartEntry[]>>;
 };
@@ -205,6 +208,8 @@ function Homescreen({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenHelpDesk,
+  onOpenEkart,
   cartEntries,
   setCartEntries,
 }: HomescreenProps) {
@@ -311,6 +316,8 @@ function Homescreen({
         onOpenGiftVouchers={onOpenGiftVouchers}
         onOpenBillsUpi={onOpenBillsUpi}
         onOpenBankAccounts={onOpenBankAccounts}
+        onOpenHelpDesk={onOpenHelpDesk}
+        onOpenEkart={onOpenEkart}
       />
 
       <main className="mx-auto max-w-[1140px] px-3 pb-10 pt-3 sm:px-5 lg:px-6">
@@ -379,7 +386,7 @@ function Homescreen({
                 Everyday, made easier
               </p>
               <h2 className="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">
-                Instant Fintech Services &amp; UPI
+                Instant Fintech Services & UPI
               </h2>
             </div>
             <button
@@ -486,7 +493,7 @@ function Homescreen({
               </div>
               <div>
                 <span className="rounded-sm bg-amber-400 px-1.5 py-0.5 text-[7px] font-extrabold uppercase text-slate-900">
-                  55&quot; EXCLUSIVE COMBO
+                  55" EXCLUSIVE COMBO
                 </span>
                 <h3 className="mt-1.5 text-sm font-extrabold">
                   Smart LED TV
@@ -515,7 +522,7 @@ function Homescreen({
             <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900">
-                  E-Kart &amp; Top Product Deals
+                  E-Kart & Top Product Deals
                 </h2>
                 <p className="mt-0.5 text-[8px] text-slate-500">
                   Demo listings · pricing and availability may vary
@@ -529,10 +536,10 @@ function Homescreen({
                   className="rounded-md border border-slate-200 bg-white px-2 py-1.5 text-xs text-slate-800 outline-none focus:border-blue-500"
                 >
                   <option>All categories</option>
-                  <option>Audio &amp; Electronics</option>
-                  <option>Mobiles &amp; Tablets</option>
-                  <option>Home &amp; Kitchen</option>
-                  <option>Kitchen &amp; Dining</option>
+                  <option>Audio & Electronics</option>
+                  <option>Mobiles & Tablets</option>
+                  <option>Home & Kitchen</option>
+                  <option>Kitchen & Dining</option>
                 </select>
               </label>
             </div>
@@ -541,7 +548,7 @@ function Homescreen({
                 <span>
                   {filteredProducts.length} result
                   {filteredProducts.length === 1 ? "" : "s"} for{" "}
-                  <strong>&ldquo;{searchQuery}&rdquo;</strong>
+                  <strong>“{searchQuery}”</strong>
                 </span>
                 <button
                   type="button"
@@ -583,7 +590,7 @@ function Homescreen({
           <aside id="financial-services" className="scroll-mt-36">
             <div className="mb-2">
               <h2 className="text-sm font-extrabold text-slate-900">
-                Fintech &amp; Wealth Hub
+                Fintech & Wealth Hub
               </h2>
               <p className="mt-0.5 text-[8px] text-slate-500">
                 Offers and terms depend on provider integration.
@@ -686,7 +693,7 @@ function Homescreen({
               </span>
               <div>
                 <h2 className="text-sm font-extrabold text-slate-900">
-                  Doorstep Appliances Repair &amp; Service
+                  Doorstep Appliances Repair & Service
                 </h2>
                 <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-xs">
                   Get information about appliance repairs and maintenance.
