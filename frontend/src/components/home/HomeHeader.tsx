@@ -35,6 +35,8 @@ type HomeHeaderProps = {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenHelpDesk?: () => void;
+  onOpenEkart?: () => void;
 };
 
 const categoryOptions = [
@@ -91,6 +93,8 @@ function HomeHeader({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenHelpDesk,
+  onOpenEkart,
 }: HomeHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
   const [openPanel, setOpenPanel] = useState<OpenPanel>(null);
@@ -156,6 +160,13 @@ function HomeHeader({
       onOpenBankAccounts();
       return;
     }
+    if (target === "e-kart" && onOpenEkart) {
+      setOpenPanel(null);
+      setMobileNavOpen(false);
+      setActiveNav(target);
+      onOpenEkart();
+      return;
+    }
     setOpenPanel(null);
     setMobileNavOpen(false);
     setActiveNav(target);
@@ -182,7 +193,7 @@ function HomeHeader({
               <BrandSymbol />
               <span className="flex flex-col leading-none">
                 <span className="whitespace-nowrap text-[13px] font-bold tracking-tight text-[#082b73] sm:text-sm">
-                  Bharat Commerce &amp; Pay
+                  Bharat Commerce & Pay
                 </span>
                 <span className="mt-0.5 whitespace-nowrap text-[8px] font-semibold uppercase tracking-[0.04em] text-amber-600">
                   Commerce · Pay · Wealth
@@ -226,11 +237,12 @@ function HomeHeader({
               </button>
               <Search className="ml-2 h-3.5 w-3.5 shrink-0 text-slate-400" />
               <input
+                autoFocus
                 value={searchText}
                 onChange={(event) => setSearchText(event.target.value)}
                 placeholder="Search products, brands and more"
                 aria-label="Search products"
-                className="min-w-0 flex-1 bg-transparent px-2 py-2 text-[11px] text-slate-800 outline-none placeholder:text-slate-400"
+                className="min-w-0 flex-1 bg-transparent px-2 py-2 text-[11px] text-slate-800 border-0 outline-none focus:outline-none focus:ring-0 placeholder:text-slate-400"
               />
               <button
                 type="button"
@@ -309,9 +321,13 @@ function HomeHeader({
               </button>
               <button
                 type="button"
-                aria-label="Customer support"
-                title="Customer support"
-                onClick={onOpenProfile}
+                aria-label="Help Desk"
+                title="Help Desk"
+                onClick={() => {
+                  setOpenPanel(null);
+                  setMobileNavOpen(false);
+                  onOpenHelpDesk?.();
+                }}
                 className={`${iconButtonClass} hidden lg:inline-flex`}
               >
                 <Headphones className="h-4 w-4" />
@@ -407,7 +423,9 @@ function HomeHeader({
                 </span>
                 <span className="font-semibold">{location}</span>
               </span>
-              <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">Change</span>
+              <span className="ml-1 rounded bg-blue-600 px-2 py-0.5 font-semibold text-white">
+                Change
+              </span>
             </button>
           </div>
 
@@ -423,7 +441,7 @@ function HomeHeader({
               <span>/</span>
               <span>Unified Super-App Hub</span>
               <span>/</span>
-              <span>E-Commerce &amp; Financial Services</span>
+              <span>E-Commerce & Financial Services</span>
             </div>
             <div className="flex items-center gap-1 font-semibold text-amber-700">
               <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -460,6 +478,16 @@ function HomeHeader({
                   className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50"
                 >
                   Scan QR
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onOpenHelpDesk?.();
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-blue-800 hover:bg-blue-50"
+                >
+                  Help Desk
                 </button>
                 <button
                   type="button"
@@ -513,21 +541,21 @@ function HomeHeader({
               </div>
               <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
                 {navigation.map((item) => (
-                <button
-                  type="button"
-                  key={item.target}
-                  onClick={() => goToSection(item.target)}
-                  className={`rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
-                    activeNav === item.target
-                      ? "bg-blue-50 text-blue-800"
-                      : "text-slate-700 hover:bg-slate-50"
-                  }`}
-                >
-                  {item.target === "home" && (
-                    <Home className="mr-2 inline h-4 w-4" />
-                  )}
-                  {item.label}
-                </button>
+                  <button
+                    type="button"
+                    key={item.target}
+                    onClick={() => goToSection(item.target)}
+                    className={`rounded-lg px-3 py-2.5 text-left text-sm font-semibold ${
+                      activeNav === item.target
+                        ? "bg-blue-50 text-blue-800"
+                        : "text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {item.target === "home" && (
+                      <Home className="mr-2 inline h-4 w-4" />
+                    )}
+                    {item.label}
+                  </button>
                 ))}
               </div>
             </nav>
@@ -551,6 +579,7 @@ function HomeHeader({
               </label>
               <input
                 id="delivery-location"
+                autoFocus
                 value={locationDraft}
                 onChange={(event) => setLocationDraft(event.target.value)}
                 className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm outline-none focus:border-blue-600"
@@ -665,7 +694,7 @@ function HomeHeader({
                     </h2>
                   </div>
                   <p className="mt-4 rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500">
-                    You&apos;re all caught up.
+                    You're all caught up.
                   </p>
                 </div>
               )}
@@ -760,7 +789,6 @@ function HomeHeader({
           {cartCount > 99 ? "99+" : cartCount}
         </span>
       </button>
-
     </>
   );
 }
