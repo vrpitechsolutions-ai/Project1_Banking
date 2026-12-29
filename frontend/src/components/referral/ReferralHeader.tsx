@@ -10,6 +10,7 @@ interface ReferralHeaderProps {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
   onSignOut?: () => void;
 }
 
@@ -20,6 +21,7 @@ function ReferralHeader({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenFintech,
   onSignOut,
 }: ReferralHeaderProps) {
   return (
@@ -127,6 +129,7 @@ function ReferralHeader({
           onOpenGiftVouchers={onOpenGiftVouchers}
           onOpenBillsUpi={onOpenBillsUpi}
           onOpenBankAccounts={onOpenBankAccounts}
+          onOpenFintech={onOpenFintech}
         />
 
         <TrustBar />

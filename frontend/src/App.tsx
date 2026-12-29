@@ -71,7 +71,6 @@ function App() {
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
   const isHomePagePreview = currentPage === "home";
-
   const isBankUPIPreview = currentPage === "bank-upi";
 
   function handleLoginSuccess(identifier?: string) {
@@ -126,6 +125,7 @@ function App() {
     setActiveScreen("profile");
   };
 
+  // My Services navigates to Payments & Transfers
   const navigateToPayments = () => {
     setActiveScreen("payments");
   };
@@ -147,6 +147,7 @@ function App() {
     setIsHomepageReferralOpen(false);
   };
 
+  // Referral navigation props
   const referralNavigationProps = {
     onNavigateHome: navigateToHome,
     onOpenProfile: navigateToProfile,

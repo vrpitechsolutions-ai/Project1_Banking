@@ -18,6 +18,7 @@ interface PrimaryNavigationProps {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
 }
 
 function PrimaryNavigation({
@@ -25,7 +26,6 @@ function PrimaryNavigation({
   onOpenProfile,
   onOpenPayments,
   onOpenGiftVouchers,
-  onOpenBillsUpi,
   onOpenBankAccounts,
 }: PrimaryNavigationProps) {
   const [supportOpen, setSupportOpen] = useState(false);
@@ -56,7 +56,8 @@ function PrimaryNavigation({
         break;
 
       case "My Services":
-        onOpenBillsUpi?.();
+        // Navigate to Payments & Transfers screen
+        onOpenPayments?.();
         break;
 
       case "Profile":
@@ -82,7 +83,6 @@ function PrimaryNavigation({
 
   const handleSupportClick = (section: string) => {
     closeMobileMenu();
-
     console.log("Support:", section);
   };
 
@@ -441,7 +441,6 @@ function PrimaryNavigation({
               aria-current="page"
             >
               <span>Referral Program</span>
-
               <span className="ref-earn-badge">
                 Earn ₹250
               </span>
@@ -535,7 +534,6 @@ function PrimaryNavigation({
               className="ref-cashout-icon"
               size={14}
             />
-
             <span>
               Instant UPI &amp; RuPay Cashout Enabled
             </span>
