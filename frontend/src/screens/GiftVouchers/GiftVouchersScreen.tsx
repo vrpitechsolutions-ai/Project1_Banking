@@ -372,14 +372,14 @@ export default function GiftVouchersScreen() {
           <h2 className="text-xl font-bold text-slate-900">All Gift Card Categories</h2>
           <p className="mt-1 text-sm text-slate-600">Select a category to browse instant digital vouchers.</p>
           <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {[
+            {([
               { id: "shopping", name: "Shopping & Fashion", count: "34 Brands", desc: "Amazon, Flipkart, Myntra, Ajio, Tata CLiQ" },
               { id: "food", name: "Food & Dining", count: "28 Brands", desc: "Zomato, Swiggy, Dominos, Starbucks" },
               { id: "travel", name: "Travel & Stays", count: "18 Brands", desc: "MakeMyTrip, Uber, Ola, ClearTrip" },
               { id: "entertainment", name: "Entertainment & OTT", count: "22 Brands", desc: "Netflix, Prime Video, BookMyShow, Spotify" },
               { id: "gaming", name: "Gaming & Apps", count: "15 Brands", desc: "Google Play, Steam, PlayStation, Xbox" },
               { id: "all", name: "All Gift Cards", count: "140+ Brands", desc: "Explore the complete digital voucher catalogue" },
-            ].map((cat) => (
+            ] as const).map((cat) => (
               <button
                 key={cat.id}
                 type="button"
