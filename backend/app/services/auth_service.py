@@ -4,23 +4,14 @@ import secrets
 from jose import jwt
 from sqlalchemy.orm import Session
 
-from app.models.user import (
-    User,
-    LoginAttempt,
-    Device,
-    RevokedToken,
-    OTPChallenge
-)
+from app.models.user import User, LoginAttempt, Device, RevokedToken, OTPChallenge
 
 from app.schemas.auth import UserRegister
 
-from app.core.security import (
-    hash_password,
-    verify_password,
-    create_access_token
-)
+from app.core.security import hash_password, verify_password, create_access_token
 
 from app.core.config import settings
+from app.services.profile_service import deliver
 
 
 # DEVICE DETAILS
@@ -65,10 +56,10 @@ def get_device_details(user_agent: str):
 # USER REGISTRATION
 def register_user(db: Session, user_data: UserRegister):
 
-    existing_user = db.query(User).filter(
-        (User.email == user_data.email) |
-        (User.mobile_number == user_data.mobile_number)
-    ).first()
+    match = User.mobile_number == user_data.mobile_number
+    if user_data.email:
+        match = match | (User.email == user_data.email)
+    existing_user = db.query(User).filter(match).first()
 
     if existing_user:
         raise ValueError("Email or mobile number already registered")
@@ -77,7 +68,7 @@ def register_user(db: Session, user_data: UserRegister):
         full_name=user_data.full_name,
         email=user_data.email,
         mobile_number=user_data.mobile_number,
-        password_hash=hash_password(user_data.password)
+        password_hash=hash_password(user_data.password),
     )
 
     db.add(new_user)
@@ -88,25 +79,20 @@ def register_user(db: Session, user_data: UserRegister):
 
 
 # USER LOGIN
-def login_user(
-    db: Session,
-    identifier: str,
-    password: str,
-    user_agent: str = ""
-):
+def login_user(db: Session, identifier: str, password: str, user_agent: str = ""):
 
-    user = db.query(User).filter(
-        (User.email == identifier) |
-        (User.mobile_number == identifier)
-    ).first()
+    user = (
+        db.query(User)
+        .filter((User.email == identifier) | (User.mobile_number == identifier))
+        .first()
+    )
 
     if not user:
-
         attempt = LoginAttempt(
             login_method="PASSWORD",
             login_identifier=identifier,
             is_success=False,
-            failure_reason="User not found"
+            failure_reason="User not found",
         )
 
         db.add(attempt)
@@ -114,16 +100,13 @@ def login_user(
 
         raise ValueError("Invalid email/mobile number or password")
 
-    if not user.password_hash or not verify_password(
-        password, user.password_hash
-    ):
-
+    if not user.password_hash or not verify_password(password, user.password_hash):
         attempt = LoginAttempt(
             user_id=user.user_id,
             login_method="PASSWORD",
             login_identifier=identifier,
             is_success=False,
-            failure_reason="Invalid password"
+            failure_reason="Invalid password",
         )
 
         db.add(attempt)
@@ -132,13 +115,12 @@ def login_user(
         raise ValueError("Invalid email/mobile number or password")
 
     if user.account_status != "ACTIVE":
-
         attempt = LoginAttempt(
             user_id=user.user_id,
             login_method="PASSWORD",
             login_identifier=identifier,
             is_success=False,
-            failure_reason="Account inactive"
+            failure_reason="Account inactive",
         )
 
         db.add(attempt)
@@ -150,31 +132,28 @@ def login_user(
         user_id=user.user_id,
         login_method="PASSWORD",
         login_identifier=identifier,
-        is_success=True
+        is_success=True,
     )
 
     db.add(attempt)
 
-    device_type, operating_system, browser = get_device_details(
-        user_agent
-    )
+    device_type, operating_system, browser = get_device_details(user_agent)
 
     device = Device(
         user_id=user.user_id,
         device_name=f"{operating_system} {device_type}",
         device_type=device_type,
         operating_system=operating_system,
-        browser=browser
+        browser=browser,
     )
 
     db.add(device)
     db.commit()
 
     # Include current token version in JWT
-    access_token = create_access_token({
-        "sub": str(user.user_id),
-        "token_version": user.token_version
-    })
+    access_token = create_access_token(
+        {"sub": str(user.user_id), "token_version": user.token_version}
+    )
 
     return user, access_token
 
@@ -183,9 +162,7 @@ def login_user(
 def logout_user(db: Session, token: str):
 
     payload = jwt.decode(
-        token,
-        settings.JWT_SECRET_KEY,
-        algorithms=[settings.JWT_ALGORITHM]
+        token, settings.JWT_SECRET_KEY, algorithms=[settings.JWT_ALGORITHM]
     )
 
     token_jti = payload.get("jti")
@@ -194,30 +171,27 @@ def logout_user(db: Session, token: str):
     if not token_jti or not user_id:
         raise ValueError("Invalid token")
 
-    user = db.query(User).filter(
-        User.user_id == int(user_id)
-    ).first()
+    user = db.query(User).filter(User.user_id == int(user_id)).first()
 
     if not user:
         raise ValueError("User not found")
 
-    existing_token = db.query(RevokedToken).filter(
-        RevokedToken.token_jti == token_jti
-    ).first()
+    existing_token = (
+        db.query(RevokedToken).filter(RevokedToken.token_jti == token_jti).first()
+    )
 
     if existing_token:
         raise ValueError("Token already revoked")
 
-    expires_at = datetime.fromtimestamp(
-        payload["exp"],
-        tz=timezone.utc
-    ).replace(tzinfo=None)
+    expires_at = datetime.fromtimestamp(payload["exp"], tz=timezone.utc).replace(
+        tzinfo=None
+    )
 
     revoked_token = RevokedToken(
         user_id=user.user_id,
         user_name=user.full_name,
         token_jti=token_jti,
-        expires_at=expires_at
+        expires_at=expires_at,
     )
 
     db.add(revoked_token)
@@ -229,9 +203,7 @@ def logout_user(db: Session, token: str):
 # SEND LOGIN OTP
 def send_otp(db: Session, mobile_number: str):
 
-    user = db.query(User).filter(
-        User.mobile_number == mobile_number
-    ).first()
+    user = db.query(User).filter(User.mobile_number == mobile_number).first()
 
     if not user:
         raise ValueError("Mobile number is not registered")
@@ -239,6 +211,18 @@ def send_otp(db: Session, mobile_number: str):
     if user.account_status != "ACTIVE":
         raise ValueError("Account is not active")
 
+    db.refresh(user, with_for_update=True)
+    if user.mobile_number != mobile_number or user.account_status != "ACTIVE":
+        raise ValueError("Contact changed")
+    active = db.query(OTPChallenge).filter(
+        OTPChallenge.user_id == user.user_id,
+        OTPChallenge.purpose.in_(["LOGIN", "PASSWORD_RESET"]),
+        OTPChallenge.verified_at.is_(None),
+    )
+    current = datetime.now(timezone.utc).replace(tzinfo=None)
+    if active.filter(OTPChallenge.created_at > current - timedelta(minutes=1)).first():
+        raise ValueError("Wait before requesting another code")
+    active.update({"expires_at": current})
     otp = str(secrets.randbelow(900000) + 100000)
 
     otp_hash = hash_password(otp)
@@ -250,26 +234,29 @@ def send_otp(db: Session, mobile_number: str):
         mobile_number=mobile_number,
         otp_hash=otp_hash,
         purpose="LOGIN",
-        expires_at=expires_at.replace(tzinfo=None)
+        expires_at=expires_at.replace(tzinfo=None),
     )
 
     db.add(otp_record)
+    db.flush()
+    deliver("phone", mobile_number, otp)
     db.commit()
-
-    # Development testing only
-    return otp
 
 
 # VERIFY LOGIN OTP
 def verify_otp(db: Session, mobile_number: str, otp: str):
 
-    otp_record = db.query(OTPChallenge).filter(
-        OTPChallenge.mobile_number == mobile_number,
-        OTPChallenge.purpose == "LOGIN",
-        OTPChallenge.verified_at.is_(None)
-    ).order_by(
-        OTPChallenge.created_at.desc()
-    ).first()
+    otp_record = (
+        db.query(OTPChallenge)
+        .filter(
+            OTPChallenge.mobile_number == mobile_number,
+            OTPChallenge.purpose == "LOGIN",
+            OTPChallenge.verified_at.is_(None),
+        )
+        .order_by(OTPChallenge.otp_id.desc())
+        .with_for_update()
+        .first()
+    )
 
     if not otp_record:
         raise ValueError("OTP not found. Please request a new OTP")
@@ -286,11 +273,13 @@ def verify_otp(db: Session, mobile_number: str, otp: str):
         db.commit()
         raise ValueError("Invalid OTP")
 
-    user = db.query(User).filter(
-        User.user_id == otp_record.user_id
-    ).first()
+    user = db.query(User).filter(User.user_id == otp_record.user_id).first()
 
-    if not user or user.account_status != "ACTIVE":
+    if (
+        not user
+        or user.mobile_number != mobile_number
+        or user.account_status != "ACTIVE"
+    ):
         db.commit()
         raise ValueError("User account is not active")
 
@@ -299,10 +288,9 @@ def verify_otp(db: Session, mobile_number: str, otp: str):
     db.commit()
 
     # Include current token version in JWT
-    access_token = create_access_token({
-        "sub": str(user.user_id),
-        "token_version": user.token_version
-    })
+    access_token = create_access_token(
+        {"sub": str(user.user_id), "token_version": user.token_version}
+    )
 
     return user, access_token
 
@@ -310,9 +298,7 @@ def verify_otp(db: Session, mobile_number: str, otp: str):
 # SEND PASSWORD RESET OTP
 def send_password_reset_otp(db: Session, mobile_number: str):
 
-    user = db.query(User).filter(
-        User.mobile_number == mobile_number
-    ).first()
+    user = db.query(User).filter(User.mobile_number == mobile_number).first()
 
     if not user:
         raise ValueError("Mobile number is not registered")
@@ -320,6 +306,18 @@ def send_password_reset_otp(db: Session, mobile_number: str):
     if user.account_status != "ACTIVE":
         raise ValueError("Account is not active")
 
+    db.refresh(user, with_for_update=True)
+    if user.mobile_number != mobile_number or user.account_status != "ACTIVE":
+        raise ValueError("Contact changed")
+    active = db.query(OTPChallenge).filter(
+        OTPChallenge.user_id == user.user_id,
+        OTPChallenge.purpose.in_(["LOGIN", "PASSWORD_RESET"]),
+        OTPChallenge.verified_at.is_(None),
+    )
+    current = datetime.now(timezone.utc).replace(tzinfo=None)
+    if active.filter(OTPChallenge.created_at > current - timedelta(minutes=1)).first():
+        raise ValueError("Wait before requesting another code")
+    active.update({"expires_at": current})
     otp = str(secrets.randbelow(900000) + 100000)
 
     otp_hash = hash_password(otp)
@@ -331,31 +329,31 @@ def send_password_reset_otp(db: Session, mobile_number: str):
         mobile_number=mobile_number,
         otp_hash=otp_hash,
         purpose="PASSWORD_RESET",
-        expires_at=expires_at.replace(tzinfo=None)
+        expires_at=expires_at.replace(tzinfo=None),
     )
 
     db.add(otp_record)
+    db.flush()
+    deliver("phone", mobile_number, otp)
     db.commit()
-
-    # Development testing only
-    return otp
 
 
 # RESET PASSWORD USING OTP
 def reset_password_with_otp(
-    db: Session,
-    mobile_number: str,
-    otp: str,
-    new_password: str
+    db: Session, mobile_number: str, otp: str, new_password: str
 ):
 
-    otp_record = db.query(OTPChallenge).filter(
-        OTPChallenge.mobile_number == mobile_number,
-        OTPChallenge.purpose == "PASSWORD_RESET",
-        OTPChallenge.verified_at.is_(None)
-    ).order_by(
-        OTPChallenge.created_at.desc()
-    ).first()
+    otp_record = (
+        db.query(OTPChallenge)
+        .filter(
+            OTPChallenge.mobile_number == mobile_number,
+            OTPChallenge.purpose == "PASSWORD_RESET",
+            OTPChallenge.verified_at.is_(None),
+        )
+        .order_by(OTPChallenge.otp_id.desc())
+        .with_for_update()
+        .first()
+    )
 
     if not otp_record:
         raise ValueError("OTP not found. Request a new OTP")
@@ -372,11 +370,13 @@ def reset_password_with_otp(
         db.commit()
         raise ValueError("Invalid OTP")
 
-    user = db.query(User).filter(
-        User.user_id == otp_record.user_id
-    ).first()
+    user = db.query(User).filter(User.user_id == otp_record.user_id).first()
 
-    if not user or user.account_status != "ACTIVE":
+    if (
+        not user
+        or user.mobile_number != mobile_number
+        or user.account_status != "ACTIVE"
+    ):
         db.commit()
         raise ValueError("User account is not active")
 

@@ -14,7 +14,7 @@ connection = context.config.attributes.get("connection")
 if connection is None:
     raise RuntimeError("Use the controlled migration test runner")
 
-if connection.execute(text("SELECT current_database()")).scalar_one() != "banking_migration_110_test":
+if connection.execute(text("SELECT current_database()")).scalar_one() != "banking_profile_api_test":
     raise RuntimeError("Wrong migration test database")
 
 
