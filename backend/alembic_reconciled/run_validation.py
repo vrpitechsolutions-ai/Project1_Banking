@@ -24,7 +24,7 @@ backend = Path(__file__).resolve().parents[1]
 os.chdir(backend)
 sys.path.insert(0, str(backend))
 
-target = "banking_migration_110_test"
+target = "banking_profile_api_test"
 
 url = make_url(
     dotenv_values(env_file)["DATABASE_URL"]
