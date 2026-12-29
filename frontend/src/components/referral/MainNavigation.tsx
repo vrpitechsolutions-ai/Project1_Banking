@@ -7,10 +7,19 @@ import {
   Bell,
   ShoppingCart,
   Check,
-
 } from "lucide-react";
 
-function MainNavigation() {
+interface MainNavigationProps {
+  onNavigateHome?: () => void;
+  onOpenProfile?: () => void;
+  onSignOut?: () => void;
+}
+
+function MainNavigation({
+  onNavigateHome,
+  onOpenProfile,
+  onSignOut,
+}: MainNavigationProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
   const [activeDropdown, setActiveDropdown] = useState("");
@@ -43,6 +52,7 @@ function MainNavigation() {
     console.log("Search:", search.trim());
     console.log("Category:", category);
 
+    closeDropdown();
     // TODO: Connect product search API.
   };
 
@@ -59,8 +69,23 @@ function MainNavigation() {
   const handleProfileAction = (action: string) => {
     closeDropdown();
 
-    // TODO: Connect actual profile routes.
-    console.log("Profile action:", action);
+    switch (action) {
+      case "My Profile":
+        onOpenProfile?.();
+        break;
+
+      case "Logout":
+        onSignOut?.();
+        break;
+
+      case "My Orders":
+      case "KYC Details":
+        console.log("Profile action:", action);
+        break;
+
+      default:
+        console.log("Profile action:", action);
+    }
   };
 
   return (
@@ -71,18 +96,14 @@ function MainNavigation() {
           box-sizing: border-box;
         }
 
-        /* MAIN NAVIGATION LAYER */
-
         .ref-main-nav {
           width: 100%;
           min-height: 69px;
           background: #ffffff;
           border-bottom: 1px solid #d7d7d7;
           font-family: Arial, Helvetica, sans-serif;
-
           position: relative;
           z-index: 100000;
-
           overflow: visible;
         }
 
@@ -104,8 +125,6 @@ function MainNavigation() {
           display: contents;
         }
 
-        /* LOGO */
-
         .ref-logo {
           width: 90px;
           min-width: 90px;
@@ -119,6 +138,7 @@ function MainNavigation() {
           align-items: center;
           gap: 6px;
           text-decoration: none;
+          cursor: pointer;
         }
 
         .ref-logo-icon {
@@ -181,8 +201,6 @@ function MainNavigation() {
           letter-spacing: -0.15px;
         }
 
-        /* SEARCH */
-
         .ref-search {
           flex: 1 1 500px;
           width: 500px;
@@ -195,7 +213,6 @@ function MainNavigation() {
           border-radius: 9px;
           overflow: visible;
           background: #eef0fc;
-          box-sizing: border-box;
           position: relative;
           z-index: 2;
           order: 2;
@@ -259,8 +276,6 @@ function MainNavigation() {
           cursor: pointer;
         }
 
-        /* ALL DROPDOWNS */
-
         .ref-dropdown {
           position: absolute;
           top: calc(100% + 9px);
@@ -308,8 +323,6 @@ function MainNavigation() {
           font-size: 11px;
           font-weight: 600;
         }
-
-        /* DELIVERY LOCATION */
 
         .ref-delivery {
           width: 170px;
@@ -396,8 +409,6 @@ function MainNavigation() {
           cursor: pointer;
         }
 
-        /* NOTIFICATIONS */
-
         .ref-notification-wrapper {
           position: relative;
           z-index: 4;
@@ -442,8 +453,6 @@ function MainNavigation() {
           line-height: 1.5;
         }
 
-        /* CART */
-
         .ref-cart {
           width: 114px;
           min-width: 114px;
@@ -464,8 +473,6 @@ function MainNavigation() {
           cursor: pointer;
           order: 5;
         }
-
-        /* PROFILE */
 
         .ref-profile {
           width: 225px;
@@ -539,8 +546,6 @@ function MainNavigation() {
           cursor: pointer;
         }
 
-        /* TABLET */
-
         @media (max-width: 1050px) {
           .ref-nav-inner {
             padding: 12px 20px;
@@ -608,8 +613,6 @@ function MainNavigation() {
             flex: initial;
           }
         }
-
-        /* MOBILE */
 
         @media (max-width: 600px) {
           .ref-nav-inner {
@@ -749,18 +752,21 @@ function MainNavigation() {
 
       <header className="ref-main-nav">
         <div className="ref-nav-inner">
-
-          {/* TOP ROW */}
-
           <div className="ref-top-row">
-
-            {/* LOGO */}
-
             <div className="ref-logo">
-              <a
-                href="/"
+              <button
+                type="button"
                 className="ref-logo-mark"
                 aria-label="Bharat Commerce Home"
+                onClick={() => {
+                  closeDropdown();
+                  onNavigateHome?.();
+                }}
+                style={{
+                  border: "none",
+                  padding: 0,
+                  background: "transparent",
+                }}
               >
                 <div className="ref-logo-icon">
                   <span className="ref-logo-line" />
@@ -778,10 +784,8 @@ function MainNavigation() {
                     COMMERCE
                   </span>
                 </div>
-              </a>
+              </button>
             </div>
-
-            {/* NOTIFICATIONS */}
 
             <div className="ref-notification-wrapper">
               <button
@@ -816,8 +820,6 @@ function MainNavigation() {
               )}
             </div>
 
-            {/* CART */}
-
             <button
               className="ref-cart"
               type="button"
@@ -833,8 +835,6 @@ function MainNavigation() {
               />
               <span>2 | ₹2,499</span>
             </button>
-
-            {/* PROFILE */}
 
             <div className="ref-profile">
               <button
@@ -890,15 +890,9 @@ function MainNavigation() {
                 </div>
               )}
             </div>
-
           </div>
 
-          {/* BOTTOM ROW */}
-
           <div className="ref-bottom-row">
-
-            {/* DELIVERY LOCATION */}
-
             <div className="ref-delivery">
               <MapPin
                 size={19}
@@ -964,10 +958,7 @@ function MainNavigation() {
               )}
             </div>
 
-            {/* SEARCH */}
-
             <div className="ref-search">
-
               <button
                 className="ref-category"
                 type="button"
@@ -1003,25 +994,22 @@ function MainNavigation() {
               <Search
                 className="ref-search-icon"
                 size={17}
-                color="#737987"
+                color="#777777"
               />
 
               <input
                 className="ref-search-input"
-                type="search"
-                placeholder="Search products, groceries, doorstep services"
+                type="text"
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
                 onKeyDown={(e) => {
                   if (e.key === "Enter") {
                     handleSearch();
                   }
-
-                  if (e.key === "Escape") {
-                    closeDropdown();
-                  }
                 }}
-                aria-label="Search products"
+                placeholder="Search products, brands and more..."
               />
 
               <button
@@ -1031,7 +1019,6 @@ function MainNavigation() {
               >
                 Search
               </button>
-
             </div>
           </div>
         </div>
