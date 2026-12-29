@@ -38,6 +38,7 @@ class UserAddress(Base):
     receiver_mobile_number = required(20)
     house_and_building_number = required(200)
     area_name = sa.Column(sa.String(200))
+    landmark = sa.Column(sa.String(150))
     city = required(100)
     state = required(100)
     pin_code = required(6)

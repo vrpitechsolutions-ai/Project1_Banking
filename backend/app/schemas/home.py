@@ -1,5 +1,5 @@
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, FutureDatetime
 
 
 class AddMoneyInput(BaseModel):
@@ -31,5 +31,6 @@ class CheckoutInput(BaseModel):
 
 
 class RepairBookInput(BaseModel):
+    scheduled_at: FutureDatetime
     appliance: str = Field(..., min_length=2, max_length=80)
     address: str = Field(..., min_length=5, max_length=200)
