@@ -1,0 +1,5 @@
+.env
+.env.*
+_pycache_/
+*.py[cod]
+alembic/versions_backup/
