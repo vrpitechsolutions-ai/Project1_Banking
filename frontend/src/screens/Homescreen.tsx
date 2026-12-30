@@ -36,6 +36,7 @@ import "../home.css";
 type HomescreenProps = {
   userName: string;
   userInitials: string;
+  initialSection?: string;
   onSignOut: () => void;
   onOpenProfile: () => void;
   onOpenPayments?: () => void;
@@ -199,6 +200,7 @@ const accountToneClasses: Record<string, string> = {
 function Homescreen({
   userName,
   userInitials,
+  initialSection,
   onSignOut,
   onOpenProfile,
   onOpenPayments,
@@ -226,6 +228,16 @@ function Homescreen({
     const timer = window.setTimeout(() => setToast(""), 2600);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    if (!initialSection) return;
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(initialSection)
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialSection]);
 
   const filteredProducts = useMemo(() => {
     const normalizedQuery = searchQuery.toLocaleLowerCase();

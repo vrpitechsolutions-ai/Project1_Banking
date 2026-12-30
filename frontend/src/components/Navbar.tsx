@@ -14,6 +14,7 @@ type NavbarProps = {
   onSignUpClick: () => void;
   onHomeClick?: () => void;
   onPreviewClick: () => void;
+  onServicesClick: () => void;
 };
 
 const navLinks: NavLink[] = [
@@ -29,6 +30,7 @@ function Navbar({
   onSignUpClick,
   onHomeClick,
   onPreviewClick,
+  onServicesClick,
 }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [activeLink, setActiveLink] = useState<string>("");
@@ -44,6 +46,7 @@ function Navbar({
     closeMobileMenu = false
   ): void => {
     setActiveLink(href);
+    if (href === "#services") onServicesClick();
     if (closeMobileMenu) closeMenu();
   };
 
@@ -88,7 +91,10 @@ function Navbar({
               <a
                 key={link.name}
                 href={link.href}
-                onClick={() => handleSelectLink(link.href)}
+                onClick={(event) => {
+                  if (link.href === "#services") event.preventDefault();
+                  handleSelectLink(link.href);
+                }}
                 onPointerEnter={() => setHoveredLink(link.href)}
                 onPointerLeave={() => setHoveredLink("")}
                 aria-current={isSelected ? "page" : undefined}
@@ -178,7 +184,10 @@ function Navbar({
                 <a
                   key={link.name}
                   href={link.href}
-                  onClick={() => handleSelectLink(link.href, true)}
+                  onClick={(event) => {
+                    if (link.href === "#services") event.preventDefault();
+                    handleSelectLink(link.href, true);
+                  }}
                   onPointerEnter={() => setHoveredLink(link.href)}
                   onPointerLeave={() => setHoveredLink("")}
                   aria-current={isSelected ? "page" : undefined}
