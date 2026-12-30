@@ -1,0 +1,3048 @@
+﻿========== MIGRATION DEPENDENCY REVIEW ==========
+
+========== env.py ==========
+
+from logging.config import fileConfig
+import importlib
+import pkgutil
+
+from alembic import context
+
+import app.models
+from app.db.session import Base, engine
+
+config = context.config
+
+if config.config_file_name:
+    fileConfig(config.config_file_name)
+
+# Import all application models so that Base.metadata
+# contains every registered database table.
+for module in pkgutil.iter_modules(app.models.__path__):
+    importlib.import_module(f"app.models.{module.name}")
+
+target_metadata = Base.metadata
+
+
+def include_object(obj, name, type_, reflected, compare_to):
+    # Keep the custom migration history table out of
+    # automatic model-to-database comparison.
+    if type_ == "table" and name == "migration_history":
+        return False
+
+    return True
+
+
+def run_migrations_offline():
+    context.configure(
+        url=engine.url,
+        target_metadata=target_metadata,
+        literal_binds=True,
+        dialect_opts={"paramstyle": "named"},
+        include_object=include_object,
+        compare_type=True,
+    )
+
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+def run_migrations_online():
+    with engine.connect() as connection:
+        context.configure(
+            connection=connection,
+            target_metadata=target_metadata,
+            include_object=include_object,
+            compare_type=True,
+        )
+
+        with context.begin_transaction():
+            context.run_migrations()
+
+
+if context.is_offline_mode():
+    run_migrations_offline()
+else:
+    run_migrations_online()
+
+========== f1ace5074887_create_migration_history_table.py ==========
+"""Create migration history table
+
+Revision ID: f1ace5074887
+Revises: b7c0e2f95513
+Create Date: 2026-12-17 15:53:45.967885
+
+"""
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+
+# revision identifiers, used by Alembic.
+revision: str = 'f1ace5074887'
+down_revision: Union[str, Sequence[str], None] = 'b7c0e2f95513'
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+def upgrade() -> None:
+
+    op.create_table(
+        "migration_history",
+
+        sa.Column(
+            "id",
+            sa.BigInteger(),
+            sa.Identity(),
+            primary_key=True
+        ),
+
+        sa.Column(
+            "from_version",
+            sa.Text(),
+            nullable=True
+        ),
+
+        sa.Column(
+            "to_version",
+            sa.Text(),
+            nullable=True
+        ),
+
+        sa.Column(
+            "migration_type",
+            sa.String(10),
+            nullable=False
+        ),
+
+        sa.Column(
+            "migrated_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("clock_timestamp()"),
+            nullable=False
+        ),
+
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("clock_timestamp()"),
+            nullable=False
+        ),
+
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("clock_timestamp()"),
+            nullable=False
+        ),
+
+        schema="public"
+    )
+
+
+def downgrade() -> None:
+
+    op.drop_table(
+        "migration_history",
+        schema="public"
+    )
+
+========== 81f370e108d3_fix_missing_migration_history_table.py ==========
+"""Fix missing migration history table
+
+Revision ID: 81f370e108d3
+Revises: 7582178c7b30
+Create Date: 2026-12-17 16:05:25.461928
+
+"""
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+
+# revision identifiers, used by Alembic.
+revision: str = '81f370e108d3'
+down_revision: Union[str, Sequence[str], None] = '7582178c7b30'
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+# ==========================================
+# CREATE MIGRATION HISTORY TABLE
+# ==========================================
+
+def upgrade() -> None:
+
+    op.create_table(
+        "migration_history",
+
+        sa.Column(
+            "id",
+            sa.BigInteger(),
+            sa.Identity(always=True),
+            primary_key=True
+        ),
+
+        sa.Column(
+            "from_version",
+            sa.String(100),
+            nullable=True
+        ),
+
+        sa.Column(
+            "to_version",
+            sa.String(100),
+            nullable=True
+        ),
+
+        sa.Column(
+            "migration_type",
+            sa.String(20),
+            nullable=False
+        ),
+
+        sa.Column(
+            "migrated_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=False
+        ),
+
+        sa.Column(
+            "created_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=False
+        ),
+
+        sa.Column(
+            "updated_at",
+            sa.TIMESTAMP(timezone=True),
+            server_default=sa.text("CURRENT_TIMESTAMP"),
+            nullable=False
+        ),
+
+        sa.CheckConstraint(
+            "migration_type IN ('UPGRADE', 'DOWNGRADE')",
+            name="chk_migration_type"
+        ),
+
+        schema="public"
+    )
+
+
+# ==========================================
+# REMOVE MIGRATION HISTORY TABLE
+# ==========================================
+
+def downgrade() -> None:
+
+    op.drop_table(
+        "migration_history",
+        schema="public"
+    )
+
+========== a18f7c3d92b6_profile_support.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "a18f7c3d92b6"
+down_revision = "d18c4be732af"
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.create_index(
+        "ux_booking_owner", "service_bookings", ["booking_id", "user_id"], unique=True
+    )
+    op.create_table(
+        "support_categories",
+        sa.Column(
+            "category_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("code", sa.String(length=40), nullable=False),
+        sa.Column("title", sa.String(length=100), nullable=False),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.PrimaryKeyConstraint("category_id"),
+        sa.UniqueConstraint("code"),
+    )
+    op.create_table(
+        "user_addresses",
+        sa.Column(
+            "address_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("label", sa.String(length=80), nullable=False),
+        sa.Column("recipient", sa.String(length=100), nullable=False),
+        sa.Column("phone", sa.String(length=20), nullable=False),
+        sa.Column("address_line1", sa.String(length=200), nullable=False),
+        sa.Column("address_line2", sa.String(length=200), nullable=True),
+        sa.Column("city", sa.String(length=100), nullable=False),
+        sa.Column("state", sa.String(length=100), nullable=False),
+        sa.Column("pincode", sa.String(length=6), nullable=False),
+        sa.Column("delivery_notes", sa.String(length=300), nullable=True),
+        sa.Column(
+            "is_default", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint("pincode ~ '^[1-9][0-9]{5}$'", name="ck_address_india_pin"),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("address_id"),
+    )
+    op.create_index("ix_address_user", "user_addresses", ["user_id"], unique=False)
+    op.create_index(
+        "ux_default_address",
+        "user_addresses",
+        ["user_id"],
+        unique=True,
+        postgresql_where=sa.text("is_default"),
+    )
+    op.create_table(
+        "support_tickets",
+        sa.Column(
+            "ticket_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("category_id", sa.BigInteger(), nullable=False),
+        sa.Column("booking_id", sa.BigInteger(), nullable=True),
+        sa.Column("external_reference", sa.String(length=100), nullable=True),
+        sa.Column("subject", sa.String(length=200), nullable=False),
+        sa.Column("description", sa.String(length=1000), nullable=False),
+        sa.Column(
+            "priority", sa.String(length=10), server_default="MEDIUM", nullable=False
+        ),
+        sa.Column(
+            "status", sa.String(length=16), server_default="OPEN", nullable=False
+        ),
+        sa.Column("sla_due_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "btrim(subject) <> '' AND btrim(description) <> ''", name="ck_ticket_text"
+        ),
+        sa.CheckConstraint(
+            "priority IN ('LOW','MEDIUM','HIGH')", name="ck_ticket_priority"
+        ),
+        sa.CheckConstraint(
+            "status IN ('OPEN','IN_PROGRESS','RESOLVED')", name="ck_ticket_status"
+        ),
+        sa.CheckConstraint("sla_due_at >= created_at", name="ck_ticket_due"),
+        sa.ForeignKeyConstraint(
+            ["booking_id", "user_id"],
+            ["service_bookings.booking_id", "service_bookings.user_id"],
+            name="fk_ticket_owned_booking",
+        ),
+        sa.ForeignKeyConstraint(
+            ["category_id"],
+            ["support_categories.category_id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("ticket_id"),
+    )
+    op.create_index(
+        "ix_ticket_user_time",
+        "support_tickets",
+        ["user_id", "created_at"],
+        unique=False,
+    )
+    op.create_table(
+        "ticket_attachments",
+        sa.Column(
+            "attachment_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("ticket_id", sa.BigInteger(), nullable=False),
+        sa.Column("original_filename", sa.String(length=255), nullable=False),
+        sa.Column("storage_key", sa.String(length=500), nullable=False),
+        sa.Column("mime_type", sa.String(length=40), nullable=False),
+        sa.Column("size_bytes", sa.Integer(), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "mime_type IN ('image/png','image/jpeg','application/pdf')",
+            name="ck_attachment_type",
+        ),
+        sa.CheckConstraint(
+            "size_bytes BETWEEN 1 AND 10485760", name="ck_attachment_size"
+        ),
+        sa.ForeignKeyConstraint(
+            ["ticket_id"],
+            ["support_tickets.ticket_id"],
+        ),
+        sa.PrimaryKeyConstraint("attachment_id"),
+        sa.UniqueConstraint("storage_key"),
+    )
+    op.create_index(
+        op.f("ix_ticket_attachments_ticket_id"),
+        "ticket_attachments",
+        ["ticket_id"],
+        unique=False,
+    )
+    op.create_table(
+        "ticket_updates",
+        sa.Column(
+            "update_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("ticket_id", sa.BigInteger(), nullable=False),
+        sa.Column("author_id", sa.BigInteger(), nullable=True),
+        sa.Column("status", sa.String(length=16), nullable=False),
+        sa.Column("message", sa.String(length=1000), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint("btrim(message) <> ''", name="ck_update_message"),
+        sa.CheckConstraint(
+            "status IN ('OPEN','IN_PROGRESS','RESOLVED')", name="ck_update_status"
+        ),
+        sa.ForeignKeyConstraint(
+            ["author_id"],
+            ["users.user_id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["ticket_id"],
+            ["support_tickets.ticket_id"],
+        ),
+        sa.PrimaryKeyConstraint("update_id"),
+    )
+    op.create_index(
+        "ix_update_ticket_id",
+        "ticket_updates",
+        ["ticket_id", "update_id"],
+        unique=False,
+    )
+    op.execute("""
+        INSERT INTO support_categories(code,title) VALUES
+        ('ORDER','Order & Delivery Issue'), ('SERVICE','Doorstep Service'),
+        ('REFUND','Payment & Refund'), ('INVOICE','Warranty & Invoicing')
+    """)
+    op.execute("""
+        CREATE FUNCTION sync_ticket_update() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+            UPDATE support_tickets SET status = NEW.status, updated_at = clock_timestamp()
+            WHERE ticket_id = NEW.ticket_id;
+            RETURN NEW;
+        END;
+        $$
+    """)
+    op.execute(
+        "CREATE TRIGGER ticket_follow_up AFTER INSERT ON ticket_updates FOR EACH ROW EXECUTE FUNCTION sync_ticket_update()"
+    )
+
+
+def downgrade():
+    op.execute("DROP TRIGGER ticket_follow_up ON ticket_updates")
+    op.execute("DROP FUNCTION sync_ticket_update()")
+    op.drop_index("ix_update_ticket_id", table_name="ticket_updates")
+    op.drop_table("ticket_updates")
+    op.drop_index(
+        op.f("ix_ticket_attachments_ticket_id"), table_name="ticket_attachments"
+    )
+    op.drop_table("ticket_attachments")
+    op.drop_index("ix_ticket_user_time", table_name="support_tickets")
+    op.drop_table("support_tickets")
+    op.drop_index(
+        "ux_default_address",
+        table_name="user_addresses",
+        postgresql_where=sa.text("is_default"),
+    )
+    op.drop_index("ix_address_user", table_name="user_addresses")
+    op.drop_table("user_addresses")
+    op.drop_table("support_categories")
+    op.drop_index("ux_booking_owner", table_name="service_bookings")
+
+========== d18c4be732af_dashboard.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "d18c4be732af"
+down_revision = "9ee5343e0a81"
+branch_labels = None
+depends_on = None
+
+
+def upgrade() -> None:
+    op.create_table('dashboard_services',
+    sa.Column('service_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('code', sa.String(length=40), nullable=False),
+    sa.Column('title', sa.String(length=120), nullable=False),
+    sa.Column('subtitle', sa.String(length=180), nullable=True),
+    sa.Column('icon_key', sa.String(length=60), nullable=False),
+    sa.Column('route', sa.String(length=255), nullable=False),
+    sa.Column('sort_order', sa.Integer(), server_default='0', nullable=False),
+    sa.Column('is_active', sa.Boolean(), server_default=sa.text('true'), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.PrimaryKeyConstraint('service_id'),
+    sa.UniqueConstraint('code')
+    )
+    op.create_table('deposit_offers',
+    sa.Column('offer_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('bank_name', sa.String(length=120), nullable=False),
+    sa.Column('tenure_days', sa.Integer(), nullable=False),
+    sa.Column('standard_rate_pct', sa.Numeric(precision=7, scale=4), nullable=False),
+    sa.Column('senior_rate_pct', sa.Numeric(precision=7, scale=4), nullable=True),
+    sa.Column('valid_until', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('tenure_days > 0 AND standard_rate_pct >= 0 AND senior_rate_pct >= 0'),
+    sa.PrimaryKeyConstraint('offer_id')
+    )
+    op.create_table('gold_quotes',
+    sa.Column('quote_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('quoted_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('inr_per_gram_24k', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('inr_per_gram_24k > 0'),
+    sa.PrimaryKeyConstraint('quote_id'),
+    sa.UniqueConstraint('quoted_at')
+    )
+    op.create_table('product_categories',
+    sa.Column('category_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('category_name', sa.String(length=100), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.PrimaryKeyConstraint('category_id'),
+    sa.UniqueConstraint('category_name')
+    )
+    op.create_table('autopay_mandates',
+    sa.Column('mandate_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('provider_ref', sa.String(length=150), nullable=False),
+    sa.Column('merchant', sa.String(length=120), nullable=False),
+    sa.Column('limit_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('next_debit_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint("status IN ('PENDING','ACTIVE','PAUSED','CANCELLED','EXPIRED')"),
+    sa.CheckConstraint('limit_inr > 0'),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('mandate_id'),
+    sa.UniqueConstraint('provider_ref')
+    )
+    op.create_index(op.f('ix_autopay_mandates_user_id'), 'autopay_mandates', ['user_id'], unique=False)
+    op.create_table('credit_offers',
+    sa.Column('offer_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('offer_type', sa.String(length=30), nullable=False),
+    sa.Column('lender', sa.String(length=120), nullable=False),
+    sa.Column('amount_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('annual_rate_pct', sa.Numeric(precision=7, scale=4), nullable=False),
+    sa.Column('monthly_emi_inr', sa.Numeric(precision=18, scale=2), nullable=True),
+    sa.Column('term_months', sa.Integer(), nullable=True),
+    sa.Column('interest_free_days', sa.Integer(), nullable=True),
+    sa.Column('expires_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint("offer_type IN ('CREDIT_LINE','PERSONAL_LOAN')"),
+    sa.CheckConstraint('amount_inr > 0 AND annual_rate_pct >= 0'),
+    sa.CheckConstraint('monthly_emi_inr > 0 AND term_months > 0 AND interest_free_days >= 0'),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('offer_id')
+    )
+    op.create_index(op.f('ix_credit_offers_user_id'), 'credit_offers', ['user_id'], unique=False)
+    op.create_table('gold_holdings',
+    sa.Column('holding_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('grams_24k', sa.Numeric(precision=18, scale=6), nullable=False),
+    sa.Column('as_of', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('grams_24k >= 0'),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('holding_id'),
+    sa.UniqueConstraint('user_id')
+    )
+    op.create_table('gold_sips',
+    sa.Column('sip_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('amount_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('frequency', sa.String(length=10), nullable=False),
+    sa.Column('status', sa.String(length=16), nullable=False),
+    sa.Column('next_run_at', sa.DateTime(timezone=True), nullable=True),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint("amount_inr > 0 AND frequency IN ('DAILY','MONTHLY')"),
+    sa.CheckConstraint("status IN ('ACTIVE','PAUSED','CANCELLED')"),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('sip_id')
+    )
+    op.create_index(op.f('ix_gold_sips_user_id'), 'gold_sips', ['user_id'], unique=False)
+    op.create_table('products',
+    sa.Column('product_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('category_id', sa.BigInteger(), nullable=False),
+    sa.Column('sku', sa.String(length=80), nullable=False),
+    sa.Column('title', sa.String(length=200), nullable=False),
+    sa.Column('description', sa.Text(), nullable=True),
+    sa.Column('image_url', sa.String(length=1024), nullable=False),
+    sa.Column('mrp_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('price_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('stock_qty', sa.Integer(), server_default='0', nullable=False),
+    sa.Column('avg_rating', sa.Numeric(precision=3, scale=2), nullable=True),
+    sa.Column('rating_count', sa.Integer(), server_default='0', nullable=False),
+    sa.Column('emi_available', sa.Boolean(), server_default=sa.text('false'), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('avg_rating BETWEEN 0 AND 5'),
+    sa.CheckConstraint('price_inr >= 0 AND mrp_inr >= price_inr'),
+    sa.CheckConstraint('stock_qty >= 0 AND rating_count >= 0'),
+    sa.ForeignKeyConstraint(['category_id'], ['product_categories.category_id'], ),
+    sa.PrimaryKeyConstraint('product_id'),
+    sa.UniqueConstraint('sku')
+    )
+    op.create_index(op.f('ix_products_category_id'), 'products', ['category_id'], unique=False)
+    op.create_table('service_bookings',
+    sa.Column('booking_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('service_id', sa.BigInteger(), nullable=False),
+    sa.Column('scheduled_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('service_address', sa.String(length=500), nullable=False),
+    sa.Column('status', sa.String(length=20), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint("status IN ('REQUESTED','CONFIRMED','COMPLETED','CANCELLED')"),
+    sa.ForeignKeyConstraint(['service_id'], ['dashboard_services.service_id'], ),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('booking_id')
+    )
+    op.create_index(op.f('ix_service_bookings_service_id'), 'service_bookings', ['service_id'], unique=False)
+    op.create_index(op.f('ix_service_bookings_user_id'), 'service_bookings', ['user_id'], unique=False)
+    op.create_table('wallet_snapshots',
+    sa.Column('wallet_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('available_inr', sa.Numeric(precision=18, scale=2), nullable=False),
+    sa.Column('kyc_status', sa.String(length=24), nullable=False),
+    sa.Column('as_of', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('available_inr >= 0'),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('wallet_id'),
+    sa.UniqueConstraint('user_id')
+    )
+    op.create_table('cart_items',
+    sa.Column('item_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('user_id', sa.BigInteger(), nullable=False),
+    sa.Column('product_id', sa.BigInteger(), nullable=False),
+    sa.Column('quantity', sa.Integer(), server_default='1', nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('quantity > 0'),
+    sa.ForeignKeyConstraint(['product_id'], ['products.product_id'], ),
+    sa.ForeignKeyConstraint(['user_id'], ['users.user_id'], ),
+    sa.PrimaryKeyConstraint('item_id'),
+    sa.UniqueConstraint('user_id', 'product_id', name='uq_cart_user_product')
+    )
+    op.create_index(op.f('ix_cart_items_product_id'), 'cart_items', ['product_id'], unique=False)
+    op.create_index(op.f('ix_cart_items_user_id'), 'cart_items', ['user_id'], unique=False)
+    op.create_table('promotions',
+    sa.Column('promotion_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
+    sa.Column('headline', sa.String(length=200), nullable=False),
+    sa.Column('description', sa.Text(), nullable=True),
+    sa.Column('banner_url', sa.String(length=1024), nullable=True),
+    sa.Column('action_label', sa.String(length=60), nullable=False),
+    sa.Column('route', sa.String(length=255), nullable=False),
+    sa.Column('featured_product_id', sa.BigInteger(), nullable=True),
+    sa.Column('starts_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('ends_at', sa.DateTime(timezone=True), nullable=False),
+    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
+    sa.CheckConstraint('ends_at > starts_at'),
+    sa.ForeignKeyConstraint(['featured_product_id'], ['products.product_id'], ),
+    sa.PrimaryKeyConstraint('promotion_id')
+    )
+
+
+def downgrade() -> None:
+    op.drop_table('promotions')
+    op.drop_index(op.f('ix_cart_items_user_id'), table_name='cart_items')
+    op.drop_index(op.f('ix_cart_items_product_id'), table_name='cart_items')
+    op.drop_table('cart_items')
+    op.drop_table('wallet_snapshots')
+    op.drop_index(op.f('ix_service_bookings_user_id'), table_name='service_bookings')
+    op.drop_index(op.f('ix_service_bookings_service_id'), table_name='service_bookings')
+    op.drop_table('service_bookings')
+    op.drop_index(op.f('ix_products_category_id'), table_name='products')
+    op.drop_table('products')
+    op.drop_index(op.f('ix_gold_sips_user_id'), table_name='gold_sips')
+    op.drop_table('gold_sips')
+    op.drop_table('gold_holdings')
+    op.drop_index(op.f('ix_credit_offers_user_id'), table_name='credit_offers')
+    op.drop_table('credit_offers')
+    op.drop_index(op.f('ix_autopay_mandates_user_id'), table_name='autopay_mandates')
+    op.drop_table('autopay_mandates')
+    op.drop_table('product_categories')
+    op.drop_table('gold_quotes')
+    op.drop_table('deposit_offers')
+    op.drop_table('dashboard_services')
+
+========== c42a7f81d603_referral.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "c42a7f81d603"
+down_revision = "a18f7c3d92b6"
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.create_table(
+        "referral_faqs",
+        sa.Column("faq_id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("question", sa.String(length=300), nullable=False),
+        sa.Column("answer", sa.Text(), nullable=False),
+        sa.Column("sort_order", sa.Integer(), server_default="0", nullable=False),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.PrimaryKeyConstraint("faq_id"),
+    )
+    op.create_table(
+        "referral_program",
+        sa.Column("program_id", sa.Integer(), autoincrement=False, nullable=False),
+        sa.Column(
+            "friend_discount_inr", sa.Numeric(precision=18, scale=2), nullable=False
+        ),
+        sa.Column("monthly_cap_inr", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column("milestone_count", sa.Integer(), nullable=False),
+        sa.Column(
+            "milestone_bonus_inr", sa.Numeric(precision=18, scale=2), nullable=False
+        ),
+        sa.Column("terms_url", sa.String(length=1024), nullable=True),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "program_id = 1 AND friend_discount_inr >= 0 AND monthly_cap_inr > 0 AND milestone_count > 0 AND milestone_bonus_inr >= 0",
+            name="ck_ref_program",
+        ),
+        sa.PrimaryKeyConstraint("program_id"),
+    )
+    op.create_table(
+        "referral_tiers",
+        sa.Column("tier_id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("tier_name", sa.String(length=40), nullable=False),
+        sa.Column("min_successes", sa.Integer(), nullable=False),
+        sa.Column("reward_inr", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column("cashback_pct", sa.Numeric(precision=5, scale=2), nullable=True),
+        sa.Column("benefits", sa.Text(), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "min_successes > 0 AND reward_inr > 0 AND cashback_pct BETWEEN 0 AND 100",
+            name="ck_ref_tier",
+        ),
+        sa.PrimaryKeyConstraint("tier_id"),
+        sa.UniqueConstraint("min_successes"),
+        sa.UniqueConstraint("tier_name"),
+    )
+    op.create_table(
+        "referral_codes",
+        sa.Column("code_id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("code", sa.String(length=32), nullable=False),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint("code ~ '^[A-Z0-9]{6,32}$'", name="ck_ref_code_format"),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("code_id"),
+        sa.UniqueConstraint("code"),
+        sa.UniqueConstraint("code_id", "user_id", name="uq_ref_code_owner"),
+        sa.UniqueConstraint("user_id", name="uq_ref_code_user"),
+    )
+    op.create_table(
+        "referral_payouts",
+        sa.Column(
+            "payout_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("amount_inr", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column("method", sa.String(length=12), nullable=False),
+        sa.Column("request_key", sa.String(length=100), nullable=False),
+        sa.Column("provider_ref", sa.String(length=150), nullable=True),
+        sa.Column(
+            "status", sa.String(length=16), server_default="PENDING", nullable=False
+        ),
+        sa.Column("paid_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "(status='PAID' AND paid_at IS NOT NULL AND provider_ref IS NOT NULL) OR (status IN ('PENDING','FAILED') AND paid_at IS NULL)",
+            name="ck_ref_paid",
+        ),
+        sa.CheckConstraint(
+            "method IN ('UPI','WALLET') AND amount_inr > 0", name="ck_ref_method"
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("payout_id"),
+        sa.UniqueConstraint("provider_ref"),
+        sa.UniqueConstraint("request_key"),
+    )
+    op.create_index("ix_ref_payout_user", "referral_payouts", ["user_id"], unique=False)
+    op.create_table(
+        "referrals",
+        sa.Column(
+            "referral_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("code_id", sa.BigInteger(), nullable=False),
+        sa.Column("referrer_id", sa.BigInteger(), nullable=False),
+        sa.Column("friend_id", sa.BigInteger(), nullable=True),
+        sa.Column("channel", sa.String(length=20), nullable=False),
+        sa.Column("masked_contact", sa.String(length=120), nullable=True),
+        sa.Column("joined_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("qualified_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "status", sa.String(length=20), server_default="INVITED", nullable=False
+        ),
+        sa.Column("activity_type", sa.String(length=16), nullable=True),
+        sa.Column("order_ref", sa.String(length=100), nullable=True),
+        sa.Column("booking_id", sa.BigInteger(), nullable=True),
+        sa.Column("activity_label", sa.String(length=160), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "(status <> 'QUALIFIED' AND qualified_at IS NULL AND activity_type IS NULL AND booking_id IS NULL AND order_ref IS NULL)\n      OR (status='QUALIFIED' AND qualified_at IS NOT NULL AND qualified_at >= joined_at AND activity_type IS NOT NULL AND\n       ((activity_type='ORDER' AND order_ref IS NOT NULL AND btrim(order_ref) <> '' AND booking_id IS NULL)\n       OR (activity_type='BOOKING' AND booking_id IS NOT NULL AND order_ref IS NULL)))",
+            name="ck_ref_activity",
+        ),
+        sa.CheckConstraint(
+            "(status='INVITED' AND friend_id IS NULL AND joined_at IS NULL)\n       OR (status IN ('JOINED','QUALIFIED') AND friend_id IS NOT NULL AND joined_at IS NOT NULL)\n       OR (status='CANCELLED' AND ((friend_id IS NULL) = (joined_at IS NULL)))",
+            name="ck_ref_stage",
+        ),
+        sa.CheckConstraint(
+            "channel IN ('LINK','QR','WHATSAPP','SMS','EMAIL','TELEGRAM','CODE','OTHER')",
+            name="ck_ref_channel",
+        ),
+        sa.CheckConstraint("friend_id <> referrer_id", name="ck_no_self_referral"),
+        sa.ForeignKeyConstraint(
+            ["booking_id", "friend_id"],
+            ["service_bookings.booking_id", "service_bookings.user_id"],
+            name="fk_ref_booking",
+        ),
+        sa.ForeignKeyConstraint(
+            ["code_id", "referrer_id"],
+            ["referral_codes.code_id", "referral_codes.user_id"],
+            name="fk_ref_owner",
+        ),
+        sa.ForeignKeyConstraint(
+            ["friend_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("referral_id"),
+        sa.UniqueConstraint("booking_id"),
+        sa.UniqueConstraint("friend_id", name="uq_ref_friend"),
+        sa.UniqueConstraint("order_ref"),
+        sa.UniqueConstraint("referral_id", "referrer_id", name="uq_ref_owner"),
+    )
+    op.create_index(
+        "ix_ref_tracker", "referrals", ["referrer_id", "created_at"], unique=False
+    )
+    op.create_table(
+        "referral_rewards",
+        sa.Column(
+            "reward_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("referral_id", sa.BigInteger(), nullable=False),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("tier_id", sa.BigInteger(), nullable=False),
+        sa.Column("amount_inr", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column("kind", sa.String(length=12), nullable=False),
+        sa.Column(
+            "status", sa.String(length=16), server_default="PENDING", nullable=False
+        ),
+        sa.Column("credited_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "(status='CREDITED' AND credited_at IS NOT NULL) OR (status IN ('PENDING','CANCELLED') AND credited_at IS NULL)",
+            name="ck_reward_status",
+        ),
+        sa.CheckConstraint(
+            "kind IN ('REFERRAL','MILESTONE') AND amount_inr > 0", name="ck_reward_kind"
+        ),
+        sa.ForeignKeyConstraint(
+            ["referral_id", "user_id"],
+            ["referrals.referral_id", "referrals.referrer_id"],
+            name="fk_reward_owner",
+        ),
+        sa.ForeignKeyConstraint(
+            ["tier_id"],
+            ["referral_tiers.tier_id"],
+        ),
+        sa.PrimaryKeyConstraint("reward_id"),
+        sa.UniqueConstraint("referral_id", "kind", name="uq_ref_reward_kind"),
+    )
+    op.create_index(
+        "ix_ref_reward_user", "referral_rewards", ["user_id", "status"], unique=False
+    )
+    op.create_index(
+        "ux_ref_one_milestone",
+        "referral_rewards",
+        ["user_id"],
+        unique=True,
+        postgresql_where=sa.text("kind='MILESTONE' AND status <> 'CANCELLED'"),
+    )
+    op.execute(
+        "INSERT INTO referral_program(program_id,friend_discount_inr,monthly_cap_inr,milestone_count,milestone_bonus_inr) VALUES(1,150,10000,25,1000)"
+    )
+    op.execute(
+        """INSERT INTO referral_tiers(tier_name,min_successes,reward_inr,cashback_pct,benefits) VALUES
+    ('Bronze',1,150,NULL,'Standard support'),('Silver',6,250,5,'Priority support'),('Gold',21,350,NULL,'VIP support')"""
+    )
+    op.execute(
+        """CREATE FUNCTION check_referral_credit() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.status='CREDITED' AND NOT EXISTS (SELECT 1 FROM referrals WHERE referral_id=NEW.referral_id AND status='QUALIFIED') THEN
+        RAISE EXCEPTION 'Referral must qualify before credit';
+      END IF;
+      RETURN NEW;
+    END;
+    $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER trg_check_referral_credit BEFORE INSERT OR UPDATE ON referral_rewards FOR EACH ROW EXECUTE FUNCTION check_referral_credit()"
+    )
+
+
+def downgrade():
+    op.execute("DROP TRIGGER trg_check_referral_credit ON referral_rewards")
+    op.execute("DROP FUNCTION check_referral_credit()")
+    op.drop_index(
+        "ux_ref_one_milestone",
+        table_name="referral_rewards",
+        postgresql_where=sa.text("kind='MILESTONE' AND status <> 'CANCELLED'"),
+    )
+    op.drop_index("ix_ref_reward_user", table_name="referral_rewards")
+    op.drop_table("referral_rewards")
+    op.drop_index("ix_ref_tracker", table_name="referrals")
+    op.drop_table("referrals")
+    op.drop_index("ix_ref_payout_user", table_name="referral_payouts")
+    op.drop_table("referral_payouts")
+    op.drop_table("referral_codes")
+    op.drop_table("referral_tiers")
+    op.drop_table("referral_program")
+    op.drop_table("referral_faqs")
+
+========== e59b41d780ac_bank_accounts.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "e59b41d780ac"
+down_revision = "c42a7f81d603"
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.create_table(
+        "banks",
+        sa.Column("bank_id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("bank_name", sa.String(length=150), nullable=False),
+        sa.Column("bank_code", sa.String(length=4), nullable=False),
+        sa.Column("logo_url", sa.String(length=1024), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint("bank_code ~ '^[A-Z]{4}$'", name="ck_bank_code"),
+        sa.PrimaryKeyConstraint("bank_id"),
+        sa.UniqueConstraint("bank_code"),
+    )
+    op.create_table(
+        "bank_branches",
+        sa.Column(
+            "branch_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("bank_code", sa.String(length=4), nullable=False),
+        sa.Column("ifsc", sa.String(length=11), nullable=False),
+        sa.Column("branch_name", sa.String(length=150), nullable=False),
+        sa.Column("city", sa.String(length=100), nullable=False),
+        sa.Column("state", sa.String(length=100), nullable=False),
+        sa.Column(
+            "instant_payout_supported",
+            sa.Boolean(),
+            server_default=sa.text("false"),
+            nullable=False,
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "ifsc ~ '^[A-Z]{4}0[A-Z0-9]{6}$' AND left(ifsc,4)=bank_code",
+            name="ck_branch_ifsc",
+        ),
+        sa.ForeignKeyConstraint(
+            ["bank_code"],
+            ["banks.bank_code"],
+        ),
+        sa.PrimaryKeyConstraint("branch_id"),
+        sa.UniqueConstraint("ifsc"),
+    )
+    op.create_index(
+        op.f("ix_bank_branches_bank_code"), "bank_branches", ["bank_code"], unique=False
+    )
+    op.create_table(
+        "bank_accounts",
+        sa.Column(
+            "account_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("branch_id", sa.BigInteger(), nullable=False),
+        sa.Column("holder_name", sa.String(length=120), nullable=False),
+        sa.Column("nickname", sa.String(length=60), nullable=True),
+        sa.Column("account_type", sa.String(length=12), nullable=False),
+        sa.Column("last_four", sa.String(length=4), nullable=False),
+        sa.Column("provider", sa.String(length=60), nullable=False),
+        sa.Column("account_token", sa.String(length=255), nullable=True),
+        sa.Column("account_fingerprint", sa.String(length=128), nullable=True),
+        sa.Column(
+            "is_primary", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
+        sa.Column("verified_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column("removed_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "(removed_at IS NULL AND account_token IS NOT NULL AND btrim(account_token) <> '' AND account_fingerprint IS NOT NULL AND btrim(account_fingerprint) <> '') OR\n      (removed_at IS NOT NULL AND account_token IS NULL AND account_fingerprint IS NULL)",
+            name="ck_bank_token",
+        ),
+        sa.CheckConstraint(
+            "account_type IN ('SAVINGS','CURRENT')", name="ck_bank_account_type"
+        ),
+        sa.CheckConstraint("last_four ~ '^[0-9]{4}$'", name="ck_bank_digits"),
+        sa.CheckConstraint(
+            "NOT is_primary OR (verified_at IS NOT NULL AND removed_at IS NULL)",
+            name="ck_primary_verified",
+        ),
+        sa.ForeignKeyConstraint(
+            ["branch_id"],
+            ["bank_branches.branch_id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("account_id"),
+    )
+    op.create_index(
+        "ux_bank_link",
+        "bank_accounts",
+        ["user_id", "account_fingerprint"],
+        unique=True,
+        postgresql_where=sa.text("removed_at IS NULL"),
+    )
+    op.create_index(
+        "ux_bank_primary",
+        "bank_accounts",
+        ["user_id"],
+        unique=True,
+        postgresql_where=sa.text("is_primary"),
+    )
+    op.create_table(
+        "bank_account_events",
+        sa.Column(
+            "event_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("account_id", sa.BigInteger(), nullable=False),
+        sa.Column("event_type", sa.String(length=30), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.ForeignKeyConstraint(
+            ["account_id"],
+            ["bank_accounts.account_id"],
+        ),
+        sa.PrimaryKeyConstraint("event_id"),
+    )
+    op.create_index(
+        "ix_bank_event_account",
+        "bank_account_events",
+        ["account_id", "event_id"],
+        unique=False,
+    )
+    op.create_table(
+        "bank_account_verifications",
+        sa.Column(
+            "verification_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("account_id", sa.BigInteger(), nullable=False),
+        sa.Column("request_key", sa.String(length=100), nullable=False),
+        sa.Column("provider_reference", sa.String(length=150), nullable=True),
+        sa.Column(
+            "amount_inr",
+            sa.Numeric(precision=10, scale=2),
+            server_default="1.00",
+            nullable=False,
+        ),
+        sa.Column(
+            "status", sa.String(length=12), server_default="PENDING", nullable=False
+        ),
+        sa.Column("name_match", sa.Boolean(), nullable=True),
+        sa.Column("failure_code", sa.String(length=80), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
+        sa.CheckConstraint(
+            "(status='PENDING' AND completed_at IS NULL) OR\n        (status='FAILED' AND completed_at IS NOT NULL) OR\n        (status='SUCCESS' AND completed_at IS NOT NULL AND name_match IS TRUE AND provider_reference IS NOT NULL AND btrim(provider_reference) <> '')",
+            name="ck_penny_result",
+        ),
+        sa.CheckConstraint("amount_inr=1.00", name="ck_penny_amount"),
+        sa.ForeignKeyConstraint(
+            ["account_id"],
+            ["bank_accounts.account_id"],
+        ),
+        sa.PrimaryKeyConstraint("verification_id"),
+        sa.UniqueConstraint("provider_reference"),
+        sa.UniqueConstraint("request_key"),
+    )
+    op.create_index(
+        "ix_verification_account",
+        "bank_account_verifications",
+        ["account_id", "created_at"],
+        unique=False,
+    )
+    op.create_index(
+        "ux_penny_pending",
+        "bank_account_verifications",
+        ["account_id"],
+        unique=True,
+        postgresql_where=sa.text("status='PENDING'"),
+    )
+    op.execute(
+        """CREATE FUNCTION bank_link_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF TG_OP='INSERT' THEN
+        IF NEW.verified_at IS NOT NULL OR NEW.removed_at IS NOT NULL THEN
+          RAISE EXCEPTION 'New links must be unverified and active';
+        END IF;
+      ELSE
+        IF OLD.removed_at IS NOT NULL OR
+          (NEW.account_id,NEW.user_id,NEW.branch_id,NEW.holder_name,NEW.account_type,NEW.last_four,NEW.provider)
+          IS DISTINCT FROM (OLD.account_id,OLD.user_id,OLD.branch_id,OLD.holder_name,OLD.account_type,OLD.last_four,OLD.provider)
+        THEN RAISE EXCEPTION 'Link a new account and verify it again'; END IF;
+        IF NEW.removed_at IS NOT NULL THEN
+          IF OLD.is_primary OR EXISTS(SELECT 1 FROM bank_account_verifications WHERE account_id=OLD.account_id AND status='PENDING')
+          THEN RAISE EXCEPTION 'Switch primary or complete pending verification first'; END IF;
+          NEW.account_token=NULL;
+          NEW.account_fingerprint=NULL;
+        ELSIF (NEW.account_token,NEW.account_fingerprint) IS DISTINCT FROM (OLD.account_token,OLD.account_fingerprint)
+          THEN RAISE EXCEPTION 'Account identity is immutable'; END IF;
+        IF NEW.verified_at IS DISTINCT FROM OLD.verified_at AND
+          NOT EXISTS(SELECT 1 FROM bank_account_verifications WHERE account_id=NEW.account_id AND status='SUCCESS' AND completed_at=NEW.verified_at)
+          THEN RAISE EXCEPTION 'Successful verification required'; END IF;
+        NEW.updated_at=clock_timestamp();
+      END IF;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER bank_guard BEFORE INSERT OR UPDATE ON bank_accounts FOR EACH ROW EXECUTE FUNCTION bank_link_guard()"
+    )
+    op.execute(
+        """CREATE FUNCTION bank_attempt_guard() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF TG_OP='UPDATE' AND (OLD.status <> 'PENDING' OR NEW.account_id <> OLD.account_id OR NEW.request_key <> OLD.request_key)
+        THEN RAISE EXCEPTION 'Cannot change a finalized attempt or its identity'; END IF;
+      PERFORM 1 FROM bank_accounts WHERE account_id=NEW.account_id AND removed_at IS NULL AND verified_at IS NULL FOR UPDATE;
+      IF NOT FOUND THEN RAISE EXCEPTION 'Expected an active unverified account'; END IF;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER bank_attempt BEFORE INSERT OR UPDATE ON bank_account_verifications FOR EACH ROW EXECUTE FUNCTION bank_attempt_guard()"
+    )
+    op.execute(
+        """CREATE FUNCTION bank_verify_success() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      UPDATE bank_accounts SET verified_at=NEW.completed_at WHERE account_id=NEW.account_id;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER bank_verified AFTER INSERT OR UPDATE ON bank_account_verifications FOR EACH ROW WHEN (NEW.status='SUCCESS') EXECUTE FUNCTION bank_verify_success()"
+    )
+    op.execute(
+        """CREATE FUNCTION bank_log_change() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF TG_OP='INSERT' THEN
+        INSERT INTO bank_account_events(account_id,event_type) VALUES(NEW.account_id,'ADDED');
+      ELSE
+        IF NEW.verified_at IS DISTINCT FROM OLD.verified_at THEN INSERT INTO bank_account_events(account_id,event_type) VALUES(NEW.account_id,'VERIFIED'); END IF;
+        IF NEW.is_primary <> OLD.is_primary THEN INSERT INTO bank_account_events(account_id,event_type) VALUES(NEW.account_id,CASE WHEN NEW.is_primary THEN 'PRIMARY_SET' ELSE 'PRIMARY_CLEARED' END); END IF;
+        IF NEW.nickname IS DISTINCT FROM OLD.nickname THEN INSERT INTO bank_account_events(account_id,event_type) VALUES(NEW.account_id,'RENAMED'); END IF;
+        IF NEW.removed_at IS NOT NULL THEN INSERT INTO bank_account_events(account_id,event_type) VALUES(NEW.account_id,'REMOVED'); END IF;
+      END IF;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER bank_events AFTER INSERT OR UPDATE ON bank_accounts FOR EACH ROW EXECUTE FUNCTION bank_log_change()"
+    )
+
+
+def downgrade():
+    op.execute("DROP TRIGGER bank_events ON bank_accounts")
+    op.execute("DROP TRIGGER bank_verified ON bank_account_verifications")
+    op.execute("DROP TRIGGER bank_attempt ON bank_account_verifications")
+    op.execute("DROP TRIGGER bank_guard ON bank_accounts")
+    for function in (
+        "bank_log_change",
+        "bank_verify_success",
+        "bank_attempt_guard",
+        "bank_link_guard",
+    ):
+        op.execute(f"DROP FUNCTION {function}()")
+    op.drop_index(
+        "ux_penny_pending",
+        table_name="bank_account_verifications",
+        postgresql_where=sa.text("status='PENDING'"),
+    )
+    op.drop_index("ix_verification_account", table_name="bank_account_verifications")
+    op.drop_table("bank_account_verifications")
+    op.drop_index("ix_bank_event_account", table_name="bank_account_events")
+    op.drop_table("bank_account_events")
+    op.drop_index(
+        "ux_bank_primary",
+        table_name="bank_accounts",
+        postgresql_where=sa.text("is_primary"),
+    )
+    op.drop_index(
+        "ux_bank_link",
+        table_name="bank_accounts",
+        postgresql_where=sa.text("removed_at IS NULL"),
+    )
+    op.drop_table("bank_accounts")
+    op.drop_index(op.f("ix_bank_branches_bank_code"), table_name="bank_branches")
+    op.drop_table("bank_branches")
+    op.drop_table("banks")
+
+========== b62f18c04da7_digital_services.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "b62f18c04da7"
+down_revision = "e59b41d780ac"
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.create_table(
+        "digital_coupons",
+        sa.Column(
+            "coupon_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("code", sa.String(length=40), nullable=False),
+        sa.Column(
+            "discount_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column(
+            "minimum_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column("starts_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("ends_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "discount_inr > 0 AND minimum_inr >= 0 AND ends_at > starts_at"
+        ),
+        sa.PrimaryKeyConstraint("coupon_id"),
+        sa.UniqueConstraint("code"),
+    )
+    op.create_table(
+        "digital_providers",
+        sa.Column(
+            "provider_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("code", sa.String(length=40), nullable=False),
+        sa.Column("provider_name", sa.String(length=120), nullable=False),
+        sa.Column("logo_url", sa.String(length=1024), nullable=True),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.PrimaryKeyConstraint("provider_id"),
+        sa.UniqueConstraint("code"),
+    )
+    op.create_table(
+        "digital_plans",
+        sa.Column("plan_id", sa.BigInteger(), sa.Identity(always=True), nullable=False),
+        sa.Column("provider_id", sa.BigInteger(), nullable=False),
+        sa.Column("plan_code", sa.String(length=80), nullable=False),
+        sa.Column("title", sa.String(length=200), nullable=False),
+        sa.Column("kind", sa.String(length=24), nullable=False),
+        sa.Column("telecom_circle", sa.String(length=100), nullable=True),
+        sa.Column("pack_group", sa.String(length=80), nullable=True),
+        sa.Column("validity_days", sa.Integer(), nullable=True),
+        sa.Column("benefits", sa.JSON(), nullable=True),
+        sa.Column(
+            "price_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column(
+            "is_active", sa.Boolean(), server_default=sa.text("true"), nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "kind IN ('PREPAID','POSTPAID','DTH','OTT','PROFESSIONAL','FLIGHT','CREDIT_CARD','BILL')"
+        ),
+        sa.CheckConstraint(
+            "price_inr >= 0 AND (validity_days IS NULL OR validity_days > 0)"
+        ),
+        sa.ForeignKeyConstraint(
+            ["provider_id"],
+            ["digital_providers.provider_id"],
+        ),
+        sa.PrimaryKeyConstraint("plan_id"),
+        sa.UniqueConstraint("plan_id", "kind"),
+        sa.UniqueConstraint("provider_id", "plan_code"),
+    )
+    op.create_index(
+        op.f("ix_digital_plans_provider_id"),
+        "digital_plans",
+        ["provider_id"],
+        unique=False,
+    )
+    op.create_table(
+        "flight_schedules",
+        sa.Column(
+            "schedule_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("plan_id", sa.BigInteger(), nullable=False),
+        sa.Column(
+            "kind", sa.String(length=24), server_default="FLIGHT", nullable=False
+        ),
+        sa.Column("flight_number", sa.String(length=16), nullable=False),
+        sa.Column("origin", sa.String(length=3), nullable=False),
+        sa.Column("destination", sa.String(length=3), nullable=False),
+        sa.Column("departs_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("arrives_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "kind='FLIGHT' AND origin <> destination AND arrives_at > departs_at"
+        ),
+        sa.ForeignKeyConstraint(
+            ["plan_id", "kind"],
+            ["digital_plans.plan_id", "digital_plans.kind"],
+        ),
+        sa.PrimaryKeyConstraint("schedule_id"),
+        sa.UniqueConstraint("plan_id", "flight_number", "departs_at"),
+        sa.UniqueConstraint("schedule_id", "plan_id"),
+    )
+    op.create_index(
+        op.f("ix_flight_schedules_plan_id"),
+        "flight_schedules",
+        ["plan_id"],
+        unique=False,
+    )
+    op.create_table(
+        "digital_orders",
+        sa.Column(
+            "order_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("request_key", sa.String(length=100), nullable=False),
+        sa.Column("user_id", sa.BigInteger(), nullable=False),
+        sa.Column("plan_id", sa.BigInteger(), nullable=False),
+        sa.Column("kind", sa.String(length=24), nullable=False),
+        sa.Column("schedule_id", sa.BigInteger(), nullable=True),
+        sa.Column("coupon_id", sa.BigInteger(), nullable=True),
+        sa.Column("subscriber_mask", sa.String(length=60), nullable=True),
+        sa.Column("provider_reference", sa.String(length=150), nullable=True),
+        sa.Column("base_inr", sa.Numeric(precision=18, scale=2), nullable=False),
+        sa.Column(
+            "fee_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column(
+            "discount_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column(
+            "gst_included_inr",
+            sa.Numeric(precision=18, scale=2),
+            server_default="0",
+            nullable=False,
+        ),
+        sa.Column(
+            "net_inr",
+            sa.Numeric(precision=18, scale=2),
+            sa.Computed("base_inr + fee_inr - discount_inr", persisted=True),
+            nullable=False,
+        ),
+        sa.Column("checkout_method", sa.String(length=20), nullable=False),
+        sa.Column(
+            "status", sa.String(length=20), server_default="PENDING", nullable=False
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint("(kind='FLIGHT') = (schedule_id IS NOT NULL)"),
+        sa.CheckConstraint("checkout_method IN ('WALLET','UPI','RUPAY')"),
+        sa.CheckConstraint(
+            "status IN ('PENDING','PROCESSING','COMPLETED','FAILED','CANCELLED','REFUNDED')"
+        ),
+        sa.CheckConstraint(
+            "base_inr >= 0 AND fee_inr >= 0 AND discount_inr BETWEEN 0 AND base_inr AND gst_included_inr BETWEEN 0 AND base_inr + fee_inr - discount_inr AND (discount_inr=0 OR coupon_id IS NOT NULL)"
+        ),
+        sa.ForeignKeyConstraint(
+            ["coupon_id"],
+            ["digital_coupons.coupon_id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["plan_id", "kind"],
+            ["digital_plans.plan_id", "digital_plans.kind"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["schedule_id", "plan_id"],
+            ["flight_schedules.schedule_id", "flight_schedules.plan_id"],
+        ),
+        sa.ForeignKeyConstraint(
+            ["user_id"],
+            ["users.user_id"],
+        ),
+        sa.PrimaryKeyConstraint("order_id"),
+        sa.UniqueConstraint("order_id", "kind"),
+        sa.UniqueConstraint("request_key"),
+    )
+    op.create_index(
+        op.f("ix_digital_orders_plan_id"), "digital_orders", ["plan_id"], unique=False
+    )
+    op.create_index(
+        op.f("ix_digital_orders_user_id"), "digital_orders", ["user_id"], unique=False
+    )
+    op.create_table(
+        "digital_invoices",
+        sa.Column(
+            "invoice_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("order_id", sa.BigInteger(), nullable=False),
+        sa.Column("invoice_number", sa.String(length=80), nullable=False),
+        sa.Column("document_key", sa.String(length=500), nullable=False),
+        sa.Column("emailed_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_id"],
+            ["digital_orders.order_id"],
+        ),
+        sa.PrimaryKeyConstraint("invoice_id"),
+        sa.UniqueConstraint("invoice_number"),
+        sa.UniqueConstraint("order_id"),
+    )
+    op.create_table(
+        "digital_subscriptions",
+        sa.Column(
+            "subscription_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("order_id", sa.BigInteger(), nullable=False),
+        sa.Column("kind", sa.String(length=24), nullable=False),
+        sa.Column("starts_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column("ends_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "auto_renew", sa.Boolean(), server_default=sa.text("false"), nullable=False
+        ),
+        sa.Column("cancelled_at", sa.DateTime(timezone=True), nullable=True),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "ends_at > starts_at AND kind IN ('OTT','DTH','PROFESSIONAL','POSTPAID','PREPAID')"
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_id", "kind"],
+            ["digital_orders.order_id", "digital_orders.kind"],
+        ),
+        sa.PrimaryKeyConstraint("subscription_id"),
+        sa.UniqueConstraint("order_id"),
+    )
+    op.create_table(
+        "flight_bookings",
+        sa.Column(
+            "booking_id", sa.BigInteger(), sa.Identity(always=True), nullable=False
+        ),
+        sa.Column("order_id", sa.BigInteger(), nullable=False),
+        sa.Column(
+            "kind", sa.String(length=24), server_default="FLIGHT", nullable=False
+        ),
+        sa.Column("booking_reference", sa.String(length=100), nullable=False),
+        sa.Column("passenger_count", sa.Integer(), nullable=False),
+        sa.Column("status", sa.String(length=20), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            server_default=sa.text("now()"),
+            nullable=False,
+        ),
+        sa.CheckConstraint(
+            "kind='FLIGHT' AND passenger_count > 0 AND status IN ('HELD','CONFIRMED','CANCELLED')"
+        ),
+        sa.ForeignKeyConstraint(
+            ["order_id", "kind"],
+            ["digital_orders.order_id", "digital_orders.kind"],
+        ),
+        sa.PrimaryKeyConstraint("booking_id"),
+        sa.UniqueConstraint("booking_reference"),
+        sa.UniqueConstraint("order_id"),
+    )
+
+
+def downgrade():
+    op.drop_table("flight_bookings")
+    op.drop_table("digital_subscriptions")
+    op.drop_table("digital_invoices")
+    op.drop_index(op.f("ix_digital_orders_user_id"), table_name="digital_orders")
+    op.drop_index(op.f("ix_digital_orders_plan_id"), table_name="digital_orders")
+    op.drop_table("digital_orders")
+    op.drop_index(op.f("ix_flight_schedules_plan_id"), table_name="flight_schedules")
+    op.drop_table("flight_schedules")
+    op.drop_index(op.f("ix_digital_plans_provider_id"), table_name="digital_plans")
+    op.drop_table("digital_plans")
+    op.drop_table("digital_providers")
+    op.drop_table("digital_coupons")
+
+========== c18a9d0f724e_dashboard.py ==========
+"""Upgrade original dashboard to 123 columns."""
+from alembic import op
+import sqlalchemy as sa
+revision = "c18a9d0f724e"
+down_revision = "b62f18c04da7"
+branch_labels = None
+depends_on = None
+
+
+RENAMES = [
+    ("wallet_snapshots", "available_inr", "available_balance_rupees"),
+    ("wallet_snapshots", "as_of", "balance_effective_at"),
+    ("autopay_mandates", "provider_ref", "provider_mandate_reference"),
+    ("autopay_mandates", "merchant", "merchant_name"),
+    ("autopay_mandates", "limit_inr", "debit_limit_rupees"),
+    ("credit_offers", "lender", "lender_name"),
+    ("credit_offers", "amount_inr", "credit_amount_rupees"),
+    ("credit_offers", "annual_rate_pct", "annual_interest_rate_percent"),
+    ("credit_offers", "monthly_emi_inr", "monthly_installment_rupees"),
+    ("credit_offers", "term_months", "repayment_term_months"),
+    ("deposit_offers", "standard_rate_pct", "standard_annual_interest_rate_percent"),
+    (
+        "deposit_offers",
+        "senior_rate_pct",
+        "senior_citizen_annual_interest_rate_percent",
+    ),
+    ("gold_holdings", "grams_24k", "gold_weight_24k_grams"),
+    ("gold_holdings", "as_of", "holding_effective_at"),
+    ("gold_quotes", "inr_per_gram_24k", "price_per_gram_24k_rupees"),
+    ("gold_sips", "amount_inr", "investment_amount_rupees"),
+    ("gold_sips", "frequency", "investment_frequency"),
+    ("gold_sips", "next_run_at", "next_investment_at"),
+    ("dashboard_services", "code", "service_code"),
+    ("dashboard_services", "route", "navigation_path"),
+    ("dashboard_services", "sort_order", "display_order"),
+    ("products", "sku", "stock_keeping_unit"),
+    ("products", "mrp_inr", "maximum_retail_price_rupees"),
+    ("products", "price_inr", "selling_price_rupees"),
+    ("products", "stock_qty", "stock_quantity"),
+    ("products", "avg_rating", "average_rating"),
+    ("products", "emi_available", "installments_available"),
+    ("promotions", "action_label", "button_label"),
+    ("promotions", "route", "navigation_path"),
+    ("service_bookings", "scheduled_at", "scheduled_service_at"),
+]
+CHECKS_0 = {
+    "products": "btrim(stock_keeping_unit) <> '' AND btrim(title) <> '' AND btrim(image_url) <> '' AND maximum_retail_price_rupees IS DISTINCT FROM 'NaN'::numeric AND selling_price_rupees IS DISTINCT FROM 'NaN'::numeric AND average_rating IS DISTINCT FROM 'NaN'::numeric AND monthly_installment_rupees IS DISTINCT FROM 'NaN'::numeric AND (warranty_months >= 0 AND (brand_name IS NULL OR btrim(brand_name) <> '') AND (monthly_installment_rupees IS NULL OR (installments_available AND monthly_installment_rupees > 0)))",
+    "promotions": "btrim(headline) <> '' AND btrim(button_label) <> '' AND btrim(navigation_path) <> '' AND cashback_amount_rupees IS DISTINCT FROM 'NaN'::numeric AND (cashback_amount_rupees >= 0)",
+    "credit_offers": "btrim(offer_type) <> '' AND btrim(lender_name) <> '' AND credit_amount_rupees IS DISTINCT FROM 'NaN'::numeric AND annual_interest_rate_percent IS DISTINCT FROM 'NaN'::numeric AND monthly_installment_rupees IS DISTINCT FROM 'NaN'::numeric AND (estimated_disbursement_minutes >= 0)",
+    "wallet_snapshots": "available_balance_rupees IS DISTINCT FROM 'NaN'::numeric AND btrim(kyc_status) <> ''",
+    "autopay_mandates": "btrim(provider_mandate_reference) <> '' AND btrim(merchant_name) <> '' AND debit_limit_rupees IS DISTINCT FROM 'NaN'::numeric AND btrim(status) <> ''",
+    "deposit_offers": "btrim(bank_name) <> '' AND standard_annual_interest_rate_percent IS DISTINCT FROM 'NaN'::numeric AND senior_citizen_annual_interest_rate_percent IS DISTINCT FROM 'NaN'::numeric",
+    "gold_holdings": "gold_weight_24k_grams IS DISTINCT FROM 'NaN'::numeric",
+    "gold_quotes": "price_per_gram_24k_rupees IS DISTINCT FROM 'NaN'::numeric",
+    "gold_sips": "investment_amount_rupees IS DISTINCT FROM 'NaN'::numeric AND btrim(investment_frequency) <> '' AND btrim(status) <> ''",
+    "dashboard_services": "btrim(service_code) <> '' AND btrim(title) <> '' AND btrim(icon_key) <> '' AND btrim(navigation_path) <> ''",
+    "product_categories": "btrim(category_name) <> ''",
+    "service_bookings": "btrim(service_address) <> '' AND btrim(status) <> ''",
+}
+INDEXES_0 = [
+    ("credit_offers", "user_id", "expires_at"),
+    ("service_bookings", "user_id", "scheduled_service_at"),
+    ("autopay_mandates", "user_id", "status", "next_debit_at"),
+]
+
+
+def _up0():
+    for t, old, new in RENAMES:
+        op.alter_column(t, old, new_column_name=new)
+    op.add_column("products", sa.Column("brand_name", sa.String(120)))
+    op.add_column("products", sa.Column("warranty_months", sa.Integer))
+    op.add_column(
+        "products", sa.Column("monthly_installment_rupees", sa.Numeric(18, 2))
+    )
+    op.add_column(
+        "products",
+        sa.Column("is_active", sa.Boolean, nullable=False, server_default=sa.true()),
+    )
+    op.add_column("promotions", sa.Column("cashback_amount_rupees", sa.Numeric(18, 2)))
+    op.add_column(
+        "credit_offers", sa.Column("estimated_disbursement_minutes", sa.Integer)
+    )
+    for t, expr in CHECKS_0.items():
+        op.create_check_constraint("ck_dashboard_" + t, t, expr)
+    for t, *cols in INDEXES_0:
+        op.create_index("ix_dashboard_" + t, t, cols)
+
+
+def _down0():
+    op.execute(
+        "LOCK TABLE products, promotions, credit_offers IN ACCESS EXCLUSIVE MODE"
+    )
+    op.execute(
+        """DO $$ BEGIN IF EXISTS (SELECT FROM products WHERE brand_name IS NOT NULL OR warranty_months IS NOT NULL OR monthly_installment_rupees IS NOT NULL OR NOT is_active)
+    OR EXISTS (SELECT FROM promotions WHERE cashback_amount_rupees IS NOT NULL)
+    OR EXISTS (SELECT FROM credit_offers WHERE estimated_disbursement_minutes IS NOT NULL)
+    THEN RAISE EXCEPTION 'Archive new dashboard data before removing columns'; END IF; END $$"""
+    )
+    for t, *cols in INDEXES_0:
+        op.drop_index("ix_dashboard_" + t, table_name=t)
+    for t in CHECKS_0:
+        op.drop_constraint("ck_dashboard_" + t, t, type_="check")
+    for col in [
+        "brand_name",
+        "warranty_months",
+        "monthly_installment_rupees",
+        "is_active",
+    ]:
+        op.drop_column("products", col)
+    op.drop_column("promotions", "cashback_amount_rupees")
+    op.drop_column("credit_offers", "estimated_disbursement_minutes")
+    for t, old, new in reversed(RENAMES):
+        op.alter_column(t, new, new_column_name=old)
+
+
+
+def _up1():
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_credited_amount_rupees", sa.Numeric(18, 2), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_credited_from_app", sa.String(100), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_credited_from_name", sa.String(120), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_credited_at", sa.DateTime(timezone=True), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_debited_amount_rupees", sa.Numeric(18, 2), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_debited_through_app", sa.String(100), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_debited_to_name", sa.String(120), nullable=True),
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("last_debited_at", sa.DateTime(timezone=True), nullable=True),
+    )
+    op.create_check_constraint(
+        "ck_wallet_last_credited",
+        "wallet_snapshots",
+        "(last_credited_amount_rupees IS NULL AND last_credited_at IS NULL AND last_credited_from_app IS NULL AND last_credited_from_name IS NULL)\n OR (last_credited_amount_rupees IS NOT NULL AND last_credited_amount_rupees > 0 AND last_credited_amount_rupees <> 'NaN'::numeric AND last_credited_at IS NOT NULL\n AND (last_credited_from_app IS NULL OR btrim(last_credited_from_app) <> '') AND (last_credited_from_name IS NULL OR btrim(last_credited_from_name) <> ''))",
+    )
+    op.create_check_constraint(
+        "ck_wallet_last_debited",
+        "wallet_snapshots",
+        "(last_debited_amount_rupees IS NULL AND last_debited_at IS NULL AND last_debited_through_app IS NULL AND last_debited_to_name IS NULL)\n OR (last_debited_amount_rupees IS NOT NULL AND last_debited_amount_rupees > 0 AND last_debited_amount_rupees <> 'NaN'::numeric AND last_debited_at IS NOT NULL\n AND (last_debited_through_app IS NULL OR btrim(last_debited_through_app) <> '') AND (last_debited_to_name IS NULL OR btrim(last_debited_to_name) <> ''))",
+    )
+
+
+def _down1():
+    op.execute("LOCK TABLE wallet_snapshots IN ACCESS EXCLUSIVE MODE")
+    op.execute(
+        """DO $$ BEGIN IF EXISTS (SELECT 1 FROM wallet_snapshots WHERE last_credited_at IS NOT NULL OR last_debited_at IS NOT NULL) THEN RAISE EXCEPTION 'Rollback blocked: wallet details exist'; END IF; END $$"""
+    )
+    op.drop_constraint("ck_wallet_last_credited", "wallet_snapshots", type_="check")
+    op.drop_constraint("ck_wallet_last_debited", "wallet_snapshots", type_="check")
+    op.drop_column("wallet_snapshots", "last_credited_amount_rupees")
+    op.drop_column("wallet_snapshots", "last_credited_from_app")
+    op.drop_column("wallet_snapshots", "last_credited_from_name")
+    op.drop_column("wallet_snapshots", "last_credited_at")
+    op.drop_column("wallet_snapshots", "last_debited_amount_rupees")
+    op.drop_column("wallet_snapshots", "last_debited_through_app")
+    op.drop_column("wallet_snapshots", "last_debited_to_name")
+    op.drop_column("wallet_snapshots", "last_debited_at")
+
+
+FIELDS = [
+    ("wallet_snapshots", "available_balance"),
+    ("wallet_snapshots", "last_credited_amount"),
+    ("wallet_snapshots", "last_debited_amount"),
+    ("autopay_mandates", "debit_limit"),
+    ("credit_offers", "credit_amount"),
+    ("credit_offers", "monthly_installment"),
+    ("gold_quotes", "price_per_gram_24k"),
+    ("gold_sips", "investment_amount"),
+    ("products", "maximum_retail_price"),
+    ("products", "selling_price"),
+    ("products", "monthly_installment"),
+    ("promotions", "cashback_amount"),
+]
+
+
+def _up2():
+    for table, field in FIELDS:
+        op.alter_column(table, field + "_rupees", new_column_name=field)
+
+    op.drop_column("wallet_snapshots", "balance_effective_at")
+    op.drop_column("gold_holdings", "holding_effective_at")
+
+
+def _down2():
+
+    op.execute(
+        """DO $$ BEGIN IF EXISTS (SELECT FROM wallet_snapshots) OR EXISTS (SELECT FROM gold_holdings) THEN RAISE EXCEPTION 'Restore original timestamps from backup before reverting a populated database'; END IF; END $$"""
+    )
+    op.add_column(
+        "wallet_snapshots",
+        sa.Column("balance_effective_at", sa.DateTime(timezone=True), nullable=False),
+    )
+    op.add_column(
+        "gold_holdings",
+        sa.Column("holding_effective_at", sa.DateTime(timezone=True), nullable=False),
+    )
+
+    for table, field in reversed(FIELDS):
+        op.alter_column(table, field, new_column_name=field + "_rupees")
+
+
+TABLES = {
+    "deposit_offers": "fixed_deposit_offers",
+    "gold_holdings": "customer_gold_holdings",
+    "gold_quotes": "gold_price_history",
+    "gold_sips": "gold_investment_plans",
+    "cart_items": "shopping_cart_items",
+    "promotions": "promotional_offers",
+}
+COLUMNS = [
+    ("wallet_snapshots", "last_credited_from_name", "last_credit_sender_name"),
+    ("wallet_snapshots", "last_credited_from_app", "last_credit_app_name"),
+    ("wallet_snapshots", "last_credited_at", "last_credit_date_time"),
+    ("wallet_snapshots", "last_debited_to_name", "last_debit_receiver_name"),
+    ("wallet_snapshots", "last_debited_through_app", "last_debit_app_name"),
+    ("wallet_snapshots", "last_debited_at", "last_debit_date_time"),
+    ("autopay_mandates", "debit_limit", "maximum_allowed_debit_amount"),
+    ("autopay_mandates", "next_debit_at", "next_payment_date_time"),
+    ("autopay_mandates", "status", "autopay_status"),
+    ("credit_offers", "offer_id", "credit_offer_id"),
+    ("credit_offers", "offer_type", "credit_offer_type"),
+    ("credit_offers", "credit_amount", "offered_credit_amount"),
+    ("credit_offers", "monthly_installment", "monthly_installment_amount"),
+    ("credit_offers", "repayment_term_months", "repayment_duration_months"),
+    ("credit_offers", "expires_at", "offer_expiry_date_time"),
+    ("fixed_deposit_offers", "offer_id", "fixed_deposit_offer_id"),
+    ("fixed_deposit_offers", "tenure_days", "deposit_duration_days"),
+    ("fixed_deposit_offers", "valid_until", "offer_expiry_date_time"),
+    ("customer_gold_holdings", "holding_id", "gold_holding_id"),
+    ("customer_gold_holdings", "gold_weight_24k_grams", "total_24k_gold_weight_grams"),
+    ("gold_price_history", "quote_id", "gold_price_id"),
+    ("gold_price_history", "price_per_gram_24k", "price_per_gram_24k_gold"),
+    ("gold_price_history", "quoted_at", "price_date_time"),
+    ("gold_investment_plans", "sip_id", "gold_investment_plan_id"),
+    ("gold_investment_plans", "status", "investment_status"),
+    ("gold_investment_plans", "next_investment_at", "next_investment_date_time"),
+    ("dashboard_services", "title", "service_name"),
+    ("dashboard_services", "subtitle", "service_description"),
+    ("dashboard_services", "icon_key", "service_icon_key"),
+    ("products", "stock_keeping_unit", "product_stock_code"),
+    ("products", "title", "product_name"),
+    ("products", "description", "product_description"),
+    ("products", "image_url", "product_image_url"),
+    ("products", "stock_quantity", "available_stock_quantity"),
+    ("products", "rating_count", "total_rating_count"),
+    ("products", "monthly_installment", "monthly_installment_amount"),
+    ("products", "warranty_months", "warranty_period_months"),
+    ("shopping_cart_items", "item_id", "cart_item_id"),
+    ("shopping_cart_items", "quantity", "product_quantity"),
+    ("promotional_offers", "headline", "promotion_title"),
+    ("promotional_offers", "description", "promotion_description"),
+    ("promotional_offers", "banner_url", "banner_image_url"),
+    ("promotional_offers", "button_label", "button_text"),
+    ("promotional_offers", "starts_at", "offer_start_date_time"),
+    ("promotional_offers", "ends_at", "offer_end_date_time"),
+    ("service_bookings", "scheduled_service_at", "scheduled_service_date_time"),
+    ("service_bookings", "status", "booking_status"),
+]
+INDEXES_3 = {
+    "ix_gold_sips_user_id": "ix_gold_investment_plans_user_id",
+    "ix_cart_items_product_id": "ix_shopping_cart_items_product_id",
+    "ix_cart_items_user_id": "ix_shopping_cart_items_user_id",
+}
+CHECKS_3 = {
+    "ck_autopay_last_payment": "(last_debited_amount IS NULL AND last_debit_date_time IS NULL) OR (last_debited_amount IS NOT NULL AND last_debited_amount > 0 AND last_debited_amount <> 'NaN'::numeric AND last_debit_date_time IS NOT NULL)",
+    "ck_autopay_frequency": "payment_frequency IS NULL OR payment_frequency IN ('DAILY','WEEKLY','MONTHLY','QUARTERLY','YEARLY')",
+}
+
+
+def _up3():
+    for old, new in TABLES.items():
+        op.rename_table(old, new)
+    for t, old, new in COLUMNS:
+        op.alter_column(t, old, new_column_name=new)
+    for old, new in INDEXES_3.items():
+        op.execute(f'ALTER INDEX "{old}" RENAME TO "{new}"')
+    op.add_column(
+        "autopay_mandates", sa.Column("last_debited_amount", sa.Numeric(18, 2))
+    )
+    op.add_column(
+        "autopay_mandates",
+        sa.Column("last_debit_date_time", sa.DateTime(timezone=True)),
+    )
+    op.add_column("autopay_mandates", sa.Column("payment_frequency", sa.String(20)))
+    for name, sql in CHECKS_3.items():
+        op.create_check_constraint(name, "autopay_mandates", sql)
+
+
+def _down3():
+    op.execute("LOCK TABLE autopay_mandates IN ACCESS EXCLUSIVE MODE")
+    op.execute(
+        """DO $$ BEGIN IF EXISTS (SELECT FROM autopay_mandates WHERE last_debited_amount IS NOT NULL OR last_debit_date_time IS NOT NULL OR payment_frequency IS NOT NULL) THEN RAISE EXCEPTION 'Rollback blocked because new AutoPay data exists'; END IF; END $$"""
+    )
+    for name in CHECKS_3:
+        op.drop_constraint(name, "autopay_mandates", type_="check")
+    for col in ["payment_frequency", "last_debit_date_time", "last_debited_amount"]:
+        op.drop_column("autopay_mandates", col)
+    for old, new in INDEXES_3.items():
+        op.execute(f'ALTER INDEX "{new}" RENAME TO "{old}"')
+    for t, old, new in reversed(COLUMNS):
+        op.alter_column(t, new, new_column_name=old)
+    for old, new in reversed(list(TABLES.items())):
+        op.rename_table(new, old)
+
+def upgrade():
+    op.execute("LOCK TABLE wallet_snapshots, gold_holdings IN ACCESS EXCLUSIVE MODE")
+    op.execute("""DO $$ BEGIN IF EXISTS (SELECT FROM wallet_snapshots) OR EXISTS (SELECT FROM gold_holdings) THEN RAISE EXCEPTION 'Stopped to preserve existing wallet or gold timestamps. Review and archive before migrating.'; END IF; END $$""")
+    _up0()
+    _up1()
+    _up2()
+    _up3()
+
+def downgrade():
+    _down3()
+    _down2()
+    _down1()
+    _down0()
+
+========== f2d38b7a9021_simplify_promotions.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "f2d38b7a9021"
+down_revision = "c18a9d0f724e"
+branch_labels = None
+depends_on = None
+
+TABLE = "promotional_offers"
+CHECK = "ck_dashboard_promotions"
+RULE = "btrim(promotion_title) <> '' AND cashback_amount IS DISTINCT FROM 'NaN'::numeric AND (cashback_amount >= 0)"
+
+
+def upgrade():
+    op.drop_constraint(CHECK, TABLE, type_="check")
+    op.drop_column(TABLE, "button_text")
+    op.drop_column(TABLE, "navigation_path")
+    op.create_check_constraint(CHECK, TABLE, RULE)
+
+
+def downgrade():
+    op.drop_constraint(CHECK, TABLE, type_="check")
+    # Placeholder values for surviving rows. Restore previous values from backup.
+    for field, size, default in [
+        ("button_text", 60, "Shop Now"),
+        ("navigation_path", 255, "/offers"),
+    ]:
+        op.add_column(TABLE, sa.Column(field, sa.String(size), nullable=False, server_default=default))
+        op.alter_column(TABLE, field, server_default=None)
+    op.create_check_constraint(CHECK, TABLE, RULE + " AND btrim(button_text) <> '' AND btrim(navigation_path) <> ''")
+
+========== ac720fd839e1_profile_support.py ==========
+from alembic import op
+import sqlalchemy as sa
+
+revision = "ac720fd839e1"
+down_revision = "f2d38b7a9021"
+branch_labels = None
+depends_on = None
+
+RENAMES = [
+    ("user_addresses", "label", "address_type"),
+    ("user_addresses", "recipient", "receiver_name"),
+    ("user_addresses", "phone", "receiver_mobile_number"),
+    ("user_addresses", "address_line1", "house_and_building_number"),
+    ("user_addresses", "address_line2", "area_name"),
+    ("user_addresses", "pincode", "pin_code"),
+    ("user_addresses", "is_default", "is_default_address"),
+    ("support_categories", "category_id", "support_category_id"),
+    ("support_categories", "code", "complaint_type"),
+    ("support_categories", "title", "category_name"),
+    ("support_tickets", "category_id", "support_category_id"),
+    ("support_tickets", "subject", "ticket_subject"),
+    ("support_tickets", "description", "issue_description"),
+    ("support_tickets", "priority", "ticket_priority"),
+    ("support_tickets", "status", "ticket_status"),
+    ("ticket_attachments", "original_filename", "uploaded_file_name"),
+    ("ticket_attachments", "storage_key", "stored_file_path"),
+    ("ticket_attachments", "mime_type", "file_type"),
+    ("ticket_attachments", "size_bytes", "uploaded_file_size_bytes"),
+    ("ticket_attachments", "created_at", "file_upload_date_time"),
+    ("ticket_updates", "update_id", "ticket_update_id"),
+    ("ticket_updates", "author_id", "message_sender_user_id"),
+    ("ticket_updates", "status", "ticket_status"),
+    ("ticket_updates", "message", "follow_up_message"),
+]
+
+
+def upgrade():
+    op.execute(
+        "LOCK TABLE user_addresses, support_tickets, ticket_updates IN ACCESS EXCLUSIVE MODE"
+    )
+    op.execute("""DO $$ BEGIN
+    IF EXISTS (SELECT FROM user_addresses WHERE delivery_notes IS NOT NULL)
+    OR EXISTS (SELECT FROM support_tickets WHERE booking_id IS NOT NULL OR external_reference IS NOT NULL OR sla_due_at IS NOT NULL)
+    THEN RAISE EXCEPTION 'Stopped to preserve address instructions or ticket references and deadlines. Review existing data.'; END IF;
+    END $$""")
+    op.drop_constraint("fk_ticket_owned_booking", "support_tickets", type_="foreignkey")
+    op.drop_constraint("ck_ticket_due", "support_tickets", type_="check")
+    for c in ("booking_id", "external_reference", "sla_due_at"):
+        op.drop_column("support_tickets", c)
+    op.drop_column("user_addresses", "delivery_notes")
+    for t, a, b in RENAMES:
+        op.alter_column(t, a, new_column_name=b)
+    op.add_column(
+        "support_tickets", sa.Column("assigned_support_employee_id", sa.BigInteger())
+    )
+    op.create_foreign_key(
+        "fk_ticket_assignee",
+        "support_tickets",
+        "users",
+        ["assigned_support_employee_id"],
+        ["user_id"],
+    )
+    op.create_index(
+        "ix_ticket_assignee_status",
+        "support_tickets",
+        ["assigned_support_employee_id", "ticket_status"],
+    )
+    op.execute(
+        """CREATE FUNCTION support_ticket_clock_40() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN NEW.updated_at=clock_timestamp(); RETURN NEW; END; $$"""
+    )
+    op.execute(
+        "CREATE TRIGGER support_ticket_clock_40 BEFORE UPDATE ON support_tickets FOR EACH ROW EXECUTE FUNCTION support_ticket_clock_40()"
+    )
+    op.execute(
+        """CREATE OR REPLACE FUNCTION sync_ticket_update() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE support_tickets SET ticket_status=NEW.ticket_status WHERE ticket_id=NEW.ticket_id; RETURN NEW; END; $$"""
+    )
+
+
+def downgrade():
+    op.execute("LOCK TABLE support_tickets, ticket_updates IN ACCESS EXCLUSIVE MODE")
+    op.execute(
+        """DO $$ BEGIN IF EXISTS (SELECT FROM support_tickets WHERE assigned_support_employee_id IS NOT NULL) THEN RAISE EXCEPTION 'Rollback blocked to preserve employee assignments'; END IF; END $$"""
+    )
+    op.execute("DROP TRIGGER support_ticket_clock_40 ON support_tickets")
+    op.execute("DROP FUNCTION support_ticket_clock_40()")
+    op.drop_index("ix_ticket_assignee_status", table_name="support_tickets")
+    op.drop_constraint("fk_ticket_assignee", "support_tickets", type_="foreignkey")
+    op.drop_column("support_tickets", "assigned_support_employee_id")
+    for t, a, b in reversed(RENAMES):
+        op.alter_column(t, b, new_column_name=a)
+    op.add_column("user_addresses", sa.Column("delivery_notes", sa.String(300)))
+    op.add_column("support_tickets", sa.Column("booking_id", sa.BigInteger()))
+    op.add_column("support_tickets", sa.Column("external_reference", sa.String(100)))
+    op.add_column(
+        "support_tickets", sa.Column("sla_due_at", sa.DateTime(timezone=True))
+    )
+    op.create_check_constraint(
+        "ck_ticket_due", "support_tickets", "sla_due_at >= created_at"
+    )
+    op.create_foreign_key(
+        "fk_ticket_owned_booking",
+        "support_tickets",
+        "service_bookings",
+        ["booking_id", "user_id"],
+        ["booking_id", "user_id"],
+    )
+    op.execute(
+        """CREATE OR REPLACE FUNCTION sync_ticket_update() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN UPDATE support_tickets SET status=NEW.status,updated_at=clock_timestamp() WHERE ticket_id=NEW.ticket_id; RETURN NEW; END; $$"""
+    )
+
+========== ec4b68a012f9_update_referral_tables.py ==========
+from alembic import op
+
+revision = "ec4b68a012f9"
+# Verify this parent with alembic heads BEFORE copying into versions.
+down_revision = "ac720fd839e1"
+branch_labels = None
+depends_on = None
+
+TABLES = {
+    "referral_codes": "user_referral_codes",
+    "referral_payouts": "referral_reward_payments",
+    "referral_program": "referral_program_settings",
+    "referral_tiers": "referral_reward_levels",
+    "referrals": "customer_referrals",
+}
+COLUMNS = {
+    "customer_referrals": {
+        "channel": "invitation_channel",
+        "code_id": "referral_code_id",
+        "friend_id": "referred_user_id",
+        "order_ref": "order_reference_number",
+        "referrer_id": "referrer_user_id",
+        "status": "referral_status",
+    },
+    "referral_program_settings": {
+        "friend_discount_inr": "new_user_discount_amount",
+        "milestone_bonus_inr": "referral_bonus_amount",
+        "milestone_count": "referral_target",
+        "monthly_cap_inr": "maximum_monthly_reward_amount",
+        "program_id": "referral_program_id",
+    },
+    "referral_reward_levels": {
+        "cashback_pct": "cashback_percentage",
+        "min_successes": "referrals_needed_for_level",
+        "reward_inr": "reward_amount_per_referral",
+        "tier_id": "reward_level_id",
+        "tier_name": "reward_level_name",
+    },
+    "referral_reward_payments": {
+        "amount_inr": "payment_amount",
+        "method": "payment_method",
+        "payout_id": "referral_payment_id",
+        "provider_ref": "provider_reference_number",
+        "request_key": "transaction_reference_number",
+        "status": "payment_status",
+    },
+    "referral_rewards": {
+        "amount_inr": "reward_amount",
+        "kind": "reward_type",
+        "reward_id": "referral_reward_id",
+        "status": "reward_status",
+        "tier_id": "reward_level_id",
+    },
+    "user_referral_codes": {"code": "referral_code", "code_id": "referral_code_id"},
+}
+
+
+# The old trigger body references names that PostgreSQL does not rewrite.
+def _credit_guard(updated):
+    table, stage, state = (
+        ("customer_referrals", "referral_status", "reward_status")
+        if updated
+        else ("referrals", "status", "status")
+    )
+    op.execute(f"""
+    CREATE OR REPLACE FUNCTION check_referral_credit() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN
+      IF NEW.{state}='CREDITED' AND NOT EXISTS (
+        SELECT 1 FROM {table}
+        WHERE referral_id=NEW.referral_id AND {stage}='QUALIFIED'
+      ) THEN
+        RAISE EXCEPTION 'Referral must qualify before credit';
+      END IF;
+      RETURN NEW;
+    END;
+    $$""")
+    op.execute("DROP TRIGGER IF EXISTS trg_check_referral_credit ON referral_rewards")
+    op.execute(
+        "CREATE TRIGGER trg_check_referral_credit BEFORE INSERT OR UPDATE ON referral_rewards FOR EACH ROW EXECUTE FUNCTION check_referral_credit()"
+    )
+
+
+def upgrade():
+    for old, new in TABLES.items():
+        op.rename_table(old, new)
+    for table, changes in COLUMNS.items():
+        for old, new in changes.items():
+            op.alter_column(table, old, new_column_name=new)
+    _credit_guard(True)
+
+
+def downgrade():
+    for table, changes in reversed(list(COLUMNS.items())):
+        for old, new in reversed(list(changes.items())):
+            op.alter_column(table, new, new_column_name=old)
+    for old, new in reversed(list(TABLES.items())):
+        op.rename_table(new, old)
+    _credit_guard(False)
+
+========== ea729b36f401_simplify_referrals.py ==========
+from alembic import op
+
+revision = "ea729b36f401"
+down_revision = "ec4b68a012f9"
+branch_labels = None
+depends_on = None
+
+TABLES = (
+    "referral_program_settings",
+    "referral_reward_levels",
+    "user_referral_codes",
+    "customer_referrals",
+    "referral_rewards",
+    "referral_reward_payments",
+)
+
+
+def upgrade():
+    sql = op.execute
+    sql("SET LOCAL search_path TO public, pg_catalog")
+    sql("SET LOCAL lock_timeout='10s'")
+    sql("LOCK TABLE " + ", ".join(TABLES) + " IN ACCESS EXCLUSIVE MODE")
+    sql("""DO $$ BEGIN
+    IF EXISTS(SELECT FROM referral_rewards WHERE reward_type='MILESTONE') THEN
+        RAISE EXCEPTION 'Separate milestone records need reconciliation. No changes applied.';
+    END IF;
+    IF EXISTS(SELECT FROM referral_reward_payments WHERE payment_status='PENDING') THEN
+        RAISE EXCEPTION 'Reconcile pending payments before changing payment tracking.';
+    END IF;
+    IF EXISTS(SELECT FROM customer_referrals r JOIN referral_rewards w USING(referral_id)
+        WHERE w.reward_status='CREDITED' AND r.referral_status<>'QUALIFIED') THEN
+        RAISE EXCEPTION 'Review inconsistent credited rewards first.';
+    END IF;
+    IF EXISTS(SELECT FROM information_schema.columns WHERE table_schema='public' AND table_name='referral_program_settings' AND column_name='terms_url')
+    AND EXISTS(SELECT FROM information_schema.columns WHERE table_schema='public' AND table_name='referral_program_settings' AND column_name='terms_and_conditions_url') THEN
+        RAISE EXCEPTION 'Two terms columns found; review before continuing.';
+    END IF;
+    END $$""")
+    sql("CREATE SCHEMA referral_archive_ea729b36f401")
+    sql("REVOKE ALL ON SCHEMA referral_archive_ea729b36f401 FROM PUBLIC")
+    for table in TABLES:
+        sql(
+            f"CREATE TABLE referral_archive_ea729b36f401.{table} AS TABLE public.{table}"
+        )
+    sql(
+        "ALTER TABLE IF EXISTS public.referral_faqs SET SCHEMA referral_archive_ea729b36f401"
+    )
+    sql("DROP TRIGGER IF EXISTS trg_check_referral_credit ON referral_rewards")
+    sql("DROP FUNCTION IF EXISTS public.check_referral_credit()")
+    sql(
+        "DELETE FROM referral_rewards w USING customer_referrals r WHERE w.referral_id=r.referral_id AND r.referred_user_id IS NULL"
+    )
+    sql("DELETE FROM customer_referrals WHERE referred_user_id IS NULL")
+    sql(
+        "ALTER TABLE referral_program_settings DROP CONSTRAINT ck_ref_program, DROP COLUMN IF EXISTS terms_url, DROP COLUMN IF EXISTS terms_and_conditions_url"
+    )
+    sql(
+        "ALTER TABLE referral_reward_levels DROP CONSTRAINT ck_ref_tier, DROP COLUMN cashback_percentage, DROP COLUMN benefits"
+    )
+    sql(
+        """ALTER TABLE referral_rewards DROP CONSTRAINT fk_reward_owner, DROP CONSTRAINT ck_reward_status,
+        DROP CONSTRAINT ck_reward_kind, DROP CONSTRAINT uq_ref_reward_kind,
+        DROP COLUMN user_id, DROP COLUMN reward_level_id, DROP COLUMN reward_type, DROP COLUMN credited_at,
+        ADD UNIQUE(referral_id), ADD FOREIGN KEY(referral_id) REFERENCES customer_referrals(referral_id)"""
+    )
+    sql(
+        "UPDATE referral_rewards SET reward_status='REJECTED' WHERE reward_status='CANCELLED'"
+    )
+    sql(
+        """ALTER TABLE customer_referrals DROP CONSTRAINT ck_ref_stage, DROP CONSTRAINT ck_ref_activity,
+        DROP CONSTRAINT fk_ref_owner, DROP CONSTRAINT fk_ref_booking,
+        DROP COLUMN referrer_user_id, DROP COLUMN invitation_channel, DROP COLUMN masked_contact,
+        DROP COLUMN activity_type, DROP COLUMN order_reference_number, DROP COLUMN booking_id,
+        DROP COLUMN activity_label, DROP COLUMN qualified_at,
+        ALTER COLUMN referred_user_id SET NOT NULL, ALTER COLUMN referral_status SET DEFAULT 'PENDING',
+        ADD FOREIGN KEY(referral_code_id) REFERENCES user_referral_codes(referral_code_id)"""
+    )
+    sql(
+        """UPDATE customer_referrals SET created_at=joined_at,updated_at=greatest(updated_at,joined_at),
+        referral_status=CASE referral_status WHEN 'JOINED' THEN 'PENDING' WHEN 'QUALIFIED' THEN 'SUCCESSFUL'
+        WHEN 'CANCELLED' THEN 'REJECTED' ELSE referral_status END"""
+    )
+    sql("ALTER TABLE customer_referrals DROP COLUMN joined_at")
+    sql(
+        "CREATE INDEX ix_ref_tracker ON customer_referrals(referral_code_id,created_at)"
+    )
+    sql("ALTER TABLE user_referral_codes DROP CONSTRAINT uq_ref_code_owner")
+    sql(
+        """ALTER TABLE referral_reward_payments DROP CONSTRAINT ck_ref_paid,DROP CONSTRAINT ck_ref_method,
+        DROP COLUMN provider_reference_number,DROP COLUMN paid_at,ALTER COLUMN payment_method TYPE varchar(16)"""
+    )
+    sql(
+        "UPDATE referral_reward_payments SET payment_status='SUCCESSFUL' WHERE payment_status='PAID'"
+    )
+    op.create_check_constraint(
+        "ck_ref_program",
+        "referral_program_settings",
+        "referral_program_id=1 AND new_user_discount_amount>=0 AND maximum_monthly_reward_amount>0 AND referral_target>0 AND referral_bonus_amount>=0 AND 'NaN'::numeric NOT IN (new_user_discount_amount,maximum_monthly_reward_amount,referral_bonus_amount)",
+    )
+    op.create_check_constraint(
+        "ck_ref_tier",
+        "referral_reward_levels",
+        "referrals_needed_for_level>0 AND reward_amount_per_referral>0 AND reward_amount_per_referral <> 'NaN'::numeric",
+    )
+    op.create_check_constraint(
+        "ck_ref_method",
+        "referral_reward_payments",
+        "payment_method IN ('UPI','WALLET','BANK_TRANSFER') AND payment_amount>0 AND payment_amount <> 'NaN'::numeric AND btrim(transaction_reference_number)<>'' AND payment_status IN ('PENDING','SUCCESSFUL','FAILED')",
+    )
+    op.create_check_constraint(
+        "ck_ref_stage",
+        "customer_referrals",
+        "referral_status IN ('PENDING','SUCCESSFUL','REJECTED')",
+    )
+    op.create_check_constraint(
+        "ck_reward_status",
+        "referral_rewards",
+        "reward_amount>0 AND reward_amount <> 'NaN'::numeric AND reward_status IN ('PENDING','APPROVED','CREDITED','REJECTED')",
+    )
+    sql(
+        """CREATE FUNCTION public.referral_guard_ea729() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    BEGIN
+      IF TG_TABLE_NAME='user_referral_codes' THEN
+        IF NEW.user_id<>OLD.user_id OR NEW.referral_code_id<>OLD.referral_code_id THEN RAISE EXCEPTION 'Code ownership is fixed'; END IF;
+      ELSIF TG_TABLE_NAME='customer_referrals' THEN
+        IF TG_OP='UPDATE' THEN
+          IF NEW.referral_code_id<>OLD.referral_code_id OR NEW.referred_user_id<>OLD.referred_user_id OR
+             (OLD.referral_status='SUCCESSFUL' AND NEW.referral_status<>'SUCCESSFUL') THEN RAISE EXCEPTION 'Cannot reassign referral or reverse qualification'; END IF;
+        ELSE
+          PERFORM 1 FROM public.user_referral_codes WHERE referral_code_id=NEW.referral_code_id AND is_active AND user_id<>NEW.referred_user_id FOR SHARE;
+          IF NOT FOUND THEN RAISE EXCEPTION 'Invalid, inactive or self referral'; END IF;
+        END IF;
+      ELSE
+        IF TG_OP='UPDATE' THEN
+          IF NEW.referral_id<>OLD.referral_id OR (OLD.reward_status='CREDITED' AND (NEW.reward_status<>OLD.reward_status OR NEW.reward_amount<>OLD.reward_amount)) THEN
+            RAISE EXCEPTION 'Cannot reassign or change credited reward';
+          END IF;
+        END IF;
+        IF NEW.reward_status IN ('APPROVED','CREDITED') THEN
+          PERFORM 1 FROM public.customer_referrals WHERE referral_id=NEW.referral_id AND referral_status='SUCCESSFUL' FOR SHARE;
+          IF NOT FOUND THEN RAISE EXCEPTION 'Referral must qualify before reward'; END IF;
+        END IF;
+      END IF;
+      RETURN NEW;
+    END $$"""
+    )
+    for table, event in [
+        ("user_referral_codes", "UPDATE"),
+        ("customer_referrals", "INSERT OR UPDATE"),
+        ("referral_rewards", "INSERT OR UPDATE"),
+    ]:
+        sql(
+            f"CREATE TRIGGER referral_guard BEFORE {event} ON {table} FOR EACH ROW EXECUTE FUNCTION public.referral_guard_ea729()"
+        )
+
+
+def downgrade():
+    raise RuntimeError(
+        "This cleanup cannot reconstruct new invitation and payment history. Restore the pre-upgrade backup in a separate database and reconcile any later writes."
+    )
+
+========== b45a902dc713_bank_account_management.py ==========
+from alembic import op
+
+revision = "b45a902dc713"
+down_revision = "ea729b36f401"
+branch_labels = None
+depends_on = None
+
+
+def upgrade():
+    op.execute("""SET LOCAL lock_timeout='10s'""")
+    op.execute("""SET LOCAL search_path TO public, pg_catalog""")
+    op.execute(
+        """LOCK TABLE banks,bank_branches,bank_accounts,bank_account_verifications,bank_account_events IN ACCESS EXCLUSIVE MODE"""
+    )
+    op.execute("""CREATE SCHEMA bank_archive_b45a902dc713""")
+    op.execute("""REVOKE ALL ON SCHEMA bank_archive_b45a902dc713 FROM PUBLIC""")
+    op.execute(
+        """CREATE TABLE bank_archive_b45a902dc713.logos AS SELECT bank_id,logo_url FROM banks WHERE logo_url IS NOT NULL"""
+    )
+    op.execute(
+        """CREATE TABLE bank_archive_b45a902dc713.nicknames AS SELECT account_id,nickname FROM bank_accounts WHERE nickname IS NOT NULL"""
+    )
+    op.execute("""DROP TRIGGER bank_events ON bank_accounts""")
+    op.execute("""DROP TRIGGER bank_verified ON bank_account_verifications""")
+    op.execute("""DROP TRIGGER bank_attempt ON bank_account_verifications""")
+    op.execute("""DROP TRIGGER bank_guard ON bank_accounts""")
+    op.execute("""DROP FUNCTION bank_log_change()""")
+    op.execute("""DROP FUNCTION bank_verify_success()""")
+    op.execute("""DROP FUNCTION bank_attempt_guard()""")
+    op.execute("""DROP FUNCTION bank_link_guard()""")
+    op.execute("""ALTER TABLE banks DROP COLUMN logo_url""")
+    op.execute(
+        """ALTER TABLE banks ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT true, ADD COLUMN updated_at timestamptz"""
+    )
+    op.execute("""UPDATE banks SET updated_at=created_at""")
+    op.execute(
+        """ALTER TABLE banks ALTER COLUMN updated_at SET DEFAULT now(), ALTER COLUMN updated_at SET NOT NULL"""
+    )
+    op.execute(
+        """ALTER TABLE bank_branches ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT true, ADD COLUMN updated_at timestamptz"""
+    )
+    op.execute("""UPDATE bank_branches SET updated_at=created_at""")
+    op.execute(
+        """ALTER TABLE bank_branches ALTER COLUMN updated_at SET DEFAULT now(), ALTER COLUMN updated_at SET NOT NULL"""
+    )
+    op.execute(
+        """ALTER TABLE bank_branches ADD COLUMN bank_id bigint REFERENCES banks(bank_id)"""
+    )
+    op.execute(
+        """UPDATE bank_branches AS br SET bank_id=b.bank_id FROM banks AS b WHERE b.bank_code=br.bank_code"""
+    )
+    op.execute(
+        """ALTER TABLE bank_branches ALTER COLUMN bank_id SET NOT NULL, DROP CONSTRAINT ck_branch_ifsc, DROP COLUMN bank_code"""
+    )
+    op.execute("""CREATE INDEX ix_bank_branches_bank_id ON bank_branches(bank_id)""")
+    op.execute("""ALTER TABLE bank_accounts DROP COLUMN nickname""")
+    op.execute(
+        """ALTER TABLE bank_account_events RENAME TO bank_account_activity_history"""
+    )
+    op.execute("""ALTER TABLE bank_branches RENAME COLUMN ifsc TO ifsc_code""")
+    op.execute(
+        """ALTER TABLE bank_branches RENAME COLUMN instant_payout_supported TO instant_payment_supported"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN account_id TO bank_account_id"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN holder_name TO account_holder_name"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN last_four TO account_last_four_digits"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN provider TO payment_provider_name"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN account_token TO bank_account_token"""
+    )
+    op.execute(
+        """ALTER TABLE bank_accounts RENAME COLUMN is_primary TO is_primary_account"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN account_id TO bank_account_id"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN request_key TO verification_request_number"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN provider_reference TO provider_transaction_number"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN amount_inr TO verification_amount"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN status TO verification_status"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN name_match TO is_account_holder_name_matched"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN failure_code TO verification_failure_reason"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN created_at TO verification_requested_at"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_verifications RENAME COLUMN completed_at TO verification_completed_at"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_activity_history RENAME COLUMN account_id TO bank_account_id"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_activity_history RENAME COLUMN event_id TO activity_id"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_activity_history RENAME COLUMN event_type TO activity_type"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_activity_history RENAME COLUMN created_at TO activity_date_time"""
+    )
+    op.execute(
+        """ALTER TABLE bank_branches ADD CONSTRAINT ck_branch_ifsc CHECK(ifsc_code ~ '^[A-Z]{4}0[A-Z0-9]{6}$')"""
+    )
+    op.execute(
+        """ALTER TABLE bank_account_activity_history ADD COLUMN performed_by_user_id bigint REFERENCES users(user_id)"""
+    )
+    op.execute(
+        """CREATE FUNCTION bank_directory_b45() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+ IF TG_TABLE_NAME='banks' THEN
+   IF NEW.bank_code<>OLD.bank_code THEN RAISE EXCEPTION 'Bank code cannot be reassigned'; END IF;
+ ELSE
+   IF TG_OP='UPDATE' AND (OLD.bank_id,OLD.ifsc_code) IS DISTINCT FROM (NEW.bank_id,NEW.ifsc_code)
+     THEN RAISE EXCEPTION 'Create a new branch for a different IFSC'; END IF;
+   PERFORM 1 FROM public.banks WHERE bank_id=NEW.bank_id AND bank_code=left(NEW.ifsc_code,4) FOR SHARE;
+   IF NOT FOUND THEN RAISE EXCEPTION 'IFSC does not match bank'; END IF;
+ END IF;
+ NEW.updated_at=clock_timestamp();
+ RETURN NEW;
+END $$"""
+    )
+    op.execute(
+        """CREATE TRIGGER bank_directory BEFORE UPDATE ON banks FOR EACH ROW EXECUTE FUNCTION bank_directory_b45()"""
+    )
+    op.execute(
+        """CREATE TRIGGER branch_directory BEFORE INSERT OR UPDATE ON bank_branches FOR EACH ROW EXECUTE FUNCTION bank_directory_b45()"""
+    )
+    op.execute(
+        """CREATE FUNCTION bank_link_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    BEGIN
+      IF TG_OP='INSERT' THEN
+        PERFORM 1 FROM public.bank_branches br JOIN public.banks b ON b.bank_id=br.bank_id
+            WHERE br.branch_id=NEW.branch_id AND br.is_active AND b.is_active FOR SHARE OF br,b;
+          IF NOT FOUND THEN RAISE EXCEPTION 'Bank or branch unavailable for new links'; END IF;
+          IF NEW.verified_at IS NOT NULL OR NEW.removed_at IS NOT NULL THEN
+          RAISE EXCEPTION 'New links must be unverified and active';
+        END IF;
+      ELSE
+        IF OLD.removed_at IS NOT NULL OR
+          (NEW.bank_account_id,NEW.user_id,NEW.branch_id,NEW.account_holder_name,NEW.account_type,NEW.account_last_four_digits,NEW.payment_provider_name)
+          IS DISTINCT FROM (OLD.bank_account_id,OLD.user_id,OLD.branch_id,OLD.account_holder_name,OLD.account_type,OLD.account_last_four_digits,OLD.payment_provider_name)
+        THEN RAISE EXCEPTION 'Link a new account and verify it again'; END IF;
+        IF NEW.removed_at IS NOT NULL THEN
+          IF OLD.is_primary_account OR EXISTS(SELECT 1 FROM bank_account_verifications WHERE bank_account_id=OLD.bank_account_id AND verification_status='PENDING')
+          THEN RAISE EXCEPTION 'Switch primary or complete pending verification first'; END IF;
+          NEW.bank_account_token=NULL;
+          NEW.account_fingerprint=NULL;
+        ELSIF (NEW.bank_account_token,NEW.account_fingerprint) IS DISTINCT FROM (OLD.bank_account_token,OLD.account_fingerprint)
+          THEN RAISE EXCEPTION 'Account identity is immutable'; END IF;
+        IF NEW.verified_at IS DISTINCT FROM OLD.verified_at AND
+          NOT EXISTS(SELECT 1 FROM bank_account_verifications WHERE bank_account_id=NEW.bank_account_id AND verification_status='SUCCESS' AND verification_completed_at=NEW.verified_at)
+          THEN RAISE EXCEPTION 'Successful verification required'; END IF;
+        NEW.updated_at=clock_timestamp();
+      END IF;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        """CREATE TRIGGER bank_guard BEFORE INSERT OR UPDATE ON bank_accounts FOR EACH ROW EXECUTE FUNCTION bank_link_guard()"""
+    )
+    op.execute(
+        """CREATE FUNCTION bank_attempt_guard() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    BEGIN
+      IF TG_OP='UPDATE' AND (OLD.verification_status <> 'PENDING' OR NEW.bank_account_id <> OLD.bank_account_id OR NEW.verification_request_number <> OLD.verification_request_number)
+        THEN RAISE EXCEPTION 'Cannot change a finalized attempt or its identity'; END IF;
+      PERFORM 1 FROM bank_accounts WHERE bank_account_id=NEW.bank_account_id AND removed_at IS NULL AND verified_at IS NULL FOR UPDATE;
+      IF NOT FOUND THEN RAISE EXCEPTION 'Expected an active unverified account'; END IF;
+      IF TG_OP='INSERT' AND EXISTS (SELECT FROM public.bank_account_verifications WHERE bank_account_id=NEW.bank_account_id AND verification_status='PENDING')
+        THEN RAISE EXCEPTION 'Complete the pending verification first'; END IF;
+      IF NEW.verification_status='FAILED' AND NULLIF(btrim(NEW.verification_failure_reason),'') IS NULL THEN RAISE EXCEPTION 'Failure reason required'; END IF;
+      IF NEW.verification_status<>'FAILED' AND NEW.verification_failure_reason IS NOT NULL THEN RAISE EXCEPTION 'Failure reason only applies to FAILED'; END IF;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        """CREATE TRIGGER bank_attempt BEFORE INSERT OR UPDATE ON bank_account_verifications FOR EACH ROW EXECUTE FUNCTION bank_attempt_guard()"""
+    )
+    op.execute(
+        """CREATE FUNCTION bank_verify_success() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    BEGIN
+      UPDATE bank_accounts SET verified_at=NEW.verification_completed_at WHERE bank_account_id=NEW.bank_account_id;
+      RETURN NEW;
+    END; $$"""
+    )
+    op.execute(
+        """CREATE TRIGGER bank_verified AFTER INSERT OR UPDATE ON bank_account_verifications FOR EACH ROW WHEN (NEW.verification_status='SUCCESS') EXECUTE FUNCTION bank_verify_success()"""
+    )
+    op.execute(
+        """CREATE FUNCTION bank_log_change() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE actor bigint := NULLIF(current_setting('app.actor_user_id',true),'')::bigint;
+BEGIN
+ IF TG_OP='INSERT' THEN
+    INSERT INTO public.bank_account_activity_history(bank_account_id,activity_type,performed_by_user_id)
+    VALUES(NEW.bank_account_id,'ACCOUNT_ADDED',actor);
+ ELSE
+    IF NEW.verified_at IS DISTINCT FROM OLD.verified_at THEN
+      INSERT INTO public.bank_account_activity_history(bank_account_id,activity_type)
+      VALUES(NEW.bank_account_id,'VERIFICATION_SUCCESSFUL');
+    END IF;
+    IF NEW.is_primary_account<>OLD.is_primary_account THEN
+      INSERT INTO public.bank_account_activity_history(bank_account_id,activity_type,performed_by_user_id)
+      VALUES(NEW.bank_account_id,CASE WHEN NEW.is_primary_account THEN 'PRIMARY_ACCOUNT_SET' ELSE 'PRIMARY_ACCOUNT_REMOVED' END,actor);
+    END IF;
+    IF NEW.removed_at IS DISTINCT FROM OLD.removed_at THEN
+      INSERT INTO public.bank_account_activity_history(bank_account_id,activity_type,performed_by_user_id)
+      VALUES(NEW.bank_account_id,'ACCOUNT_REMOVED',actor);
+    END IF;
+ END IF;
+ RETURN NEW;
+END $$"""
+    )
+    op.execute(
+        """CREATE TRIGGER bank_events AFTER INSERT OR UPDATE ON bank_accounts FOR EACH ROW EXECUTE FUNCTION bank_log_change()"""
+    )
+
+
+def downgrade():
+    raise RuntimeError(
+        "Restore the pre-upgrade backup separately and reconcile later writes. The old schema cannot retain actor and availability data."
+    )
+
+========== d824ac19f602_digital_services.py ==========
+
+from alembic import op
+import sqlalchemy as sa
+
+revision = "d824ac19f602"
+down_revision = "b45a902dc713"
+branch_labels = None
+depends_on = None
+
+# Only populate these from verified existing data, before first upgrade.
+# provider_id: category, e.g. {1:"MOBILE_RECHARGE"}
+PROVIDERS = {}
+# schedule_id: (remaining seats after holds and bookings, flight status)
+SCHEDULES = {}
+# coupon_id: (eligible category or ALL, per-user limit, total limit)
+COUPONS = {}
+# booking_id: class, e.g. {1:"ECONOMY"}
+CLASSES = {}
+# subscription_id: confirmed next renewal ISO timestamp with timezone
+RENEWALS = {}
+TABLES = {
+    "digital_coupons": "digital_service_coupons",
+    "digital_invoices": "digital_service_invoices",
+    "digital_orders": "digital_service_orders",
+    "digital_plans": "digital_service_plans",
+    "digital_providers": "digital_service_providers",
+    "digital_subscriptions": "digital_service_subscriptions",
+}
+COLUMNS = {
+    "digital_service_coupons": {
+        "code": "coupon_code",
+        "discount_inr": "discount_amount",
+        "ends_at": "coupon_valid_until",
+        "minimum_inr": "minimum_order_amount",
+        "starts_at": "coupon_valid_from",
+    },
+    "digital_service_orders": {
+        "base_inr": "original_amount",
+        "checkout_method": "payment_method",
+        "discount_inr": "discount_amount",
+        "fee_inr": "convenience_fee",
+        "gst_included_inr": "included_gst_amount",
+        "kind": "service_type",
+        "net_inr": "total_payable_amount",
+        "provider_reference": "provider_transaction_number",
+        "request_key": "order_request_number",
+        "schedule_id": "flight_schedule_id",
+        "status": "order_status",
+        "subscriber_mask": "masked_subscriber_number",
+    },
+    "digital_service_plans": {
+        "benefits": "plan_benefits",
+        "kind": "plan_type",
+        "price_inr": "plan_price",
+        "title": "plan_name",
+    },
+    "digital_service_providers": {"code": "provider_code"},
+    "digital_service_subscriptions": {
+        "auto_renew": "auto_renewal_enabled",
+        "cancelled_at": "subscription_cancelled_at",
+        "ends_at": "subscription_expiry_date",
+        "starts_at": "subscription_start_date",
+    },
+    "flight_bookings": {
+        "booking_id": "flight_booking_id",
+        "booking_reference": "booking_reference_number",
+        "passenger_count": "total_passengers",
+        "status": "booking_status",
+    },
+    "flight_schedules": {
+        "arrives_at": "arrival_date_time",
+        "departs_at": "departure_date_time",
+        "destination": "arrival_airport_code",
+        "origin": "departure_airport_code",
+        "schedule_id": "flight_schedule_id",
+    },
+}
+CHECKS = {
+    "digital_service_coupons": (
+        "ck_d81_limits",
+        "coupon_usage_limit_per_user>0 AND "
+        "total_coupon_usage_limit>=coupon_usage_limit_per_user",
+    ),
+    "digital_service_subscriptions": (
+        "ck_d81_subscription",
+        "subscription_expiry_date>subscription_start_date "
+        "AND subscription_status IN "
+        "('ACTIVE','EXPIRED','CANCELLED') AND "
+        "((subscription_status='CANCELLED')=(subscription_cancelled_at "
+        "IS NOT NULL)) AND "
+        "(auto_renewal_enabled=(next_renewal_date "
+        "IS NOT NULL)) AND (NOT "
+        "auto_renewal_enabled OR "
+        "(subscription_status='ACTIVE' AND "
+        "next_renewal_date>=subscription_start_date "
+        "AND "
+        "next_renewal_date<=subscription_expiry_date))",
+    ),
+    "flight_bookings": (
+        "ck_d81_booking",
+        "total_passengers>0 AND booking_status IN "
+        "('HELD','CONFIRMED','CANCELLED') AND travel_class IN "
+        "('ECONOMY','PREMIUM_ECONOMY','BUSINESS','FIRST_CLASS')",
+    ),
+    "flight_schedules": (
+        "ck_d81_schedule",
+        "departure_airport_code <> arrival_airport_code AND "
+        "arrival_date_time>departure_date_time AND "
+        "available_seats>=0 AND flight_status IN "
+        "('SCHEDULED','DELAYED','CANCELLED','DEPARTED','ARRIVED')",
+    ),
+}
+
+
+def upgrade():
+    sql = op.execute
+    sql("SET LOCAL lock_timeout='10s'")
+    sql("SET LOCAL search_path TO public,pg_catalog")
+    sql(
+        "LOCK TABLE digital_providers,digital_plans,flight_schedules,digital_coupons,digital_orders,digital_subscriptions,flight_bookings,digital_invoices IN ACCESS EXCLUSIVE MODE"
+    )
+    db = op.get_bind()
+    if op.get_context().as_sql:
+        raise RuntimeError(
+            "This migration reads existing IDs. Run online without --sql."
+        )
+    missing = []
+    for label, values, query in [
+        ("PROVIDERS", PROVIDERS, "SELECT provider_id FROM digital_providers"),
+        ("SCHEDULES", SCHEDULES, "SELECT schedule_id FROM flight_schedules"),
+        ("COUPONS", COUPONS, "SELECT coupon_id FROM digital_coupons"),
+        ("CLASSES", CLASSES, "SELECT booking_id FROM flight_bookings"),
+        (
+            "RENEWALS",
+            RENEWALS,
+            "SELECT subscription_id FROM digital_subscriptions WHERE auto_renew AND cancelled_at IS NULL AND ends_at>now()",
+        ),
+    ]:
+        ids = set(db.scalars(sa.text(query)))
+        if ids - set(values):
+            missing.append(f"{label} missing IDs {sorted(ids-set(values))[:25]}")
+    if missing:
+        raise RuntimeError(
+            "Supply verified data before migrating. " + ", ".join(missing)
+        )
+    sql("CREATE SCHEMA digital_archive_d824ac19f602")
+    sql("REVOKE ALL ON SCHEMA digital_archive_d824ac19f602 FROM PUBLIC")
+    sql(
+        "CREATE TABLE digital_archive_d824ac19f602.providers AS SELECT provider_id,logo_url FROM digital_providers WHERE logo_url IS NOT NULL"
+    )
+    sql(
+        "CREATE TABLE digital_archive_d824ac19f602.plans AS SELECT plan_id,provider_id,plan_code,telecom_circle,pack_group FROM digital_plans"
+    )
+    sql(
+        "CREATE TABLE digital_archive_d824ac19f602.renewals AS SELECT subscription_id,auto_renew FROM digital_subscriptions"
+    )
+    for old, new in TABLES.items():
+        op.rename_table(old, new)
+    for table, changes in COLUMNS.items():
+        for old, new in changes.items():
+            op.alter_column(table, old, new_column_name=new)
+        sql(f"ALTER TABLE {table} ADD COLUMN updated_at timestamptz")
+        sql(f"UPDATE {table} SET updated_at=created_at")
+        sql(
+            f"ALTER TABLE {table} ALTER COLUMN updated_at SET DEFAULT now(),ALTER COLUMN updated_at SET NOT NULL"
+        )
+    for name in ("plans_provider_id", "orders_plan_id", "orders_user_id"):
+        sql(f"ALTER INDEX ix_digital_{name} RENAME TO ix_digital_service_{name}")
+    sql("CREATE INDEX ix_d81_coupon_user ON digital_service_orders(coupon_id,user_id)")
+    sql(
+        "ALTER TABLE digital_service_providers DROP COLUMN logo_url, ADD COLUMN service_category varchar(40)"
+    )
+    sql(
+        "ALTER TABLE digital_service_plans DROP COLUMN plan_code,DROP COLUMN telecom_circle,DROP COLUMN pack_group"
+    )
+    sql(
+        "ALTER TABLE flight_schedules DROP COLUMN kind, ADD FOREIGN KEY(plan_id) REFERENCES digital_service_plans(plan_id),ADD COLUMN available_seats integer,ADD COLUMN flight_status varchar(20) DEFAULT 'SCHEDULED'"
+    )
+    sql(
+        "ALTER TABLE digital_service_coupons ADD COLUMN eligible_service_category varchar(40),ADD COLUMN coupon_usage_limit_per_user integer,ADD COLUMN total_coupon_usage_limit integer"
+    )
+    sql(
+        "ALTER TABLE flight_bookings DROP COLUMN kind,ADD FOREIGN KEY(order_id) REFERENCES digital_service_orders(order_id),ADD COLUMN travel_class varchar(24)"
+    )
+    sql(
+        "ALTER TABLE digital_service_subscriptions DROP COLUMN kind,ADD FOREIGN KEY(order_id) REFERENCES digital_service_orders(order_id), ADD COLUMN next_renewal_date timestamptz, ADD COLUMN subscription_status varchar(16)"
+    )
+    sql(
+        """UPDATE digital_service_subscriptions SET subscription_status=CASE WHEN subscription_cancelled_at IS NOT NULL THEN 'CANCELLED' WHEN subscription_expiry_date<=now() THEN 'EXPIRED' ELSE 'ACTIVE' END,
+    auto_renewal_enabled=auto_renewal_enabled AND subscription_cancelled_at IS NULL AND subscription_expiry_date>now()"""
+    )
+    for key, val in PROVIDERS.items():
+        db.execute(
+            sa.text(
+                "UPDATE digital_service_providers SET service_category=:v WHERE provider_id=:id"
+            ),
+            dict(v=val, id=key),
+        )
+    for key, (seats, state) in SCHEDULES.items():
+        db.execute(
+            sa.text(
+                "UPDATE flight_schedules SET available_seats=:v,flight_status=:s WHERE flight_schedule_id=:id"
+            ),
+            dict(v=seats, s=state, id=key),
+        )
+    for key, (cat, per, total) in COUPONS.items():
+        db.execute(
+            sa.text(
+                "UPDATE digital_service_coupons SET eligible_service_category=:c,coupon_usage_limit_per_user=:p,total_coupon_usage_limit=:t WHERE coupon_id=:id"
+            ),
+            dict(c=cat, p=per, t=total, id=key),
+        )
+    for key, val in CLASSES.items():
+        db.execute(
+            sa.text(
+                "UPDATE flight_bookings SET travel_class=:v WHERE flight_booking_id=:id"
+            ),
+            dict(v=val, id=key),
+        )
+    for key, val in RENEWALS.items():
+        db.execute(
+            sa.text(
+                "UPDATE digital_service_subscriptions SET next_renewal_date=CAST(:v AS timestamptz) WHERE subscription_id=:id AND auto_renewal_enabled"
+            ),
+            dict(v=val, id=key),
+        )
+    for table, names in [
+        ("digital_service_providers", "service_category"),
+        ("flight_schedules", "available_seats flight_status"),
+        (
+            "digital_service_coupons",
+            "eligible_service_category coupon_usage_limit_per_user total_coupon_usage_limit",
+        ),
+        ("flight_bookings", "travel_class"),
+        ("digital_service_subscriptions", "subscription_status"),
+    ]:
+        for column in names.split():
+            op.alter_column(table, column, nullable=False)
+    for table, (name, condition) in CHECKS.items():
+        op.create_check_constraint(name, table, condition)
+    sql(
+        """CREATE FUNCTION public.digital_guard_d824() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    DECLARE target bigint; typ text;
+    BEGIN
+      IF TG_OP='UPDATE' THEN NEW.updated_at=clock_timestamp(); END IF;
+      IF TG_TABLE_NAME='digital_service_plans' THEN
+        IF TG_OP='UPDATE' AND NEW.plan_type<>OLD.plan_type THEN RAISE EXCEPTION 'Create a new plan to change type'; END IF;
+      ELSIF TG_TABLE_NAME='flight_schedules' THEN
+        PERFORM 1 FROM digital_service_plans WHERE plan_id=NEW.plan_id AND plan_type='FLIGHT' FOR SHARE;
+        IF NOT FOUND THEN RAISE EXCEPTION 'Flight plan required'; END IF;
+      ELSIF TG_TABLE_NAME='digital_service_orders' THEN
+        IF TG_OP='UPDATE' AND (NEW.user_id,NEW.plan_id,NEW.service_type,NEW.flight_schedule_id,NEW.coupon_id,NEW.order_request_number)
+           IS DISTINCT FROM (OLD.user_id,OLD.plan_id,OLD.service_type,OLD.flight_schedule_id,OLD.coupon_id,OLD.order_request_number)
+          THEN RAISE EXCEPTION 'Order identity cannot change'; END IF;
+      ELSIF TG_TABLE_NAME='digital_service_subscriptions' THEN
+        SELECT service_type INTO typ FROM digital_service_orders WHERE order_id=NEW.order_id FOR SHARE;
+        IF typ IS NULL OR typ NOT IN ('PREPAID','POSTPAID','OTT','DTH','PROFESSIONAL') THEN RAISE EXCEPTION 'Subscription order required'; END IF;
+      ELSIF TG_TABLE_NAME='flight_bookings' THEN
+        SELECT flight_schedule_id INTO target FROM digital_service_orders WHERE order_id=NEW.order_id AND service_type='FLIGHT' FOR SHARE;
+        IF target IS NULL THEN RAISE EXCEPTION 'Flight order required'; END IF;
+        IF TG_OP='INSERT' AND NEW.booking_status<>'CANCELLED' THEN
+          UPDATE flight_schedules SET available_seats=available_seats-NEW.total_passengers
+          WHERE flight_schedule_id=target AND flight_status IN ('SCHEDULED','DELAYED') AND available_seats>=NEW.total_passengers;
+          IF NOT FOUND THEN RAISE EXCEPTION 'Flight unavailable or insufficient seats'; END IF;
+        ELSIF TG_OP='UPDATE' THEN
+          IF NEW.order_id<>OLD.order_id OR NEW.total_passengers<>OLD.total_passengers OR
+            (OLD.booking_status='CANCELLED' AND NEW.booking_status<>'CANCELLED') THEN RAISE EXCEPTION 'Invalid booking change'; END IF;
+          IF OLD.booking_status<>'CANCELLED' AND NEW.booking_status='CANCELLED' THEN
+            UPDATE flight_schedules SET available_seats=available_seats+OLD.total_passengers WHERE flight_schedule_id=target;
+          END IF;
+        END IF;
+      END IF;
+      RETURN NEW;
+    END $$"""
+    )
+    for table in COLUMNS:
+        event = "UPDATE" if table == "flight_bookings" else "INSERT OR UPDATE"
+        sql(
+            f"CREATE TRIGGER digital_guard BEFORE {event} ON {table} FOR EACH ROW EXECUTE FUNCTION public.digital_guard_d824()"
+        )
+    # AFTER INSERT ensures ON CONFLICT DO NOTHING cannot consume seats.
+    sql(
+        "CREATE TRIGGER digital_reserve AFTER INSERT ON flight_bookings FOR EACH ROW EXECUTE FUNCTION public.digital_guard_d824()"
+    )
+    sql(
+        """CREATE FUNCTION public.coupon_guard_d824() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog,public AS $$
+    DECLARE c record; category text; all_count bigint; user_count bigint;
+    BEGIN
+      IF NEW.coupon_id IS NULL OR NEW.order_status IN ('FAILED','CANCELLED') THEN RETURN NEW; END IF;
+      IF TG_OP='UPDATE' AND OLD.order_status NOT IN ('FAILED','CANCELLED') THEN
+        IF (NEW.discount_amount,NEW.original_amount) IS DISTINCT FROM (OLD.discount_amount,OLD.original_amount) THEN RAISE EXCEPTION 'Coupon order amount cannot change'; END IF;
+        RETURN NEW;
+      END IF;
+      SELECT * INTO STRICT c FROM digital_service_coupons WHERE coupon_id=NEW.coupon_id FOR NO KEY UPDATE;
+      SELECT d.service_category INTO category FROM digital_service_plans p JOIN digital_service_providers d USING(provider_id) WHERE p.plan_id=NEW.plan_id;
+      IF NOT c.is_active OR clock_timestamp()<c.coupon_valid_from OR clock_timestamp()>=c.coupon_valid_until OR
+          (c.eligible_service_category<>'ALL' AND c.eligible_service_category IS DISTINCT FROM category) OR
+          NEW.original_amount<c.minimum_order_amount OR NEW.discount_amount<>c.discount_amount THEN
+         RAISE EXCEPTION 'Coupon not applicable'; END IF;
+      SELECT count(*),count(*) FILTER(WHERE user_id=NEW.user_id) INTO all_count,user_count FROM digital_service_orders
+          WHERE coupon_id=NEW.coupon_id AND order_status NOT IN ('FAILED','CANCELLED');
+      IF all_count>c.total_coupon_usage_limit OR user_count>c.coupon_usage_limit_per_user THEN RAISE EXCEPTION 'Coupon limit exceeded'; END IF;
+      RETURN NEW;
+    END $$"""
+    )
+    sql(
+        "CREATE TRIGGER digital_coupon_usage AFTER INSERT OR UPDATE ON digital_service_orders FOR EACH ROW EXECUTE FUNCTION public.coupon_guard_d824()"
+    )
+    sql(
+        """CREATE FUNCTION public.keep_booking_d824() RETURNS trigger LANGUAGE plpgsql AS $$
+    BEGIN RAISE EXCEPTION 'Cancel a booking instead of deleting it'; END $$"""
+    )
+    sql(
+        "CREATE TRIGGER digital_booking_history BEFORE DELETE ON flight_bookings FOR EACH ROW EXECUTE FUNCTION public.keep_booking_d824()"
+    )
+
+
+def downgrade():
+    raise RuntimeError(
+        "Restore the pre-migration backup separately and reconcile subsequent writes. Legacy plans require plan codes and cannot store the new booking and coupon data."
+    )
+
+========== 17f6476a9229_rename_document_key_to_invoice_file_path.py ==========
+"""rename_document_key_to_invoice_file_path
+
+Revision ID: 17f6476a9229
+Revises: d824ac19f602
+Create Date: 2026-12-22 09:58:42.551225
+
+"""
+from typing import Sequence, Union
+
+from alembic import op
+import sqlalchemy as sa
+
+
+# revision identifiers, used by Alembic.
+revision: str = '17f6476a9229'
+down_revision: Union[str, Sequence[str], None] = 'd824ac19f602'
+branch_labels: Union[str, Sequence[str], None] = None
+depends_on: Union[str, Sequence[str], None] = None
+
+
+def upgrade() -> None:
+    """Upgrade schema."""
+    pass
+
+
+def downgrade() -> None:
+    """Downgrade schema."""
+    pass
+
+========== 4ec72f1a6bd9_rename_invoice_path.py ==========
+
+from alembic import op
+
+revision = "4ec72f1a6bd9"
+down_revision = "d824ac19f602"
+branch_labels = None
+depends_on = None
+
+def upgrade():
+    op.alter_column("digital_service_invoices", "document_key",
+                    new_column_name="invoice_file_path", schema="public")
+
+
+def downgrade():
+    op.alter_column("digital_service_invoices", "invoice_file_path",
+                    new_column_name="document_key", schema="public")

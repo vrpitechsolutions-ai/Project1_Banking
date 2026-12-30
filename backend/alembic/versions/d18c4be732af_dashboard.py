@@ -44,14 +44,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('quote_id'),
     sa.UniqueConstraint('quoted_at')
     )
-    op.create_table('product_categories',
-    sa.Column('category_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
-    sa.Column('category_name', sa.String(length=100), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.PrimaryKeyConstraint('category_id'),
-    sa.UniqueConstraint('category_name')
-    )
     op.create_table('autopay_mandates',
     sa.Column('mandate_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
     sa.Column('user_id', sa.BigInteger(), nullable=False),
@@ -116,29 +108,6 @@ def upgrade() -> None:
     sa.PrimaryKeyConstraint('sip_id')
     )
     op.create_index(op.f('ix_gold_sips_user_id'), 'gold_sips', ['user_id'], unique=False)
-    op.create_table('products',
-    sa.Column('product_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
-    sa.Column('category_id', sa.BigInteger(), nullable=False),
-    sa.Column('sku', sa.String(length=80), nullable=False),
-    sa.Column('title', sa.String(length=200), nullable=False),
-    sa.Column('description', sa.Text(), nullable=True),
-    sa.Column('image_url', sa.String(length=1024), nullable=False),
-    sa.Column('mrp_inr', sa.Numeric(precision=18, scale=2), nullable=False),
-    sa.Column('price_inr', sa.Numeric(precision=18, scale=2), nullable=False),
-    sa.Column('stock_qty', sa.Integer(), server_default='0', nullable=False),
-    sa.Column('avg_rating', sa.Numeric(precision=3, scale=2), nullable=True),
-    sa.Column('rating_count', sa.Integer(), server_default='0', nullable=False),
-    sa.Column('emi_available', sa.Boolean(), server_default=sa.text('false'), nullable=False),
-    sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
-    sa.CheckConstraint('avg_rating BETWEEN 0 AND 5'),
-    sa.CheckConstraint('price_inr >= 0 AND mrp_inr >= price_inr'),
-    sa.CheckConstraint('stock_qty >= 0 AND rating_count >= 0'),
-    sa.ForeignKeyConstraint(['category_id'], ['product_categories.category_id'], ),
-    sa.PrimaryKeyConstraint('product_id'),
-    sa.UniqueConstraint('sku')
-    )
-    op.create_index(op.f('ix_products_category_id'), 'products', ['category_id'], unique=False)
     op.create_table('service_bookings',
     sa.Column('booking_id', sa.BigInteger(), sa.Identity(always=True), nullable=False),
     sa.Column('user_id', sa.BigInteger(), nullable=False),
@@ -210,8 +179,6 @@ def downgrade() -> None:
     op.drop_index(op.f('ix_service_bookings_user_id'), table_name='service_bookings')
     op.drop_index(op.f('ix_service_bookings_service_id'), table_name='service_bookings')
     op.drop_table('service_bookings')
-    op.drop_index(op.f('ix_products_category_id'), table_name='products')
-    op.drop_table('products')
     op.drop_index(op.f('ix_gold_sips_user_id'), table_name='gold_sips')
     op.drop_table('gold_sips')
     op.drop_table('gold_holdings')
@@ -219,7 +186,6 @@ def downgrade() -> None:
     op.drop_table('credit_offers')
     op.drop_index(op.f('ix_autopay_mandates_user_id'), table_name='autopay_mandates')
     op.drop_table('autopay_mandates')
-    op.drop_table('product_categories')
     op.drop_table('gold_quotes')
     op.drop_table('deposit_offers')
     op.drop_table('dashboard_services')

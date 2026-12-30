@@ -1,4 +1,4 @@
-"""Upgrade original dashboard to 123 columns."""
+﻿"""Upgrade original dashboard to 123 columns."""
 from alembic import op
 import sqlalchemy as sa
 revision = "c18a9d0f724e"
@@ -256,6 +256,9 @@ COLUMNS = [
     ("dashboard_services", "title", "service_name"),
     ("dashboard_services", "subtitle", "service_description"),
     ("dashboard_services", "icon_key", "service_icon_key"),
+    ("product_categories", "category_id", "product_category_id"),
+    ("product_categories", "category_name", "product_category_name"),
+    ("products", "category_id", "product_category_id"),
     ("products", "stock_keeping_unit", "product_stock_code"),
     ("products", "title", "product_name"),
     ("products", "description", "product_description"),
@@ -334,3 +337,4 @@ def downgrade():
     _down2()
     _down1()
     _down0()
+

@@ -1,0 +1,344 @@
+﻿========== HEADS ==========
+6493b03c31f2 (head)
+6be28a73b227 (head)
+758408db35a9 (head)
+
+========== HISTORY ==========
+Rev: 6493b03c31f2 (head)
+Parent: 998f3abbda74
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\6493b03c31f2_add_system_settings_tables.py
+
+    Add System and Settings tables.
+
+Rev: 998f3abbda74
+Parent: 15d4be12bba3
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\998f3abbda74_reconcile_authentication_database_tables.py
+
+    reconcile authentication database tables
+    
+    Revision ID: 998f3abbda74
+    Revises: 15d4be12bba3
+
+Rev: 15d4be12bba3
+Parent: e850bc65cccd
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\15d4be12bba3_add_payment_transaction_response_details.py
+
+    add payment transaction response details
+    
+    Revision ID: 15d4be12bba3
+    Revises: e850bc65cccd
+    Create Date: 2026-12-22 09:04:32.958612
+
+Rev: e850bc65cccd
+Parent: 4861253927fc
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\e850bc65cccd_add_order_and_transaction_foreign_keys.py
+
+    add order and transaction foreign keys
+    
+    Revision ID: e850bc65cccd
+    Revises: 4861253927fc
+    Create Date: 2026-12-21 15:20:46.168320
+
+Rev: 4861253927fc
+Parent: 46cc7be291a6
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\4861253927fc_add_payment_order_relationships.py
+
+    add payment order relationships
+    
+    Revision ID: 4861253927fc
+    Revises: 46cc7be291a6
+
+Rev: 46cc7be291a6
+Parent: 75575e9e678d
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\46cc7be291a6_add_orders_and_fulfillment_tables.py
+
+    add orders and fulfillment tables
+    
+    Revision ID: 46cc7be291a6
+    Revises: 75575e9e678d
+
+Rev: 75575e9e678d
+Parent: 43060c6aff37
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\75575e9e678d_add_payment_gateway_rails_tables.py
+
+    add payment gateway rails tables
+    
+    Revision ID: 75575e9e678d
+    Revises: 43060c6aff37
+    Create Date: 2026-12-21 09:28:20.179504
+
+Rev: 43060c6aff37
+Parent: b4549577cc56
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\43060c6aff37_add_customers_and_accounts_tables.py
+
+    add customers and accounts tables
+    
+    Revision ID: 43060c6aff37
+    Revises: b4549577cc56
+
+Rev: b4549577cc56
+Parent: 58db1e7e1a03
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\b4549577cc56_add_products_and_inventory_tables.py
+
+    add products and inventory tables
+    
+    Revision ID: b4549577cc56
+    Revises: 58db1e7e1a03
+
+Rev: 58db1e7e1a03
+Parent: f7da505beb0c
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\58db1e7e1a03_test_automatic_migration_history.py
+
+    test automatic migration history
+    
+    Revision ID: 58db1e7e1a03
+    Revises: f7da505beb0c
+
+Rev: f7da505beb0c
+Parent: a92364df56b9
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\f7da505beb0c_add_user_id_and_full_name_to_roles.py
+
+    Add roles columns, Alembic timestamps and migration history.
+    
+    Revision ID: f7da505beb0c
+    Revises: a92364df56b9
+
+Rev: a92364df56b9
+Parent: <base>
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\a92364df56b9_initial_schema.py
+
+    initial schema
+    
+    Revision ID: a92364df56b9
+    Revises: 
+    Create Date: 2026-12-17 13:22:36.407307
+
+Rev: 6be28a73b227 (head)
+Parent: 5abb7d6a6026
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\6be28a73b227_add_token_version_to_users.py
+
+    add token version to users
+    
+    Revision ID: 6be28a73b227
+    Revises: 5abb7d6a6026
+    Create Date: 2026-12-21 16:27:51.929205
+
+Rev: 5abb7d6a6026
+Parent: 1b540f884c41
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\5abb7d6a6026_add_user_details_to_revoked_tokens.py
+
+    add user details to revoked tokens
+    
+    Revision ID: 5abb7d6a6026
+    Revises: 1b540f884c41
+    Create Date: 2026-12-21 10:49:29.528768
+
+Rev: 1b540f884c41
+Parent: a745c7e9c9c3
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\1b540f884c41_create_revoked_tokens_table.py
+
+    create revoked tokens table
+    
+    Revision ID: 1b540f884c41
+    Revises: a745c7e9c9c3
+    Create Date: 2026-12-21 10:17:06.374824
+
+Rev: a745c7e9c9c3
+Parent: 9ee5343e0a81
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\a745c7e9c9c3_create_devices_table.py
+
+    create devices table
+    
+    Revision ID: a745c7e9c9c3
+    Revises: 9ee5343e0a81
+    Create Date: 2026-12-18 14:10:32.306986
+
+Rev: 758408db35a9 (head) (mergepoint)
+Merges: 17f6476a9229, 4ec72f1a6bd9
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\758408db35a9_merge_invoice_migrations.py
+
+    merge_invoice_migrations
+    
+    Revision ID: 758408db35a9
+    Revises: 17f6476a9229, 4ec72f1a6bd9
+    Create Date: 2026-12-22 10:12:00.706803
+
+Rev: 17f6476a9229
+Parent: d824ac19f602
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\17f6476a9229_rename_document_key_to_invoice_file_path.py
+
+    rename_document_key_to_invoice_file_path
+    
+    Revision ID: 17f6476a9229
+    Revises: d824ac19f602
+    Create Date: 2026-12-22 09:58:42.551225
+
+Rev: 4ec72f1a6bd9
+Parent: d824ac19f602
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\4ec72f1a6bd9_rename_invoice_path.py
+
+
+
+Rev: d824ac19f602 (branchpoint)
+Parent: b45a902dc713
+Branches into: 4ec72f1a6bd9, 17f6476a9229
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\d824ac19f602_digital_services.py
+
+
+
+Rev: b45a902dc713
+Parent: ea729b36f401
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\b45a902dc713_bank_account_management.py
+
+
+
+Rev: ea729b36f401
+Parent: ec4b68a012f9
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\ea729b36f401_simplify_referrals.py
+
+
+
+Rev: ec4b68a012f9
+Parent: ac720fd839e1
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\ec4b68a012f9_update_referral_tables.py
+
+
+
+Rev: ac720fd839e1
+Parent: f2d38b7a9021
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\ac720fd839e1_profile_support.py
+
+
+
+Rev: f2d38b7a9021
+Parent: c18a9d0f724e
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\f2d38b7a9021_simplify_promotions.py
+
+
+
+Rev: c18a9d0f724e
+Parent: b62f18c04da7
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\c18a9d0f724e_dashboard.py
+
+    Upgrade original dashboard to 123 columns.
+
+Rev: b62f18c04da7
+Parent: e59b41d780ac
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\b62f18c04da7_digital_services.py
+
+
+
+Rev: e59b41d780ac
+Parent: c42a7f81d603
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\e59b41d780ac_bank_accounts.py
+
+
+
+Rev: c42a7f81d603
+Parent: a18f7c3d92b6
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\c42a7f81d603_referral.py
+
+
+
+Rev: a18f7c3d92b6
+Parent: d18c4be732af
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\a18f7c3d92b6_profile_support.py
+
+
+
+Rev: d18c4be732af
+Parent: 9ee5343e0a81
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\d18c4be732af_dashboard.py
+
+
+
+Rev: 9ee5343e0a81 (branchpoint)
+Parent: 81f370e108d3
+Branches into: a745c7e9c9c3, d18c4be732af
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\9ee5343e0a81_repair_migration_history_table.py
+
+    Repair migration history table
+    
+    Revision ID: 9ee5343e0a81
+    Revises: 81f370e108d3
+    Create Date: 2026-12-17 16:25:29.584023
+
+Rev: 81f370e108d3
+Parent: 7582178c7b30
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\81f370e108d3_fix_missing_migration_history_table.py
+
+    Fix missing migration history table
+    
+    Revision ID: 81f370e108d3
+    Revises: 7582178c7b30
+    Create Date: 2026-12-17 16:05:25.461928
+
+Rev: 7582178c7b30
+Parent: f1ace5074887
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\7582178c7b30_create_migration_history_table.py
+
+    Create migration history table
+    
+    Revision ID: 7582178c7b30
+    Revises: f1ace5074887
+
+Rev: f1ace5074887
+Parent: b7c0e2f95513
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\f1ace5074887_create_migration_history_table.py
+
+    Create migration history table
+    
+    Revision ID: f1ace5074887
+    Revises: b7c0e2f95513
+    Create Date: 2026-12-17 15:53:45.967885
+
+Rev: b7c0e2f95513
+Parent: 62d69f07ba13
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\b7c0e2f95513_add_timestamps_to_alembic_version_table.py
+
+    Add timestamps to alembic version table
+    
+    Revision ID: b7c0e2f95513
+    Revises: 62d69f07ba13
+    Create Date: 2026-12-17 15:47:58.616672
+
+Rev: 62d69f07ba13
+Parent: 479dc7762a73
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\62d69f07ba13_add_full_name_to_roles_table.py
+
+    Add full_name to roles table
+    
+    Revision ID: 62d69f07ba13
+    Revises: 479dc7762a73
+    Create Date: 2026-12-17 15:25:26.307001
+
+Rev: 479dc7762a73
+Parent: b7a010000001
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\479dc7762a73_add_user_id_foreign_key_to_roles_table.py
+
+    Add user_id foreign key to roles table.
+    
+    Revision ID: 479dc7762a73
+    Revises: b7a010000001
+
+Rev: b7a010000001
+Parent: <base>
+Path: C:\Users\DELL\Documents\GitHub\Project1_Banking\backend\alembic\versions\b7a010000001_init.py
+
+    init
+    
+    Revision ID: b7a010000001
+    Revises:
+    Create Date: 2026-12-17 06:55:37.306853
+
+
+========== CURRENT ==========
+alembic : INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+At line:9 char:6
++     (alembic current 2>&1 | Out-String)
++      ~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO  [alembic....PostgresqlImpl.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+
