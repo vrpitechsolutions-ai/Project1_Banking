@@ -850,6 +850,3 @@ function HomeTrustSection() {
 }
  
 export default Homescreen;
- 
-
-export default Homescreen;

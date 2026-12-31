@@ -95,7 +95,7 @@ function HomeHeader({
   onOpenBillsUpi,
   onOpenBankAccounts,
   onOpenHelpDesk,
-  onOpenEkart,
+  onOpenEkart: _onOpenEkart,
   onOpenReferral,
 }: HomeHeaderProps) {
   const headerRef = useRef<HTMLElement>(null);
@@ -180,22 +180,6 @@ function HomeHeader({
     }
 
     setActiveNav(target);
-
-    document
-      .getElementById(target)
-      ?.scrollIntoView({ behavior: "smooth" });
-  };
-    if (target === "e-kart" && onOpenEkart) {
-      setOpenPanel(null);
-      setMobileNavOpen(false);
-      setActiveNav(target);
-      onOpenEkart();
-      return;
-    }
-    setOpenPanel(null);
-    setMobileNavOpen(false);
-    setActiveNav(target);
-    document.getElementById(target)?.scrollIntoView({ behavior: "smooth" });
 
     document
       .getElementById(target)
@@ -887,7 +871,4 @@ function HomeHeader({
   );
 }
  
-export default HomeHeader;
- 
-
 export default HomeHeader;
