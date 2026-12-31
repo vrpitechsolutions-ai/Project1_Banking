@@ -364,8 +364,6 @@ function App() {
           </>
         ) : activeScreen === "bank-accounts" ? (
           <>
-            <ManageBankAccounts />
-
             <div onClickCapture={(e) => {
               const el = (e.target as HTMLElement).closest("a, button");
               if (el?.textContent?.trim() === "Home") {
