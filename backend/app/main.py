@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
 from app.api.home import router as home_router
+from app.api.support import router as support_router
 from app.api.profile import router as profile_router, api as profile_api
 from app.api.addresses import router as addresses_router
 
@@ -42,6 +43,7 @@ app.add_middleware(
 for router in (
     auth_router,
     home_router,
+  support_router,
     profile_router,
     profile_api,
     addresses_router,
