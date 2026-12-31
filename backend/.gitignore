@@ -1,4 +1,4 @@
-﻿# Environment and secrets
+# Environment and secrets
 .env
 .env.*
 
@@ -7,7 +7,7 @@ venv/
 .venv/
 
 # Python cache
-__pycache__/
+_pycache_/
 *.py[cod]
 
 # Test cache and coverage
@@ -21,3 +21,6 @@ storage/
 # IDE files
 .vscode/
 .idea/
+
+# Alembic backup files
+alembic/versions_backup/
