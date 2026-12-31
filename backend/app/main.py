@@ -1,5 +1,6 @@
 import importlib, pkgutil
 import app.models as models
+from app.api.payments_transfers import router as payments_router
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -25,6 +26,9 @@ app.add_middleware(
 )
 for router in (auth_router, home_router, profile_router, profile_api, addresses_router):
     app.include_router(router)
+
+
+app.include_router(payments_router)
 
 
 @app.get("/")
