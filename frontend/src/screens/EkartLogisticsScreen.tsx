@@ -186,6 +186,8 @@ const getPickupDates = (): string[] => {
 
 const WEIGHTS = ['0.5 kg', '1 kg', '2 kg', '5 kg', 'Custom'] as const;
 const PICKUP_DATES = getPickupDates();
+const WEIGHTS = ['0.5 kg', '1 kg', '2 kg', '5 kg', 'Custom'] as const;
+const PICKUP_DATES = ['Today, 28 Oct', 'Tomorrow, 29 Oct', '30 Oct'] as const;
 const PICKUP_SLOTS = ['09 AM - 12 PM', '01 PM - 04 PM', '05 PM - 08 PM'] as const;
 
 export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
@@ -193,6 +195,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   userInitials = 'RS',
   onHome,
   onOpenPayments,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
+  onOpenGiftVouchers,
   onOpenHelpDesk,
   onOpenProfile,
 }) => {
@@ -220,6 +225,10 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState<string>(CANCEL_REASONS[0]);
   const [isPickupCancelled, setIsPickupCancelled] = useState(false);
+  // Share & Label/QR modal state
+  const [shareOpen, setShareOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [labelModalOpen, setLabelModalOpen] = useState(false);
 
   // Header interactive state
   const [walletBalance, setWalletBalance] = useState(14250);
@@ -273,6 +282,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   const [declaredValue, setDeclaredValue] = useState('12500');
   const [insuranceEnabled, setInsuranceEnabled] = useState(true);
   const [pickupDate, setPickupDate] = useState<string>(PICKUP_DATES[0]);
+  const [pickupDate, setPickupDate] = useState<string>('Today, 28 Oct');
   const [pickupSlot, setPickupSlot] = useState<string>('01 PM - 04 PM');
 
   // Delivery address state
@@ -290,6 +300,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   };
 
   // Dynamic pickup label & QR payload (reflects live cancellation state)
+  // Replace with backend API payload once connected
   const pickupLabelData = {
     orderId: 'EK-89421-BLR',
     hub: 'Indiranagar Central Hub',
@@ -311,6 +322,10 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
       setScannedOrderOpen(true);
     }
   }, [pickupLabelData.orderId]);
+
+    slot: 'Today, 28 Oct • 02:30 PM – 03:30 PM',
+    qrPayload: `${window.location.origin}/?page=ekart&order=EK-89421-BLR`,
+  };
 
   const handleCheckPincode = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -492,6 +507,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
       {/* Toast Notification — positioned above the floating Back to Home button */}
       {toast && (
         <div className="fixed bottom-20 right-5 z-[60] bg-[#001B50] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-[#001B50] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#61F387]" />
           <span>{toast}</span>
         </div>
@@ -800,6 +818,22 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
 
         {/* Sub-nav */}
         <nav className="max-w-7xl mx-auto px-4 lg:px-6 flex items-center gap-6 overflow-x-auto text-sm border-t border-slate-100">
+          {[
+            { label: 'Home', action: onHome },
+            { label: 'E-Commerce', action: onHome },
+            { label: 'Services', action: onOpenBillsUpi },
+            { label: 'Financial Services', action: onOpenBankAccounts },
+            { label: 'Gift Cards', action: onOpenGiftVouchers },
+          ].map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => item.action?.()}
+              className="py-2.5 text-slate-600 hover:text-[#00246B] whitespace-nowrap font-medium border-b-2 border-transparent hover:border-[#00246B] transition focus:outline-none focus-visible:outline-none"
+            >
+              {item.label}
+            </button>
+          ))}
           <button
             type="button"
             className="py-2.5 text-[#00246B] font-semibold whitespace-nowrap border-b-2 border-[#00246B] flex items-center gap-1.5 focus:outline-none focus-visible:outline-none"
@@ -1187,6 +1221,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   </div>
                 </div>
                 <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-4">
                   <div>
                     <div className="text-[10px] font-bold text-slate-500 uppercase">Total Payable</div>
                     <div className="flex items-baseline gap-2">
@@ -1219,6 +1254,13 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                         <ArrowRight className="w-4 h-4 shrink-0" />
                       </>
                     )}
+                    onClick={() =>
+                      showToast(`Pickup scheduled for ${pickupDate} (${pickupSlot}) • ₹${pricing.total.toFixed(2)}`)
+                    }
+                    className="bg-[#00246B] hover:bg-[#001B50] text-white text-sm font-semibold px-6 py-3 rounded-xl flex items-center gap-2 transition"
+                  >
+                    <span>Book & Schedule Pickup</span>
+                    <Check className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -1248,6 +1290,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                           Pickup In Progress
                         </span>
                       )}
+                      <span className="bg-[#FEF3C7] text-[#9C6500] text-[10px] font-bold px-2 py-0.5 rounded">
+                        Pickup In Progress
+                      </span>
                     </div>
                     <p className="text-xs text-slate-600">
                       Office Laptops & Documents • 1.8 kg (2 items enclosed)
@@ -1256,6 +1301,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   <div className="text-left sm:text-right text-xs">
                     <div className="text-slate-500">Indiranagar Central Hub</div>
                     <div className="font-bold text-slate-900">{PICKUP_DATES[0]}</div>
+                    <div className="font-bold text-slate-900">Today, 28 Oct</div>
                   </div>
                 </div>
 
@@ -1286,6 +1332,8 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                           ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
                           : 'bg-white border-slate-300 text-[#00246B] hover:bg-slate-50'
                       }`}
+                      onClick={() => showToast('Calling E-Kart Hero Ramesh K...')}
+                      className="flex items-center gap-1.5 bg-white border border-slate-300 text-[#00246B] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-50"
                     >
                       <Phone className="w-3.5 h-3.5" /> Call Agent
                     </button>
@@ -1300,6 +1348,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                     >
                       <QrCode className="w-3.5 h-3.5" />{' '}
                       {isPickupCancelled ? 'View Cancelled QR' : 'Print Label & QR'}
+                      className="flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-50 focus:outline-none focus-visible:outline-none"
+                    >
+                      <QrCode className="w-3.5 h-3.5" /> Print Label & QR
                     </button>
                   </div>
                 </div>
@@ -1315,6 +1366,11 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                           ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
                           : 'bg-[#EBF0F9] border-blue-200 text-[#00246B] hover:bg-blue-100'
                       }`}
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => showToast('Reschedule pickup slot modal opened')}
+                      className="flex items-center gap-1.5 bg-[#EBF0F9] text-[#00246B] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-100"
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Reschedule Pickup
                     </button>
@@ -1329,6 +1385,10 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                       }`}
                     >
                       <XCircle className="w-3.5 h-3.5" /> {isPickupCancelled ? 'Cancelled' : 'Cancel Pickup'}
+                      onClick={() => showToast('Pickup cancellation requested')}
+                      className="flex items-center gap-1.5 text-red-600 text-xs font-semibold hover:underline"
+                    >
+                      <XCircle className="w-3.5 h-3.5" /> Cancel Pickup
                     </button>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
@@ -1472,6 +1532,11 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   type="button"
                   onClick={() => setShareOpen(true)}
                   className="flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-[#00246B] text-xs font-semibold px-3 py-2 rounded-lg transition focus:outline-none focus-visible:outline-none"
+              <div className="relative flex items-center justify-between gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShareOpen(true)}
+                  className="flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-[#00246B] text-xs font-semibold px-3 py-2 rounded-lg focus:outline-none focus-visible:outline-none"
                 >
                   <Share2 className="w-3.5 h-3.5" /> Share Live Tracking Link
                 </button>
@@ -1479,6 +1544,8 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   type="button"
                   onClick={() => setDisputeModalOpen(true)}
                   className="flex items-center gap-1.5 border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 text-xs font-semibold px-3 py-2 rounded-lg transition focus:outline-none focus-visible:outline-none"
+                  onClick={() => showToast('Transit dispute ticket initialized')}
+                  className="flex items-center gap-1 text-red-600 text-xs font-semibold hover:underline focus:outline-none focus-visible:outline-none"
                 >
                   <AlertTriangle className="w-3.5 h-3.5" /> Raise Transit Dispute
                 </button>
@@ -1679,6 +1746,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   isPickupCancelled ? 'opacity-60' : ''
                 }`}
               >
+            {/* Scannable QR */}
+            <div className="flex flex-col items-center bg-[#F8FAFF] border border-slate-200 rounded-xl p-4 space-y-3">
+              <div className="bg-white p-3 rounded-xl border border-slate-200">
                 <QRCodeSVG value={pickupLabelData.qrPayload} size={150} level="M" />
               </div>
               <div className="text-center space-y-0.5">
@@ -1690,6 +1760,8 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   }`}
                 >
                   Live Status: {isPickupCancelled ? 'Pickup Cancelled' : 'Pickup Scheduled'}
+                <div className="text-[10px] font-semibold text-amber-700">
+                  Demo QR • Will sync with backend AWB & OTP
                 </div>
               </div>
             </div>
@@ -1785,6 +1857,12 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
               className="w-full bg-[#00246B] hover:bg-[#001B50] text-white text-xs font-semibold py-2.5 rounded-xl transition"
             >
               Close
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="w-full bg-[#00246B] hover:bg-[#001B50] text-white text-xs font-semibold py-2.5 rounded-xl transition"
+            >
+              Print Label
             </button>
           </div>
         </div>

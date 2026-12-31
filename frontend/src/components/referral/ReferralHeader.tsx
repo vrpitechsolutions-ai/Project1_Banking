@@ -3,7 +3,27 @@ import MainNavigation from "./MainNavigation";
 import PrimaryNavigation from "./PrimaryNavigation";
 import TrustBar from "./TrustBar";
 
-function ReferralHeader() {
+interface ReferralHeaderProps {
+  onNavigateHome?: () => void;
+  onOpenProfile?: () => void;
+  onOpenPayments?: () => void;
+  onOpenGiftVouchers?: () => void;
+  onOpenBillsUpi?: () => void;
+  onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
+  onSignOut?: () => void;
+}
+
+function ReferralHeader({
+  onNavigateHome,
+  onOpenProfile,
+  onOpenPayments,
+  onOpenGiftVouchers,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
+  onOpenFintech,
+  onSignOut,
+}: ReferralHeaderProps) {
   return (
     <>
       <style>{`
@@ -20,18 +40,11 @@ function ReferralHeader() {
           background: #ffffff;
           border: none;
           border-radius: 0;
-
-          /* Important: allow mobile navigation dropdown to overflow */
           overflow: visible;
-
-          /* Keep header dropdown above dashboard hero */
           position: relative;
           z-index: 1000;
-
           font-family: Arial, Helvetica, sans-serif;
         }
-
-        /* BREADCRUMB */
 
         .ref-breadcrumb {
           width: 100%;
@@ -69,8 +82,6 @@ function ReferralHeader() {
           font-weight: 700;
         }
 
-        /* TABLET AND MOBILE */
-
         @media (max-width: 768px) {
           .ref-header-shell {
             overflow: visible;
@@ -105,37 +116,35 @@ function ReferralHeader() {
       `}</style>
 
       <header className="ref-header-shell">
+        <MainNavigation
+          onNavigateHome={onNavigateHome}
+          onOpenProfile={onOpenProfile}
+          onSignOut={onSignOut}
+        />
 
-        {/* 1. MAIN NAVIGATION */}
-        <MainNavigation />
+        <PrimaryNavigation
+          onNavigateHome={onNavigateHome}
+          onOpenProfile={onOpenProfile}
+          onOpenPayments={onOpenPayments}
+          onOpenGiftVouchers={onOpenGiftVouchers}
+          onOpenBillsUpi={onOpenBillsUpi}
+          onOpenBankAccounts={onOpenBankAccounts}
+          onOpenFintech={onOpenFintech}
+        />
 
-        {/* 2. PRIMARY NAVIGATION */}
-        <PrimaryNavigation />
-
-        {/* 3. TRUST BAR */}
         <TrustBar />
 
-        {/* 4. BREADCRUMB */}
         <div className="ref-breadcrumb">
           <div className="ref-breadcrumb-inner">
             <span>Home</span>
-
-            <span className="ref-breadcrumb-separator">
-              ›
-            </span>
-
+            <span className="ref-breadcrumb-separator">›</span>
             <span>Rewards &amp; Loyalty</span>
-
-            <span className="ref-breadcrumb-separator">
-              ›
-            </span>
-
+            <span className="ref-breadcrumb-separator">›</span>
             <span className="ref-breadcrumb-current">
               Referral Program
             </span>
           </div>
         </div>
-
       </header>
     </>
   );
