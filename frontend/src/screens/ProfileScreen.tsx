@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CircleAlert, Search } from "lucide-react";
 import AddressBookSection from "../components/profile/AddressBook";
@@ -23,6 +24,7 @@ type ProfileScreenProps = {
   userName: string;
   userInitials: string;
   onHome: () => void;
+  onOpenReferral: () => void;
   onSignOut: () => void;
   cartEntries: CartEntry[];
   onCartQuantityChange: (productId: string, quantity: number) => void;
@@ -153,6 +155,7 @@ function ProfileScreen({
   userName,
   userInitials,
   onHome,
+  onOpenReferral,
   onSignOut,
   cartEntries,
   onCartQuantityChange,
@@ -427,6 +430,7 @@ function ProfileScreen({
         onCartQuantityChange={onCartQuantityChange}
         onCartRemove={onCartRemove}
         onHome={onHome}
+        onOpenReferral={onOpenReferral}
         onScroll={scrollTo}
         onSearch={(query) => {
           setSearchQuery(query);

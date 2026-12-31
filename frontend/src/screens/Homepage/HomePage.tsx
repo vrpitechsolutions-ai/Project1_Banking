@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   ShieldCheck,
@@ -20,6 +21,7 @@ interface HomePageProps {
   userName: string;
   userInitials: string;
   onSignOut: () => void;
+  onOpenReferral: () => void;
 }
 
 const TRUST_ITEMS = [
@@ -54,6 +56,7 @@ export default function HomePage({
   userName,
   userInitials,
   onSignOut,
+  onOpenReferral,
 }: HomePageProps) {
   const [activeTab, setActiveTab] = useState<NavTabId>("home");
   const [walletAmount, setWalletAmount] = useState(12450);
@@ -61,29 +64,49 @@ export default function HomePage({
 
   useEffect(() => {
     if (!toast) return undefined;
+
     const timerId = window.setTimeout(() => setToast(""), 3000);
+
     return () => window.clearTimeout(timerId);
   }, [toast]);
 
   function handleAddMoney(amount: number) {
-    setWalletAmount((prev) => Math.round((prev + amount) * 100) / 100);
-    setToast(`Added ₹${amount.toLocaleString("en-IN")} to Bharat Pay Wallet`);
+    setWalletAmount((prev) =>
+      Math.round((prev + amount) * 100) / 100
+    );
+
+    setToast(
+      `Added ₹${amount.toLocaleString("en-IN")} to Bharat Pay Wallet`
+    );
   }
 
   function handleDebitWallet(amount: number, reason: string) {
     setWalletAmount((prev) =>
       Math.max(0, Math.round((prev - amount) * 100) / 100)
     );
+
     setToast(reason);
   }
 
   function handleTabChange(tabId: NavTabId) {
+    // Referral Dashboard navigation
+    if (tabId === "referral") {
+      setActiveTab("referral");
+      onOpenReferral();
+      return;
+    }
+
     setActiveTab(tabId);
+
+    // Existing Financial Services navigation
     if (tabId === "financial-services") {
       window.setTimeout(() => {
         document
           .getElementById("fintech-services")
-          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+          ?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
       }, 60);
     }
   }
@@ -93,6 +116,7 @@ export default function HomePage({
       setToast(`Showing ${category}`);
       return;
     }
+
     setToast(`Searching "${query}" in ${category}`);
   }
 
@@ -106,7 +130,8 @@ export default function HomePage({
       id="top"
       className="flex min-h-screen min-h-[100dvh] w-full flex-col bg-[#F5F7FB] text-[#0F172A]"
     >
-      {/* TASK 1: HEADER, NAVIGATION & STATUS STRIP + RIGHT-SIDE VERIFIED KYC SECTION */}
+      {/* HEADER, NAVIGATION & STATUS STRIP */}
+
       <div className="w-full bg-white lg:flex lg:items-stretch">
         <div className="min-w-0 lg:flex-1">
           <Header
@@ -126,7 +151,9 @@ export default function HomePage({
           <Navigation
             activeTab={activeTab}
             onTabChange={handleTabChange}
-            onLocationChange={(loc) => setToast(`Delivery updated to ${loc}`)}
+            onLocationChange={(loc) =>
+              setToast(`Delivery updated to ${loc}`)
+            }
           />
 
           <BreadcrumbBar
@@ -138,15 +165,20 @@ export default function HomePage({
         <DesktopProfileColumn
           userName={userName}
           userInitials={userInitials}
-          onProfileAction={(label) => setToast(`${label} selected (UI preview)`)}
+          onProfileAction={(label) =>
+            setToast(`${label} selected (UI preview)`)
+          }
           onSignOut={onSignOut}
         />
       </div>
 
-      {/* UNIFIED SYMMETRIC CONTAINER FOR ALL HOME SECTIONS */}
+      {/* HOMEPAGE CONTENT */}
+
       <main className="mx-auto w-full flex-1 px-4 py-5 sm:px-6 md:px-10 lg:w-[88%] lg:px-0 lg:py-6 xl:w-[85%] xl:max-w-[1180px]">
         <div className="w-full space-y-6">
-          {/* TASK 2: ACCOUNT SUMMARY & INSTANT FINTECH SERVICES */}
+
+          {/* ACCOUNT SUMMARY & FINTECH SERVICES */}
+
           <AccountSummary
             walletBalance={walletAmount}
             onAddMoney={handleAddMoney}
@@ -161,19 +193,23 @@ export default function HomePage({
           />
 
           {/* PROMO BANNER */}
+
           <Promobanner onNotify={setToast} />
 
-          {/* 2-COLUMN SECTION: E-KART DEALS (LEFT) + FINTECH & WEALTH HUB (RIGHT) */}
+          {/* E-KART DEALS + WEALTH HUB */}
+
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
             <div className="min-w-0 lg:col-span-8">
               <Productsection onNotify={setToast} />
             </div>
+
             <div className="min-w-0 lg:col-span-4">
               <Wealthhub onNotify={setToast} />
             </div>
           </div>
 
           {/* TRUST BADGES STRIP */}
+
           <section
             aria-label="Security and compliance highlights"
             className="w-full rounded-xl border border-[#E2E8F0] bg-white px-4 py-5 shadow-xs sm:px-6"
@@ -181,6 +217,7 @@ export default function HomePage({
             <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
               {TRUST_ITEMS.map((item, idx) => {
                 const Icon = item.icon;
+
                 return (
                   <div
                     key={item.title}
@@ -193,9 +230,11 @@ export default function HomePage({
                     <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#EFF4FF] text-[#0B2562]">
                       <Icon className="h-4 w-4" />
                     </div>
+
                     <h3 className="mt-2.5 text-[11px] font-bold text-[#0F172A]">
                       {item.title}
                     </h3>
+
                     <p className="mt-0.5 text-[10px] text-[#64748B]">
                       {item.description}
                     </p>
@@ -206,6 +245,8 @@ export default function HomePage({
           </section>
         </div>
       </main>
+
+      {/* TOAST MESSAGE */}
 
       {toast && (
         <div

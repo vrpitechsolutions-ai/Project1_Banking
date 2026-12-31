@@ -1,52 +1,32 @@
+import importlib, pkgutil
+import app.models as models
+
 from fastapi import FastAPI
-from contextlib import asynccontextmanager 
-
-from fastapi.middleware.cors import CORSMiddleware 
-from app.api.auth import router as auth_router 
-from app.api.home import router as home_router 
-from app.core.config import frontend_url 
-from app.db.session import Base , SessionLocal , engine
-from app.models import home as home_models 
-from app.models import user as user_models
-from app.services.home_services import seed_home_data
-
-
-@asynccontextmanager
-async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_home_data(db)
-    finally:
-        db.close()    
-    yield    
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.auth import router as auth_router
+from app.api.home import router as home_router
+from app.api.profile import router as profile_router, api as profile_api
+from app.api.addresses import router as addresses_router
+from app.core.config import frontend_url
+
+for module in pkgutil.iter_modules(models.__path__):
+    importlib.import_module("app.models." + module.name)
 
 app = FastAPI(
-    title="Bharat Commerce & Pay",
-    description="Banking Backend APIs",
-    version="1.0.0"
+    title="Bharat Commerce & Pay", description="Banking Backend APIs", version="1.0.0"
 )
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[frontend_url],
     allow_credentials=False,
-    allow_methods=["GET" , "POST" , "PATCH" , "DELETE"],
-    allow_headers= ["Authorization","Content-type"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
-
-app.include_router(auth_router)
-app.include_router(home_router)
-app.include_router(auth_router)
+for router in (auth_router, home_router, profile_router, profile_api, addresses_router):
+    app.include_router(router)
 
 
 @app.get("/")
 def home():
-    return {
-        "message": "Banking Backend API is running successfully"
-    }
-
-
-
+    return {"message": "Banking Backend API is running successfully"}

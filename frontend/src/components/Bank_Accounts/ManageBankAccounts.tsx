@@ -2,7 +2,6 @@ import { useRef, useState, type FormEvent } from "react";
 import { AlertCircle, CheckCircle2, Eye, EyeOff, LockKeyhole, Plus } from "lucide-react";
 
 import Header from "./Header";
-import Breadcrumb from "./Breadcrumb";
 import AccountSidebar, { type AccountSidebarItem } from "./AccountSidebar";
 import BankAccountCard, { type BankAccount } from "./BankAccountCard";
 import DeleteConfirmationPreview from "./DeleteConfirmationPreview";
@@ -112,9 +111,7 @@ const ManageBankAccounts = () => {
       <Header activeNav={activeNav} onSelectNav={setActiveNav} />
 
       <div className="mx-auto max-w-[1200px] px-4">
-        <Breadcrumb />
-
-        <div className="mt-3 flex flex-col gap-6 lg:flex-row lg:items-start">
+        <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start">
           <AccountSidebar activeItem={sidebarItem} onSelectItem={setSidebarItem} />
 
           <main className="min-w-0 flex-1 space-y-5">

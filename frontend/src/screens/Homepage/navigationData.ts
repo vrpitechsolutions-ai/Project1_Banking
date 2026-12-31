@@ -1,8 +1,9 @@
+
 import type { ComponentType } from "react";
 import {
   Gift,
   Home,
-  Landmark,
+  UsersRound,
   ShoppingBag,
   Store,
   Truck,
@@ -13,6 +14,7 @@ export type NavTabId =
   | "ecommerce"
   | "buy-products"
   | "financial-services"
+  | "referral"
   | "gift-cards"
   | "ekart";
 
@@ -29,7 +31,7 @@ export const NAV_ITEMS: NavItem[] = [
     id: "home",
     label: "Home",
     icon: Home,
-    breadcrumb: "E-Commerce & Financial Services",
+    breadcrumb: "E-Commerce & Referral Program",
   },
   {
     id: "ecommerce",
@@ -44,11 +46,10 @@ export const NAV_ITEMS: NavItem[] = [
     breadcrumb: "Buy Products",
   },
   {
-    id: "financial-services",
-    label: "Financial Services",
-    icon: Landmark,
-    badge: "FINTECH",
-    breadcrumb: "Financial Services",
+    id: "referral",
+    label: "Referral",
+    icon: UsersRound,
+    breadcrumb: "Referral Program",
   },
   {
     id: "gift-cards",

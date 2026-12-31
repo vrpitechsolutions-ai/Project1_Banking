@@ -1,5 +1,7 @@
+
 import { useEffect, useMemo, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
+
 import {
   ArrowRight,
   BadgeCheck,
@@ -43,6 +45,8 @@ type HomescreenProps = {
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
   onOpenHelpDesk?: () => void;
+  onOpenEkart?: () => void;
+  onOpenReferral?: () => void;
   cartEntries: CartEntry[];
   setCartEntries: Dispatch<SetStateAction<CartEntry[]>>;
 };
@@ -207,6 +211,8 @@ function Homescreen({
   onOpenBillsUpi,
   onOpenBankAccounts,
   onOpenHelpDesk,
+  onOpenEkart,
+  onOpenReferral,
   cartEntries,
   setCartEntries,
 }: HomescreenProps) {
@@ -314,6 +320,8 @@ function Homescreen({
         onOpenBillsUpi={onOpenBillsUpi}
         onOpenBankAccounts={onOpenBankAccounts}
         onOpenHelpDesk={onOpenHelpDesk}
+        onOpenEkart={onOpenEkart}
+        onOpenReferral={onOpenReferral}
       />
  
       <main className="mx-auto max-w-[1140px] px-3 pb-10 pt-3 sm:px-5 lg:px-6">
@@ -495,7 +503,10 @@ function Homescreen({
                   Smart LED TV
                 </h3>
                 <p className="mt-1 text-xs font-bold text-amber-300">
-                  ₹29,999 <span className="font-normal text-blue-100">sample price</span>
+                  ₹29,999{" "}
+                  <span className="font-normal text-blue-100">
+                    sample price
+                  </span>
                 </p>
                 <p className="text-[8px] leading-relaxed text-blue-100">
                   EMI examples subject to lender eligibility.
@@ -840,3 +851,5 @@ function HomeTrustSection() {
  
 export default Homescreen;
  
+
+export default Homescreen;
