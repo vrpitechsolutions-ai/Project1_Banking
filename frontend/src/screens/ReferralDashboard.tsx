@@ -24,7 +24,25 @@ import ReferralActivity from "../components/referral/ReferralActivity";
 import ReferralFAQ from "../components/referral/ReferralFAQ";
 import ReferralFooter from "../components/referral/ReferralFooter";
 
-function ReferralDashboard() {
+interface ReferralDashboardProps {
+  onNavigateHome?: () => void;
+  onOpenProfile?: () => void;
+  onOpenPayments?: () => void;
+  onOpenGiftVouchers?: () => void;
+  onOpenBillsUpi?: () => void;
+  onOpenBankAccounts?: () => void;
+  onSignOut?: () => void;
+}
+
+function ReferralDashboard({
+  onNavigateHome,
+  onOpenProfile,
+  onOpenPayments,
+  onOpenGiftVouchers,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
+  onSignOut,
+}: ReferralDashboardProps) {
   const scrollToReferralHub = () => {
     document.getElementById("referral-hub-section")?.scrollIntoView({
       behavior: "smooth",
@@ -56,7 +74,6 @@ function ReferralDashboard() {
           box-sizing: border-box;
         }
 
-        /* HERO SECTION */
         .referral-hero {
           width: 100%;
           min-height: 416px;
@@ -209,7 +226,6 @@ function ReferralDashboard() {
           flex-shrink: 0;
         }
 
-        /* REWARD CARD */
         .referral-hero-right {
           width: 405px;
           flex-shrink: 0;
@@ -339,7 +355,6 @@ function ReferralDashboard() {
           font-weight: 700;
         }
 
-        /* STATISTICS */
         .referral-stats-grid {
           width: 100%;
           display: grid;
@@ -478,12 +493,10 @@ function ReferralDashboard() {
           color: #806000;
         }
 
-        /* FAQ TO FOOTER SPACING */
         .referral-page > footer {
           margin-top: 20px !important;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 1100px) {
           .referral-content {
             padding: 0 20px;
@@ -565,10 +578,17 @@ function ReferralDashboard() {
       `}</style>
 
       <div className="referral-page">
-        <ReferralHeader />
+        <ReferralHeader
+          onNavigateHome={onNavigateHome}
+          onOpenProfile={onOpenProfile}
+          onOpenPayments={onOpenPayments}
+          onOpenGiftVouchers={onOpenGiftVouchers}
+          onOpenBillsUpi={onOpenBillsUpi}
+          onOpenBankAccounts={onOpenBankAccounts}
+          onSignOut={onSignOut}
+        />
 
         <main className="referral-content">
-          {/* 1. HERO SECTION */}
           <section className="referral-hero">
             <div className="referral-hero-left">
               <div className="referral-club-badge">
@@ -635,7 +655,6 @@ function ReferralDashboard() {
               </div>
             </div>
 
-            {/* REWARD CARD */}
             <div className="referral-hero-right">
               <div className="referral-earn-badge">
                 <Lightbulb size={15} />
@@ -673,12 +692,10 @@ function ReferralDashboard() {
             </div>
           </section>
 
-          {/* 2. REFERRAL HUB */}
           <div id="referral-hub-section">
             <ReferralHub />
           </div>
 
-          {/* 3. STATISTICS CARDS */}
           <section className="referral-stats-grid">
             <div className="referral-stat-card">
               <div className="referral-stat-top">
@@ -769,22 +786,17 @@ function ReferralDashboard() {
             </div>
           </section>
 
-          {/* 4. HOW BHARAT REFERRALS WORK */}
           <div id="referral-steps-section">
             <ReferralSteps />
           </div>
 
-          {/* 5. TIER BENEFITS & MILESTONES */}
           <ReferralTiers />
 
-          {/* 6. REFERRAL ACTIVITY TRACKER & TOP REFERRERS */}
           <ReferralActivity />
 
-          {/* 7. FREQUENTLY ASKED QUESTIONS */}
           <ReferralFAQ />
         </main>
 
-        {/* 8. FOOTER - 20PX SPACE AFTER FAQ */}
         <ReferralFooter />
       </div>
     </>
