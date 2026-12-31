@@ -26,6 +26,7 @@ function PrimaryNavigation({
   onOpenProfile,
   onOpenPayments,
   onOpenGiftVouchers,
+  onOpenBillsUpi,
   onOpenBankAccounts,
 }: PrimaryNavigationProps) {
   const [supportOpen, setSupportOpen] = useState(false);
@@ -58,6 +59,7 @@ function PrimaryNavigation({
       case "My Services":
         // Navigate to Payments & Transfers screen
         onOpenPayments?.();
+        onOpenBillsUpi?.();
         break;
 
       case "Profile":
@@ -83,6 +85,7 @@ function PrimaryNavigation({
 
   const handleSupportClick = (section: string) => {
     closeMobileMenu();
+
     console.log("Support:", section);
   };
 

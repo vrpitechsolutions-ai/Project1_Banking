@@ -384,7 +384,7 @@ export default function GiftVouchersScreen() {
                 key={cat.id}
                 type="button"
                 onClick={() => {
-                  handleCategoryChange(cat.id);
+                  handleCategoryChange(cat.id as Parameters<typeof handleCategoryChange>[0]);
                   setActiveTab("gift-cards");
                 }}
                 className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-[#173B82] hover:shadow-md"
