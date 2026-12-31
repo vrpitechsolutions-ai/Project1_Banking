@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Bell,
@@ -26,6 +27,7 @@ type ProfileHeaderProps = {
   onCartQuantityChange: (productId: string, quantity: number) => void;
   onCartRemove: (productId: string) => void;
   onHome: () => void;
+  onOpenReferral: () => void;
   onScroll: (section: string) => void;
   onSearch: (query: string) => void;
   onLogout: () => void;
@@ -49,6 +51,7 @@ function ProfileHeader({
   onCartQuantityChange,
   onCartRemove,
   onHome,
+  onOpenReferral,
   onScroll,
   onSearch,
   onLogout,
@@ -108,16 +111,26 @@ function ProfileHeader({
   const navigate = (section: string) => {
     setMobileMenuOpen(false);
     setOpenPanel(null);
+
     if (section === "ecommerce") {
       onHome();
       return;
     }
-    if (section === "profile" || section === "support") {
-      onScroll(section === "profile" ? "personal-information" : "support-desk");
+
+    if (section === "referral") {
+      onOpenReferral();
       return;
     }
+
+    if (section === "profile" || section === "support") {
+      onScroll(
+        section === "profile" ? "personal-information" : "support-desk",
+      );
+      return;
+    }
+
     onPlaceholder(
-      section === "referral" ? "Referral Program" : "My Services",
+      "My Services",
       "This destination is not connected yet. No referral or service request has been created.",
     );
   };
@@ -209,7 +222,9 @@ function ProfileHeader({
             >
               <MapPin className="h-4 w-4 text-amber-600" />
               <span>
-                <span className="block text-[9px] text-slate-500">Deliver to</span>
+                <span className="block text-[9px] text-slate-500">
+                  Deliver to
+                </span>
                 <span className="block max-w-32 truncate font-semibold text-slate-800">
                   {location}
                 </span>
@@ -283,7 +298,9 @@ function ProfileHeader({
             >
               <MapPin className="h-4 w-4 shrink-0 text-amber-600" />
               <span className="truncate">Deliver to {location}</span>
-              <span className="shrink-0 font-semibold text-blue-800">Change</span>
+              <span className="shrink-0 font-semibold text-blue-800">
+                Change
+              </span>
             </button>
             <button
               type="button"

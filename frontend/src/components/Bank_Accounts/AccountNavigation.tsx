@@ -15,10 +15,11 @@ interface AccountNavigationProps {
 }
 
 const AccountNavigation = ({ activeItem: controlledActive, onSelectItem }: AccountNavigationProps) => {
-  const [internalActive, setInternalActive] = useState("Bank Accounts");
+  const [internalActive, setActiveItem] = useState("Bank Accounts");
   const activeItem = controlledActive ?? internalActive;
-  const setActiveItem = (item: string) => {
-    setInternalActive(item);
+
+  const handleClick = (item: string) => {
+    setActiveItem(item);
     onSelectItem?.(item);
   };
 
@@ -33,7 +34,7 @@ const AccountNavigation = ({ activeItem: controlledActive, onSelectItem }: Accou
               <button
                 key={item}
                 type="button"
-                onClick={() => setActiveItem(item)}
+                onClick={() => handleClick(item)}
                 className={`h-full text-[11px] font-medium whitespace-nowrap border-b-2 transition-colors ${
                   active
                     ? "text-[#183C86] border-[#183C86] font-semibold"

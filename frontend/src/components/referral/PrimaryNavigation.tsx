@@ -11,7 +11,24 @@ import {
   FileText,
 } from "lucide-react";
 
-function PrimaryNavigation() {
+interface PrimaryNavigationProps {
+  onNavigateHome?: () => void;
+  onOpenProfile?: () => void;
+  onOpenPayments?: () => void;
+  onOpenGiftVouchers?: () => void;
+  onOpenBillsUpi?: () => void;
+  onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
+}
+
+function PrimaryNavigation({
+  onNavigateHome,
+  onOpenProfile,
+  onOpenPayments,
+  onOpenGiftVouchers,
+  onOpenBillsUpi,
+  onOpenBankAccounts,
+}: PrimaryNavigationProps) {
   const [supportOpen, setSupportOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -34,14 +51,41 @@ function PrimaryNavigation() {
   const handleNavigation = (section: string) => {
     closeMobileMenu();
 
-    // TODO: Connect actual application routes.
-    console.log("Navigation:", section);
+    switch (section) {
+      case "E-Commerce":
+        onNavigateHome?.();
+        break;
+
+      case "My Services":
+        // Navigate to Payments & Transfers screen
+        onOpenPayments?.();
+        onOpenBillsUpi?.();
+        break;
+
+      case "Profile":
+        onOpenProfile?.();
+        break;
+
+      case "Payments":
+        onOpenPayments?.();
+        break;
+
+      case "Gift Vouchers":
+        onOpenGiftVouchers?.();
+        break;
+
+      case "Bank Accounts":
+        onOpenBankAccounts?.();
+        break;
+
+      default:
+        console.log("Navigation:", section);
+    }
   };
 
   const handleSupportClick = (section: string) => {
     closeMobileMenu();
 
-    // TODO: Connect actual support routes.
     console.log("Support:", section);
   };
 
@@ -76,8 +120,6 @@ function PrimaryNavigation() {
           position: relative;
         }
 
-        /* NAVIGATION LINKS */
-
         .ref-primary-links {
           height: 100%;
           display: flex;
@@ -105,8 +147,6 @@ function PrimaryNavigation() {
           color: #092d78;
         }
 
-        /* ACTIVE REFERRAL LINK */
-
         .ref-active-link {
           height: 100%;
           display: flex;
@@ -132,8 +172,6 @@ function PrimaryNavigation() {
           font-size: 11px;
           font-weight: 700;
         }
-
-        /* SUPPORT DROPDOWN */
 
         .ref-support-wrapper {
           height: 100%;
@@ -188,8 +226,6 @@ function PrimaryNavigation() {
           color: #092d78;
         }
 
-        /* CASHOUT */
-
         .ref-cashout {
           display: flex;
           align-items: center;
@@ -205,8 +241,6 @@ function PrimaryNavigation() {
           flex-shrink: 0;
         }
 
-        /* MOBILE MENU BUTTON */
-
         .ref-primary-mobile-toggle {
           display: none;
           align-items: center;
@@ -221,13 +255,9 @@ function PrimaryNavigation() {
           flex-shrink: 0;
         }
 
-        /* MOBILE BACKDROP */
-
         .ref-mobile-menu-backdrop {
           display: none;
         }
-
-        /* TABLET */
 
         @media (max-width: 1050px) {
           .ref-primary-inner {
@@ -243,8 +273,6 @@ function PrimaryNavigation() {
             font-size: 11px;
           }
         }
-
-        /* MOBILE */
 
         @media (max-width: 768px) {
           .ref-primary-nav {
@@ -268,8 +296,6 @@ function PrimaryNavigation() {
             display: none;
           }
 
-          /* DARK BACKDROP */
-
           .ref-mobile-menu-backdrop {
             display: block;
             position: fixed;
@@ -280,31 +306,24 @@ function PrimaryNavigation() {
             -webkit-tap-highlight-color: transparent;
           }
 
-          /* MOBILE NAVIGATION MENU */
-
           .ref-primary-links.mobile-open {
             position: absolute;
             top: 100%;
             left: 0;
             right: 0;
-
             height: auto;
             max-height: calc(100vh - 150px);
             overflow-y: auto;
             overflow-x: hidden;
             overscroll-behavior: contain;
-
             display: flex;
             flex-direction: column;
             align-items: stretch;
             gap: 0;
-
             padding: 8px 12px 12px;
-
             background: #ffffff;
             border-bottom: 1px solid #d7d7d7;
             box-shadow: 0 8px 18px rgba(0,0,0,0.16);
-
             z-index: 100001;
           }
 
@@ -313,15 +332,11 @@ function PrimaryNavigation() {
             width: 100%;
             min-height: 45px;
             height: auto;
-
             display: flex;
             align-items: center;
             justify-content: flex-start;
-
             padding: 0 10px;
-
             border-bottom: 1px solid #eeeeee;
-
             font-family: inherit;
             font-size: 13px;
             text-align: left;
@@ -330,8 +345,6 @@ function PrimaryNavigation() {
           .ref-primary-links.mobile-open .ref-active-link {
             border-bottom: 2px solid #f3b72d;
           }
-
-          /* MOBILE SUPPORT */
 
           .ref-primary-links.mobile-open .ref-support-wrapper {
             width: 100%;
@@ -352,8 +365,6 @@ function PrimaryNavigation() {
             border-radius: 5px;
             border: 1px solid #eeeeee;
           }
-
-          /* CASHOUT */
 
           .ref-cashout {
             margin-left: auto;
@@ -379,8 +390,6 @@ function PrimaryNavigation() {
         }
       `}</style>
 
-      {/* MOBILE BACKDROP */}
-
       {mobileMenuOpen && (
         <div
           className="ref-mobile-menu-backdrop"
@@ -391,9 +400,6 @@ function PrimaryNavigation() {
 
       <div className="ref-primary-nav">
         <div className="ref-primary-inner">
-
-          {/* HAMBURGER BUTTON */}
-
           <button
             type="button"
             className="ref-primary-mobile-toggle"
@@ -415,8 +421,6 @@ function PrimaryNavigation() {
               <Menu size={19} />
             )}
           </button>
-
-          {/* PRIMARY NAVIGATION */}
 
           <nav
             id="ref-primary-menu"
@@ -440,7 +444,6 @@ function PrimaryNavigation() {
               aria-current="page"
             >
               <span>Referral Program</span>
-
               <span className="ref-earn-badge">
                 Earn ₹250
               </span>
@@ -461,8 +464,6 @@ function PrimaryNavigation() {
             >
               Profile
             </button>
-
-            {/* SUPPORT */}
 
             <div className="ref-support-wrapper">
               <button
@@ -524,26 +525,22 @@ function PrimaryNavigation() {
                     }
                   >
                     <FileText size={15} />
-                    Terms & Conditions
+                    Terms &amp; Conditions
                   </button>
                 </div>
               )}
             </div>
           </nav>
 
-          {/* CASHOUT INFORMATION */}
-
           <div className="ref-cashout">
             <ShieldCheck
               className="ref-cashout-icon"
               size={14}
             />
-
             <span>
               Instant UPI &amp; RuPay Cashout Enabled
             </span>
           </div>
-
         </div>
       </div>
     </>
