@@ -19,9 +19,6 @@ import HelpDeskScreen from "./screens/HelpDeskScreen";
 import type { CartEntry } from "./components/home/CartDrawer";
  
 import { EkartLogisticsScreen } from "./screens/EkartLogisticsScreen";
-import HelpDeskScreen from "./screens/HelpDeskScreen";
-
-import type { CartEntry } from "./components/home/CartDrawer";
 
 type AppScreen =
   | "home"
@@ -30,7 +27,6 @@ type AppScreen =
   | "gift-vouchers"
   | "bills-upi"
   | "bank-accounts"
-  | "referral";
   | "referral"
   | "help-desk";
 
@@ -69,19 +65,6 @@ function App() {
  
   const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
-  const [activeScreen, setActiveScreen] = useState<
-    | "home"
-    | "profile"
-    | "payments"
-    | "gift-vouchers"
-    | "bills-upi"
-    | "bank-accounts"
-    | "help-desk"
-  >("home");
- 
-    | "ekart"
-  >("home");
-  const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
   const [activeScreen, setActiveScreen] = useState<AppScreen | "ekart">("home");
 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
@@ -90,11 +73,6 @@ function App() {
  
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
-  const isBankUPIPreview = currentPage === "bank-upi";
-  const isEkartPreview = currentPage === "ekart";
-  const isHomePagePreview = currentPage === "home";
-  const isBankUPIPreview = currentPage === "bank-upi";
-
   const isBankUPIPreview = currentPage === "bank-upi";
   const isEkartPreview = currentPage === "ekart";
   const isHomePagePreview = currentPage === "home";
@@ -241,13 +219,18 @@ function App() {
     }
 
     return (
-      <HomePage
+      <HomeScreen
         userName={userName}
         userInitials={getInitials(userName)}
         onSignOut={handleSignOut}
+        onOpenProfile={() => setActiveScreen("profile")}
         onOpenReferral={() => setIsHomepageReferralOpen(true)}
+        cartEntries={cartEntries}
+        setCartEntries={setCartEntries}
       />
     );
+  }
+
   // E-Kart Logistics Preview (?page=ekart)
   if (isEkartPreview) {
     return (
@@ -329,12 +312,6 @@ function App() {
               userName={displayName}
               userInitials={getInitials(displayName)}
               onSignOut={handleSignOut}
-              onOpenProfile={() => setActiveScreen("profile")}
-              onOpenPayments={() => setActiveScreen("payments")}
-              onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
-              onOpenBillsUpi={() => setActiveScreen("bills-upi")}
-              onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
-              onOpenEkart={() => setActiveScreen("ekart")}
               onOpenProfile={navigateToProfile}
               onOpenPayments={navigateToPayments}
               onOpenGiftVouchers={navigateToGiftVouchers}
@@ -421,7 +398,6 @@ function App() {
             />
             <button
               type="button"
-              onClick={() => setActiveScreen("home")}
               onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
@@ -450,14 +426,6 @@ function App() {
             >
               ← Back to Home
             </button>
-            <Footerhomepage />
-          </>
-        ) : activeScreen === "help-desk" ? (
-          <>
-            <HelpDeskScreen
-              userName={displayName}
-              onHome={() => setActiveScreen("home")}
-            />
             <Footerhomepage />
           </>
         ) : (
@@ -503,7 +471,4 @@ function App() {
   );
 }
  
-export default App;
- 
-
 export default App;
