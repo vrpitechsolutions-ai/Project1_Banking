@@ -3,7 +3,7 @@ import app.models as models
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
+from app.api.routes.referral import router as referral_router
 from app.api.auth import router as auth_router
 from app.api.home import router as home_router
 from app.api.profile import router as profile_router, api as profile_api
@@ -23,7 +23,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],
 )
-for router in (auth_router, home_router, profile_router, profile_api, addresses_router):
+for router in (auth_router, home_router, profile_router, profile_api, addresses_router, referral_router):
     app.include_router(router)
 
 
