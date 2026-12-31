@@ -1,2 +1,25 @@
+﻿# Local environment and secrets
+.env
+.env.*
+
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Test cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Uploaded runtime files
+backend/storage/
+
+# IDE files
+.vscode/
+.idea/
 /dist/
 /node_modules/
