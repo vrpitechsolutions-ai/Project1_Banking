@@ -538,6 +538,16 @@ function HomeHeader({
                   type="button"
                   onClick={() => {
                     setMobileNavOpen(false);
+                    onOpenHelpDesk?.();
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-blue-800 hover:bg-blue-50"
+                >
+                  Help Desk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
                     onAction(
                       "Voice search",
                       "Voice search is not integrated yet. You can use the search box instead.",

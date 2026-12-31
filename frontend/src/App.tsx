@@ -64,6 +64,15 @@ function App() {
   const [userName, setUserName] = useState("Customer");
   const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
+  const [activeScreen, setActiveScreen] = useState<
+    | "home"
+    | "profile"
+    | "payments"
+    | "gift-vouchers"
+    | "bills-upi"
+    | "bank-accounts"
+    | "ekart"
+  >("home");
   const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
   const [activeScreen, setActiveScreen] = useState<AppScreen | "ekart">("home");
 
@@ -73,6 +82,8 @@ function App() {
  
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
+  const isBankUPIPreview = currentPage === "bank-upi";
+  const isEkartPreview = currentPage === "ekart";
   const isHomePagePreview = currentPage === "home";
   const isBankUPIPreview = currentPage === "bank-upi";
 
@@ -167,6 +178,7 @@ function App() {
     return <BankAndUPI />;
   }
 
+  // Gift Vouchers Preview
   if (isReferralPreview) {
     return <ReferralDashboard />;
   }
@@ -175,6 +187,7 @@ function App() {
     return <GiftVouchersScreen />;
   }
 
+  // Bank Accounts Preview
   if (currentPage === "bank-accounts") {
     return <ManageBankAccounts />;
   }
@@ -300,6 +313,12 @@ function App() {
               userName={displayName}
               userInitials={getInitials(displayName)}
               onSignOut={handleSignOut}
+              onOpenProfile={() => setActiveScreen("profile")}
+              onOpenPayments={() => setActiveScreen("payments")}
+              onOpenGiftVouchers={() => setActiveScreen("gift-vouchers")}
+              onOpenBillsUpi={() => setActiveScreen("bills-upi")}
+              onOpenBankAccounts={() => setActiveScreen("bank-accounts")}
+              onOpenEkart={() => setActiveScreen("ekart")}
               onOpenProfile={navigateToProfile}
               onOpenPayments={navigateToPayments}
               onOpenGiftVouchers={navigateToGiftVouchers}
@@ -386,6 +405,7 @@ function App() {
             />
             <button
               type="button"
+              onClick={() => setActiveScreen("home")}
               onClick={navigateToHome}
               className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
             >
