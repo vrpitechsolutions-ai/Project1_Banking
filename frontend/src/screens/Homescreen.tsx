@@ -725,6 +725,7 @@ function Homescreen({
             </button>
           </div>
         </section>
+ 
       </main>
  
       <HomeTrustSection />
@@ -847,5 +848,8 @@ function HomeTrustSection() {
     </section>
   );
 }
+ 
+export default Homescreen;
+ 
 
 export default Homescreen;

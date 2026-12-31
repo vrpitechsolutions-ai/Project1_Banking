@@ -14,6 +14,10 @@ import HomeScreen from "./screens/Homescreen";
 import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 import PaymentsAndTransfersScreen from "./screens/PaymentsAndTransfersScreen";
 import ProfileScreen from "./screens/ProfileScreen";
+import HelpDeskScreen from "./screens/HelpDeskScreen";
+ 
+import type { CartEntry } from "./components/home/CartDrawer";
+ 
 import { EkartLogisticsScreen } from "./screens/EkartLogisticsScreen";
 import HelpDeskScreen from "./screens/HelpDeskScreen";
 
@@ -62,6 +66,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
+ 
   const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
   const [activeScreen, setActiveScreen] = useState<
@@ -71,6 +76,9 @@ function App() {
     | "gift-vouchers"
     | "bills-upi"
     | "bank-accounts"
+    | "help-desk"
+  >("home");
+ 
     | "ekart"
   >("home");
   const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
@@ -104,6 +112,7 @@ function App() {
     setIsDemoPreview(true);
     setActiveScreen("home");
   }
+ 
 
   function handleCartQuantityChange(productId: string, quantity: number) {
     setCartEntries((current) =>
@@ -129,6 +138,12 @@ function App() {
     setActiveScreen("home");
     setIsHomepageReferralOpen(false);
   }
+ 
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+ 
 
   // Navigation callbacks
   const navigateToHome = () => {
@@ -186,7 +201,7 @@ function App() {
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
   }
-
+ 
   // Bank Accounts Preview
   if (currentPage === "bank-accounts") {
     return <ManageBankAccounts />;
@@ -269,6 +284,7 @@ function App() {
   if (isReferralPreview) {
     return <ReferralDashboard />;
   }
+ 
 
   // Homepage preview with Referral Dashboard
   if (isHomePagePreview) {
@@ -436,6 +452,14 @@ function App() {
             </button>
             <Footerhomepage />
           </>
+        ) : activeScreen === "help-desk" ? (
+          <>
+            <HelpDeskScreen
+              userName={displayName}
+              onHome={() => setActiveScreen("home")}
+            />
+            <Footerhomepage />
+          </>
         ) : (
           <ProfileScreen
             userName={displayName}
@@ -478,5 +502,8 @@ function App() {
     </div>
   );
 }
+ 
+export default App;
+ 
 
 export default App;
