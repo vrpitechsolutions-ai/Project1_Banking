@@ -14,10 +14,11 @@ import HomeScreen from "./screens/Homescreen";
 import ManageBankAccounts from "./components/Bank_Accounts/ManageBankAccounts";
 import PaymentsAndTransfersScreen from "./screens/PaymentsAndTransfersScreen";
 import ProfileScreen from "./screens/ProfileScreen";
-import { EkartLogisticsScreen } from "./screens/EkartLogisticsScreen";
 import HelpDeskScreen from "./screens/HelpDeskScreen";
-
+ 
 import type { CartEntry } from "./components/home/CartDrawer";
+ 
+import { EkartLogisticsScreen } from "./screens/EkartLogisticsScreen";
 
 type AppScreen =
   | "home"
@@ -61,6 +62,7 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isDemoPreview, setIsDemoPreview] = useState(false);
   const [userName, setUserName] = useState("Customer");
+ 
   const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
   const [activeScreen, setActiveScreen] = useState<AppScreen | "ekart">("home");
@@ -88,6 +90,7 @@ function App() {
     setIsDemoPreview(true);
     setActiveScreen("home");
   }
+ 
 
   function handleCartQuantityChange(productId: string, quantity: number) {
     setCartEntries((current) =>
@@ -113,6 +116,12 @@ function App() {
     setActiveScreen("home");
     setIsHomepageReferralOpen(false);
   }
+ 
+  // Bank and UPI standalone preview
+  if (isBankUPIPreview) {
+    return <BankAndUPI />;
+  }
+ 
 
   // Navigation callbacks
   const navigateToHome = () => {
@@ -124,6 +133,7 @@ function App() {
     setActiveScreen("profile");
   };
 
+  // My Services navigates to Payments & Transfers
   const navigateToPayments = () => {
     setActiveScreen("payments");
   };
@@ -145,6 +155,7 @@ function App() {
     setIsHomepageReferralOpen(false);
   };
 
+  // Referral navigation props
   const referralNavigationProps = {
     onNavigateHome: navigateToHome,
     onOpenProfile: navigateToProfile,
@@ -161,6 +172,20 @@ function App() {
   }
 
   // Gift Vouchers Preview
+  if (isReferralPreview) {
+    return <ReferralDashboard />;
+  }
+
+  if (isGiftVouchersPreview) {
+    return <GiftVouchersScreen />;
+  }
+ 
+  // Bank Accounts Preview
+  if (currentPage === "bank-accounts") {
+    return <ManageBankAccounts />;
+  }
+
+  // Gift Vouchers Preview
   if (isGiftVouchersPreview) {
     return <GiftVouchersScreen />;
   }
@@ -173,6 +198,37 @@ function App() {
   // Payments & Transfers Preview
   if (currentPage === "payments") {
     return <PaymentsAndTransfersScreen />;
+  }
+
+  // Homepage preview with Referral Dashboard
+  if (isHomePagePreview) {
+    if (isHomepageReferralOpen) {
+      return (
+        <div className="min-h-screen bg-[#F5F7FB]">
+          <ReferralDashboard {...referralNavigationProps} />
+
+          <button
+            type="button"
+            onClick={() => setIsHomepageReferralOpen(false)}
+            className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+          >
+            ← Back to Home
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <HomeScreen
+        userName={userName}
+        userInitials={getInitials(userName)}
+        onSignOut={handleSignOut}
+        onOpenProfile={() => setActiveScreen("profile")}
+        onOpenReferral={() => setIsHomepageReferralOpen(true)}
+        cartEntries={cartEntries}
+        setCartEntries={setCartEntries}
+      />
+    );
   }
 
   // E-Kart Logistics Preview (?page=ekart)
@@ -211,6 +267,7 @@ function App() {
   if (isReferralPreview) {
     return <ReferralDashboard />;
   }
+ 
 
   // Homepage preview with Referral Dashboard
   if (isHomePagePreview) {
@@ -307,6 +364,8 @@ function App() {
           </>
         ) : activeScreen === "bank-accounts" ? (
           <>
+            <ManageBankAccounts />
+
             <div onClickCapture={(e) => {
               const el = (e.target as HTMLElement).closest("a, button");
               if (el?.textContent?.trim() === "Home") {
@@ -411,5 +470,5 @@ function App() {
     </div>
   );
 }
-
+ 
 export default App;

@@ -179,14 +179,16 @@ function HomeHeader({
       return;
     }
     if (target === "e-kart" && onOpenEkart) {
-      setOpenPanel(null);
-      setMobileNavOpen(false);
-      setActiveNav(target);
+
+      setActiveNav("e-kart");
+
       onOpenEkart();
+
       return;
+
     }
-    setOpenPanel(null);
-    setMobileNavOpen(false);
+ 
+
     setActiveNav(target);
 
     document
@@ -474,6 +476,7 @@ function HomeHeader({
               <span>/</span>
               <span>Unified Super-App Hub</span>
               <span>/</span>
+              <span>E-Commerce &amp; Referral Program</span>
               <span>E-Commerce & Financial Services</span>
             </div>
 
@@ -516,6 +519,26 @@ function HomeHeader({
                   Scan QR
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onOpenHelpDesk?.();
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-blue-800 hover:bg-blue-50"
+                >
+                  Help Desk
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    onOpenHelpDesk?.();
+                  }}
+                  className="rounded-lg px-3 py-2.5 text-left text-sm font-semibold text-blue-800 hover:bg-blue-50"
+                >
+                  Help Desk
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -857,5 +880,5 @@ function HomeHeader({
     </>
   );
 }
-
+ 
 export default HomeHeader;

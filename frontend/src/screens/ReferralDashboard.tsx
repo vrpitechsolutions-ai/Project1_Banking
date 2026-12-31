@@ -1,4 +1,3 @@
-
 import {
   ArrowRight,
   CircleHelp,
@@ -31,6 +30,7 @@ interface ReferralDashboardProps {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
   onSignOut?: () => void;
 }
 
@@ -41,6 +41,7 @@ function ReferralDashboard({
   onOpenGiftVouchers,
   onOpenBillsUpi,
   onOpenBankAccounts,
+  onOpenFintech,
   onSignOut,
 }: ReferralDashboardProps) {
   const scrollToReferralHub = () => {
@@ -585,6 +586,7 @@ function ReferralDashboard({
           onOpenGiftVouchers={onOpenGiftVouchers}
           onOpenBillsUpi={onOpenBillsUpi}
           onOpenBankAccounts={onOpenBankAccounts}
+          onOpenFintech={onOpenFintech}
           onSignOut={onSignOut}
         />
 
