@@ -158,8 +158,34 @@ const CATEGORIES: { id: CategoryId; label: string; icon: React.ReactNode; baseRa
   { id: 'fragile', label: 'Fragile', icon: <AlertTriangle className="w-3.5 h-3.5" />, baseRate: 180 },
 ];
 
+const DISPUTE_REASONS = [
+  'Shipment delayed / stuck',
+  'Package damaged or tampered',
+  'Lost / missing consignment',
+  'Wrong address / delivery issue',
+] as const;
+
+const CANCEL_REASONS = [
+  'Changed my mind / no longer needed',
+  'Need to update package details or address',
+  'Pickup time slot does not work',
+  'Booked by mistake',
+] as const;
+
+const getPickupDates = (): string[] => {
+  const format = (offsetDays: number) => {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+    if (offsetDays === 0) return `Today, ${label}`;
+    if (offsetDays === 1) return `Tomorrow, ${label}`;
+    return label;
+  };
+  return [format(0), format(1), format(2)];
+};
+
 const WEIGHTS = ['0.5 kg', '1 kg', '2 kg', '5 kg', 'Custom'] as const;
-const PICKUP_DATES = ['Today, 28 Oct', 'Tomorrow, 29 Oct', '30 Oct'] as const;
+const PICKUP_DATES = getPickupDates();
 const PICKUP_SLOTS = ['09 AM - 12 PM', '01 PM - 04 PM', '05 PM - 08 PM'] as const;
 
 export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
@@ -167,9 +193,6 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   userInitials = 'RS',
   onHome,
   onOpenPayments,
-  onOpenBillsUpi,
-  onOpenBankAccounts,
-  onOpenGiftVouchers,
   onOpenHelpDesk,
   onOpenProfile,
 }) => {
@@ -178,10 +201,25 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   const [activeConsignmentId, setActiveConsignmentId] = useState<ConsignmentId>('EK-92041-IN');
   const [showEwayLogs, setShowEwayLogs] = useState(false);
 
-  // Share & Label/QR modal state
+  // Share, Label/QR & Scan Result modal state
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const [labelModalOpen, setLabelModalOpen] = useState(false);
+  const [scannedOrderOpen, setScannedOrderOpen] = useState(false);
+
+  // Booking confirmation modal & status state
+  const [confirmBookingOpen, setConfirmBookingOpen] = useState(false);
+  const [isPickupBooked, setIsPickupBooked] = useState(false);
+
+  // Transit dispute modal state
+  const [disputeModalOpen, setDisputeModalOpen] = useState(false);
+  const [disputeReason, setDisputeReason] = useState<string>(DISPUTE_REASONS[0]);
+  const [disputeNotes, setDisputeNotes] = useState('');
+
+  // Cancel pickup modal & status state
+  const [cancelModalOpen, setCancelModalOpen] = useState(false);
+  const [cancelReason, setCancelReason] = useState<string>(CANCEL_REASONS[0]);
+  const [isPickupCancelled, setIsPickupCancelled] = useState(false);
 
   // Header interactive state
   const [walletBalance, setWalletBalance] = useState(14250);
@@ -234,7 +272,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
   const [dims, setDims] = useState({ l: '25', w: '18', h: '10' });
   const [declaredValue, setDeclaredValue] = useState('12500');
   const [insuranceEnabled, setInsuranceEnabled] = useState(true);
-  const [pickupDate, setPickupDate] = useState<string>('Today, 28 Oct');
+  const [pickupDate, setPickupDate] = useState<string>(PICKUP_DATES[0]);
   const [pickupSlot, setPickupSlot] = useState<string>('01 PM - 04 PM');
 
   // Delivery address state
@@ -251,14 +289,28 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
     setTimeout(() => setToast(null), 3000);
   };
 
-  // Replace with backend API payload once connected
+  // Dynamic pickup label & QR payload (reflects live cancellation state)
   const pickupLabelData = {
     orderId: 'EK-89421-BLR',
     hub: 'Indiranagar Central Hub',
     agent: 'Ramesh K.',
-    slot: 'Today, 28 Oct • 02:30 PM – 03:30 PM',
-    qrPayload: `${window.location.origin}/?page=ekart&order=EK-89421-BLR`,
+    slot: `${PICKUP_DATES[0]} • 02:30 PM – 03:30 PM`,
+    status: isPickupCancelled ? 'CANCELLED' : 'PICKUP_SCHEDULED',
+    qrPayload: `${window.location.origin}/?page=ekart&order=EK-89421-BLR&status=${
+      isPickupCancelled ? 'CANCELLED' : 'PICKUP_SCHEDULED'
+    }`,
   };
+
+  // Handle real QR scans opening the URL with ?order=EK-89421-BLR
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('order') === pickupLabelData.orderId) {
+      if (params.get('status') === 'CANCELLED') {
+        setIsPickupCancelled(true);
+      }
+      setScannedOrderOpen(true);
+    }
+  }, [pickupLabelData.orderId]);
 
   const handleCheckPincode = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -395,6 +447,20 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
     }
   };
 
+  const handleSubmitDispute = (e: React.FormEvent) => {
+    e.preventDefault();
+    setDisputeModalOpen(false);
+    setDisputeNotes('');
+    showToast(`Dispute ticket raised for #${activeConsignment.id} (${disputeReason})`);
+  };
+
+  const handleConfirmCancelPickup = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCancelModalOpen(false);
+    setIsPickupCancelled(true);
+    showToast(`Pickup #${pickupLabelData.orderId} cancelled (${cancelReason})`);
+  };
+
   const pricing = useMemo(() => {
     const catObj = CATEGORIES.find((c) => c.id === category) ?? CATEGORIES[0];
     const weightAdd =
@@ -423,9 +489,9 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#F4F6FA] text-slate-900 font-sans">
-      {/* Toast Notification */}
+      {/* Toast Notification — positioned above the floating Back to Home button */}
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#001B50] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
+        <div className="fixed bottom-20 right-5 z-[60] bg-[#001B50] text-white text-sm px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-[#61F387]" />
           <span>{toast}</span>
         </div>
@@ -734,22 +800,6 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
 
         {/* Sub-nav */}
         <nav className="max-w-7xl mx-auto px-4 lg:px-6 flex items-center gap-6 overflow-x-auto text-sm border-t border-slate-100">
-          {[
-            { label: 'Home', action: onHome },
-            { label: 'E-Commerce', action: onHome },
-            { label: 'Services', action: onOpenBillsUpi },
-            { label: 'Financial Services', action: onOpenBankAccounts },
-            { label: 'Gift Cards', action: onOpenGiftVouchers },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => item.action?.()}
-              className="py-2.5 text-slate-600 hover:text-[#00246B] whitespace-nowrap font-medium border-b-2 border-transparent hover:border-[#00246B] transition focus:outline-none focus-visible:outline-none"
-            >
-              {item.label}
-            </button>
-          ))}
           <button
             type="button"
             className="py-2.5 text-[#00246B] font-semibold whitespace-nowrap border-b-2 border-[#00246B] flex items-center gap-1.5 focus:outline-none focus-visible:outline-none"
@@ -1136,7 +1186,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                     <span>-₹{pricing.promo.toFixed(2)}</span>
                   </div>
                 </div>
-                <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-4">
+                <div className="pt-3 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-bold text-slate-500 uppercase">Total Payable</div>
                     <div className="flex items-baseline gap-2">
@@ -1150,13 +1200,25 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      showToast(`Pickup scheduled for ${pickupDate} (${pickupSlot}) • ₹${pricing.total.toFixed(2)}`)
-                    }
-                    className="bg-[#00246B] hover:bg-[#001B50] text-white text-sm font-semibold px-6 py-3 rounded-xl flex items-center gap-2 transition"
+                    disabled={isPickupBooked}
+                    onClick={() => setConfirmBookingOpen(true)}
+                    className={`w-full sm:w-auto justify-center whitespace-nowrap text-sm font-semibold px-5 py-3 rounded-xl flex items-center gap-2 transition ${
+                      isPickupBooked
+                        ? 'bg-emerald-600 text-white cursor-default'
+                        : 'bg-[#00246B] hover:bg-[#001B50] text-white'
+                    }`}
                   >
-                    <span>Book & Schedule Pickup</span>
-                    <Check className="w-4 h-4" />
+                    {isPickupBooked ? (
+                      <>
+                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                        <span>Pickup Scheduled</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Book & Schedule Pickup</span>
+                        <ArrowRight className="w-4 h-4 shrink-0" />
+                      </>
+                    )}
                   </button>
                 </div>
               </div>
@@ -1177,9 +1239,15 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-bold text-[#00246B]">Order #EK-89421-BLR</span>
-                      <span className="bg-[#FEF3C7] text-[#9C6500] text-[10px] font-bold px-2 py-0.5 rounded">
-                        Pickup In Progress
-                      </span>
+                      {isPickupCancelled ? (
+                        <span className="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-0.5 rounded">
+                          Pickup Cancelled
+                        </span>
+                      ) : (
+                        <span className="bg-[#FEF3C7] text-[#9C6500] text-[10px] font-bold px-2 py-0.5 rounded">
+                          Pickup In Progress
+                        </span>
+                      )}
                     </div>
                     <p className="text-xs text-slate-600">
                       Office Laptops & Documents • 1.8 kg (2 items enclosed)
@@ -1187,7 +1255,7 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   </div>
                   <div className="text-left sm:text-right text-xs">
                     <div className="text-slate-500">Indiranagar Central Hub</div>
-                    <div className="font-bold text-slate-900">Today, 28 Oct</div>
+                    <div className="font-bold text-slate-900">{PICKUP_DATES[0]}</div>
                   </div>
                 </div>
 
@@ -1211,36 +1279,56 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      disabled={isPickupCancelled}
                       onClick={() => showToast('Calling E-Kart Hero Ramesh K...')}
-                      className="flex items-center gap-1.5 bg-white border border-slate-300 text-[#00246B] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-50"
+                      className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${
+                        isPickupCancelled
+                          ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                          : 'bg-white border-slate-300 text-[#00246B] hover:bg-slate-50'
+                      }`}
                     >
                       <Phone className="w-3.5 h-3.5" /> Call Agent
                     </button>
                     <button
                       type="button"
                       onClick={() => setLabelModalOpen(true)}
-                      className="flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-slate-50 focus:outline-none focus-visible:outline-none"
+                      className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition focus:outline-none focus-visible:outline-none ${
+                        isPickupCancelled
+                          ? 'bg-red-50 border-red-200 text-red-700 hover:bg-red-100'
+                          : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'
+                      }`}
                     >
-                      <QrCode className="w-3.5 h-3.5" /> Print Label & QR
+                      <QrCode className="w-3.5 h-3.5" />{' '}
+                      {isPickupCancelled ? 'View Cancelled QR' : 'Print Label & QR'}
                     </button>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
+                      disabled={isPickupCancelled}
                       onClick={() => showToast('Reschedule pickup slot modal opened')}
-                      className="flex items-center gap-1.5 bg-[#EBF0F9] text-[#00246B] text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-blue-100"
+                      className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition ${
+                        isPickupCancelled
+                          ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                          : 'bg-[#EBF0F9] border-blue-200 text-[#00246B] hover:bg-blue-100'
+                      }`}
                     >
                       <RotateCcw className="w-3.5 h-3.5" /> Reschedule Pickup
                     </button>
                     <button
                       type="button"
-                      onClick={() => showToast('Pickup cancellation requested')}
-                      className="flex items-center gap-1.5 text-red-600 text-xs font-semibold hover:underline"
+                      disabled={isPickupCancelled}
+                      onClick={() => setCancelModalOpen(true)}
+                      className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg border transition focus:outline-none focus-visible:outline-none ${
+                        isPickupCancelled
+                          ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
+                          : 'border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600'
+                      }`}
                     >
-                      <XCircle className="w-3.5 h-3.5" /> Cancel Pickup
+                      <XCircle className="w-3.5 h-3.5" /> {isPickupCancelled ? 'Cancelled' : 'Cancel Pickup'}
                     </button>
                   </div>
                   <div className="flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
@@ -1379,18 +1467,18 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
               </div>
 
               {/* Action Buttons */}
-              <div className="relative flex items-center justify-between gap-2 pt-2">
+              <div className="relative flex flex-wrap items-center justify-between gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShareOpen(true)}
-                  className="flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-[#00246B] text-xs font-semibold px-3 py-2 rounded-lg focus:outline-none focus-visible:outline-none"
+                  className="flex items-center gap-1.5 border border-slate-300 bg-white hover:bg-slate-50 text-[#00246B] text-xs font-semibold px-3 py-2 rounded-lg transition focus:outline-none focus-visible:outline-none"
                 >
                   <Share2 className="w-3.5 h-3.5" /> Share Live Tracking Link
                 </button>
                 <button
                   type="button"
-                  onClick={() => showToast('Transit dispute ticket initialized')}
-                  className="flex items-center gap-1 text-red-600 text-xs font-semibold hover:underline focus:outline-none focus-visible:outline-none"
+                  onClick={() => setDisputeModalOpen(true)}
+                  className="flex items-center gap-1.5 border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-600 text-xs font-semibold px-3 py-2 rounded-lg transition focus:outline-none focus-visible:outline-none"
                 >
                   <AlertTriangle className="w-3.5 h-3.5" /> Raise Transit Dispute
                 </button>
@@ -1578,28 +1666,348 @@ export const EkartLogisticsScreen: React.FC<EkartLogisticsScreenProps> = ({
               </button>
             </div>
 
+            {isPickupCancelled && (
+              <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-bold px-3 py-2 rounded-lg text-center">
+                CANCELLED — Do not hand over this parcel
+              </div>
+            )}
+
             {/* Scannable QR */}
             <div className="flex flex-col items-center bg-[#F8FAFF] border border-slate-200 rounded-xl p-4 space-y-3">
-              <div className="bg-white p-3 rounded-xl border border-slate-200">
+              <div
+                className={`bg-white p-3 rounded-xl border border-slate-200 ${
+                  isPickupCancelled ? 'opacity-60' : ''
+                }`}
+              >
                 <QRCodeSVG value={pickupLabelData.qrPayload} size={150} level="M" />
               </div>
               <div className="text-center space-y-0.5">
                 <div className="text-xs font-bold text-[#00246B]">{pickupLabelData.hub}</div>
                 <div className="text-[11px] text-slate-600">{pickupLabelData.slot}</div>
-                <div className="text-[10px] font-semibold text-amber-700">
-                  Demo QR • Will sync with backend AWB & OTP
+                <div
+                  className={`text-[10px] font-semibold ${
+                    isPickupCancelled ? 'text-red-600' : 'text-emerald-700'
+                  }`}
+                >
+                  Live Status: {isPickupCancelled ? 'Pickup Cancelled' : 'Pickup Scheduled'}
                 </div>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setLabelModalOpen(false);
+                  setScannedOrderOpen(true);
+                }}
+                className="flex-1 border border-slate-300 text-[#00246B] hover:bg-slate-50 text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Simulate Scan
+              </button>
+              <button
+                type="button"
+                disabled={isPickupCancelled}
+                onClick={() => window.print()}
+                className={`flex-1 text-xs font-semibold py-2.5 rounded-xl transition ${
+                  isPickupCancelled
+                    ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
+                    : 'bg-[#00246B] hover:bg-[#001B50] text-white'
+                }`}
+              >
+                Print Label
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Scanned QR Live Order Status Modal */}
+      {scannedOrderOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setScannedOrderOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-[#00246B]">QR Scan Result</h3>
+                <p className="text-[11px] text-slate-500">Order #{pickupLabelData.orderId}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setScannedOrderOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-none"
+                aria-label="Close scan result"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div
+              className={`rounded-xl border p-3.5 text-center space-y-1 ${
+                isPickupCancelled
+                  ? 'bg-red-50 border-red-200 text-red-700'
+                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+              }`}
+            >
+              <div className="text-xs font-extrabold uppercase tracking-wide">
+                {isPickupCancelled ? 'Pickup Cancelled' : 'Pickup In Progress'}
+              </div>
+              <div className="text-[11px]">
+                {isPickupCancelled
+                  ? `Reason: ${cancelReason}`
+                  : `Agent ${pickupLabelData.agent} is assigned for pickup.`}
+              </div>
+            </div>
+
+            <div className="bg-[#F8FAFF] border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Hub</span>
+                <span className="font-semibold text-slate-900">{pickupLabelData.hub}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Pickup Slot</span>
+                <span className="font-semibold text-slate-900">{pickupLabelData.slot}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Assigned Agent</span>
+                <span className="font-semibold text-slate-900">{pickupLabelData.agent}</span>
               </div>
             </div>
 
             <button
               type="button"
-              onClick={() => window.print()}
+              onClick={() => setScannedOrderOpen(false)}
               className="w-full bg-[#00246B] hover:bg-[#001B50] text-white text-xs font-semibold py-2.5 rounded-xl transition"
             >
-              Print Label
+              Close
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Confirm Pickup Booking Modal */}
+      {confirmBookingOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setConfirmBookingOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-[#00246B]">Confirm Pickup Booking</h3>
+                <p className="text-[11px] text-slate-500">Review details before scheduling</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfirmBookingOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-none"
+                aria-label="Close confirm modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="bg-[#F8FAFF] border border-slate-200 rounded-xl p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Recipient</span>
+                <span className="font-semibold text-slate-900 text-right">{recipientName}</span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Delivery To</span>
+                <span className="font-semibold text-slate-900 text-right">
+                  {recipientCity} ({recipientPin})
+                </span>
+              </div>
+              <div className="flex justify-between gap-2">
+                <span className="text-slate-500">Pickup Slot</span>
+                <span className="font-semibold text-slate-900 text-right">
+                  {pickupDate} • {pickupSlot}
+                </span>
+              </div>
+              <div className="pt-2 border-t border-slate-200 flex justify-between gap-2">
+                <span className="font-bold text-slate-700">Total Payable</span>
+                <span className="font-extrabold text-[#00246B]">₹{pricing.total.toFixed(2)}</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmBookingOpen(false)}
+                className="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfirmBookingOpen(false);
+                  setIsPickupBooked(true);
+                  showToast(
+                    `Pickup scheduled for ${pickupDate} (${pickupSlot}) • ₹${pricing.total.toFixed(2)}`
+                  );
+                }}
+                className="flex-1 bg-[#00246B] hover:bg-[#001B50] text-white text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Confirm & Schedule
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Raise Transit Dispute Modal */}
+      {disputeModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setDisputeModalOpen(false)}
+        >
+          <form
+            onSubmit={handleSubmitDispute}
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-red-600 flex items-center gap-1.5">
+                  <AlertTriangle className="w-4 h-4" />
+                  Raise Transit Dispute
+                </h3>
+                <p className="text-[11px] text-slate-500">Order #{activeConsignment.id}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDisputeModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-none"
+                aria-label="Close dispute modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="space-y-1">
+                <label className="font-semibold text-slate-700">Issue Type</label>
+                <select
+                  value={disputeReason}
+                  onChange={(e) => setDisputeReason(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#00246B] bg-white"
+                >
+                  {DISPUTE_REASONS.map((reason) => (
+                    <option key={reason} value={reason}>
+                      {reason}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="space-y-1">
+                <label className="font-semibold text-slate-700">Description (optional)</label>
+                <textarea
+                  autoFocus
+                  rows={3}
+                  value={disputeNotes}
+                  onChange={(e) => setDisputeNotes(e.target.value)}
+                  placeholder="Briefly describe the issue with this shipment..."
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#00246B] resize-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setDisputeModalOpen(false)}
+                className="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Submit Dispute
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Cancel Pickup Modal */}
+      {cancelModalOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4"
+          onClick={() => setCancelModalOpen(false)}
+        >
+          <form
+            onSubmit={handleConfirmCancelPickup}
+            className="w-full max-w-sm bg-white rounded-2xl border border-slate-200 shadow-xl p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-bold text-red-600 flex items-center gap-1.5">
+                  <XCircle className="w-4 h-4" />
+                  Cancel Pickup
+                </h3>
+                <p className="text-[11px] text-slate-500">Order #{pickupLabelData.orderId}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCancelModalOpen(false)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 focus:outline-none"
+                aria-label="Close cancel pickup modal"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2 text-xs">
+              <p className="text-slate-600">
+                Are you sure you want to cancel this scheduled pickup with{' '}
+                <strong className="text-slate-900">{pickupLabelData.agent}</strong>?
+              </p>
+              <div className="space-y-1 pt-1">
+                <label className="font-semibold text-slate-700">Reason for cancellation</label>
+                <select
+                  autoFocus
+                  value={cancelReason}
+                  onChange={(e) => setCancelReason(e.target.value)}
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-800 outline-none focus:border-[#00246B] bg-white"
+                >
+                  {CANCEL_REASONS.map((reason) => (
+                    <option key={reason} value={reason}>
+                      {reason}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCancelModalOpen(false)}
+                className="flex-1 border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Keep Pickup
+              </button>
+              <button
+                type="submit"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold py-2.5 rounded-xl transition"
+              >
+                Confirm Cancel
+              </button>
+            </div>
+          </form>
         </div>
       )}
 
