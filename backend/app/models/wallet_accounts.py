@@ -24,6 +24,11 @@ class WalletAccount(Base):
     __tablename__ = "wallet_accounts"
 
     __table_args__ = (
+        CheckConstraint(
+            "auto_top_up_threshold IS NULL OR (auto_top_up_threshold > 0 "
+            "AND auto_top_up_threshold <> 'NaN'::numeric)",
+            name="chk_wallet_topup_threshold",
+        ),
         UniqueConstraint(
             "customer_id",
             name="wallet_accounts_customer_id_key"
@@ -69,6 +74,10 @@ class WalletAccount(Base):
     auto_top_up_amount: Mapped[Decimal | None] = mapped_column(
         Numeric(15, 2),
         nullable=True
+    )
+
+    auto_top_up_threshold: Mapped[Decimal | None] = mapped_column(
+        Numeric(15, 2), nullable=True
     )
 
     wallet_status: Mapped[str] = mapped_column(

@@ -2,6 +2,7 @@ import importlib
 import pkgutil
 
 import app.models as models
+from app.api.payments_transfers import router as payments_router
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -51,6 +52,9 @@ for router in (
     fintech_router,
 ):
     app.include_router(router)
+
+
+app.include_router(payments_router)
 
 
 @app.get("/")
