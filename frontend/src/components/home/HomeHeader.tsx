@@ -178,6 +178,13 @@ function HomeHeader({
       onOpenBankAccounts();
       return;
     }
+
+    setActiveNav(target);
+
+    document
+      .getElementById(target)
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
     if (target === "e-kart" && onOpenEkart) {
       setOpenPanel(null);
       setMobileNavOpen(false);
@@ -474,6 +481,7 @@ function HomeHeader({
               <span>/</span>
               <span>Unified Super-App Hub</span>
               <span>/</span>
+              <span>E-Commerce &amp; Referral Program</span>
               <span>E-Commerce & Financial Services</span>
             </div>
 

@@ -18,6 +18,7 @@ interface PrimaryNavigationProps {
   onOpenGiftVouchers?: () => void;
   onOpenBillsUpi?: () => void;
   onOpenBankAccounts?: () => void;
+  onOpenFintech?: () => void;
 }
 
 function PrimaryNavigation({
@@ -56,6 +57,8 @@ function PrimaryNavigation({
         break;
 
       case "My Services":
+        // Navigate to Payments & Transfers screen
+        onOpenPayments?.();
         onOpenBillsUpi?.();
         break;
 
@@ -441,7 +444,6 @@ function PrimaryNavigation({
               aria-current="page"
             >
               <span>Referral Program</span>
-
               <span className="ref-earn-badge">
                 Earn ₹250
               </span>
@@ -535,7 +537,6 @@ function PrimaryNavigation({
               className="ref-cashout-icon"
               size={14}
             />
-
             <span>
               Instant UPI &amp; RuPay Cashout Enabled
             </span>

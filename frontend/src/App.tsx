@@ -26,6 +26,7 @@ type AppScreen =
   | "gift-vouchers"
   | "bills-upi"
   | "bank-accounts"
+  | "referral";
   | "referral"
   | "help-desk";
 
@@ -63,6 +64,7 @@ function App() {
   const [userName, setUserName] = useState("Customer");
   const [isHomepageReferralOpen, setIsHomepageReferralOpen] = useState(false);
 
+  const [activeScreen, setActiveScreen] = useState<AppScreen>("home");
   const [activeScreen, setActiveScreen] = useState<AppScreen | "ekart">("home");
 
   const [cartEntries, setCartEntries] = useState<CartEntry[]>([]);
@@ -71,6 +73,9 @@ function App() {
  
   const isReferralPreview = currentPage === "referral";
   const isGiftVouchersPreview = currentPage === "gift-vouchers";
+  const isHomePagePreview = currentPage === "home";
+  const isBankUPIPreview = currentPage === "bank-upi";
+
   const isBankUPIPreview = currentPage === "bank-upi";
   const isEkartPreview = currentPage === "ekart";
   const isHomePagePreview = currentPage === "home";
@@ -124,6 +129,7 @@ function App() {
     setActiveScreen("profile");
   };
 
+  // My Services navigates to Payments & Transfers
   const navigateToPayments = () => {
     setActiveScreen("payments");
   };
@@ -145,6 +151,7 @@ function App() {
     setIsHomepageReferralOpen(false);
   };
 
+  // Referral navigation props
   const referralNavigationProps = {
     onNavigateHome: navigateToHome,
     onOpenProfile: navigateToProfile,
@@ -158,6 +165,18 @@ function App() {
   // Standalone page previews
   if (isBankUPIPreview) {
     return <BankAndUPI />;
+  }
+
+  if (isReferralPreview) {
+    return <ReferralDashboard />;
+  }
+
+  if (isGiftVouchersPreview) {
+    return <GiftVouchersScreen />;
+  }
+
+  if (currentPage === "bank-accounts") {
+    return <ManageBankAccounts />;
   }
 
   // Gift Vouchers Preview
@@ -175,6 +194,32 @@ function App() {
     return <PaymentsAndTransfersScreen />;
   }
 
+  // Homepage preview with Referral Dashboard
+  if (isHomePagePreview) {
+    if (isHomepageReferralOpen) {
+      return (
+        <div className="min-h-screen bg-[#F5F7FB]">
+          <ReferralDashboard {...referralNavigationProps} />
+
+          <button
+            type="button"
+            onClick={() => setIsHomepageReferralOpen(false)}
+            className="fixed bottom-5 right-5 z-50 inline-flex items-center gap-1.5 rounded-full bg-[#0b2f78] px-4 py-2.5 text-xs font-semibold text-white shadow-lg transition hover:bg-blue-800"
+          >
+            ← Back to Home
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <HomePage
+        userName={userName}
+        userInitials={getInitials(userName)}
+        onSignOut={handleSignOut}
+        onOpenReferral={() => setIsHomepageReferralOpen(true)}
+      />
+    );
   // E-Kart Logistics Preview (?page=ekart)
   if (isEkartPreview) {
     return (
@@ -307,6 +352,8 @@ function App() {
           </>
         ) : activeScreen === "bank-accounts" ? (
           <>
+            <ManageBankAccounts />
+
             <div onClickCapture={(e) => {
               const el = (e.target as HTMLElement).closest("a, button");
               if (el?.textContent?.trim() === "Home") {
